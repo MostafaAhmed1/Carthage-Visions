@@ -120,3 +120,5 @@ npm run qa
 **Lighthouse محلياً:** `artifacts/local-qa/lighthouse.json` و`lighthouse.html` — Accessibility `1.0`، Best Practices `1.0`، SEO `1.0`، دون failures. (لا يُعدّ تقييم أداء؛ الأداة لا تحاكي جهازاً ولا تُجري benchmark.)
 
 **معلّق صراحةً:** تفعيل Webhook API في حساب AmwalPay التاجري ثم إعادة محاولة الدفع بمفتاح idempotency جديد (أُعيدت المحاولة بالفعل ورجع الرفض الحقيقي نفسه)؛ توجيه DNS للنطاق `moustafahmed.com` إلى `72.62.252.2` خارج حساب Hostinger المتاح، ثم اكتمال HTTPS العام؛ وإتاحة 80/443 لهذا المشروع عبر وكيل أمامي مخصص لأن nginx النظام يشغّلهما حالياً. SMTP وEdge وBlazor وصورة Docker والنشر المحلي/السحابي على IP أُنجزت ولا تُعدّ معلّقة؛ أما فحص Firefox/WebKit فمحاولاته موثّقة لكنه غير مكتمل بيئياً، ولا يُعدّ نجاحاً.
+
+**الإيداع والدفع:** أُنجز العمل في مستودع واحد `https://github.com/MostafaAhmed1/Carthage-Visions.git`؛ الالتزام `9cff56b` ضمّ الواجهة والباك إند بالكامل ونُشر إلى `origin/main`، وتحقّق `git ls-remote origin refs/heads/main` من تطابق المرجع البعيد مع الالتزام المحلي. لا أسرار أو ملفات `.user` أو مسارات legacy في الالتزام.
