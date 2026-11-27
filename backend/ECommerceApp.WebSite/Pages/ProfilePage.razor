@@ -1,0 +1,188 @@
+﻿@page "/profile"
+@page "/profile/{activeTab}"
+@using ECommerceApp.Application.Dtos
+@using ECommerceApp.WebSite.Components.Profile
+@using ECommerceApp.WebSite.Components.Layout
+@using ECommerceApp.WebSite.Services.Auth
+@using ECommerceApp.WebSite.Services.Users
+@using ECommerceApp.WebSite.Helpers
+@using System.Text.Json
+@using System.IdentityModel.Tokens.Jwt
+@using System.Security.Claims
+@using ECommerceApp.Domain.Enums
+@inject NavigationManager Navigation
+@inject ITokenStorageService TokenStorage
+@inject IUserClientService UserService
+@inject IAuthClientService AuthService
+@inject JsonSerializerOptions JsonOptions
+
+<ProtectedRoute>
+    <div class="rtl flex h-screen bg-gray-50 dark:bg-gray-900">
+        <!-- Sidebar -->
+        <Sidebar @ref="sidebarRef"
+                 UserRole="UserRole.Customer" 
+                 UserName="@GetUserDisplayName()" 
+                 ActivePage="@activeTab"
+                 OnTabChanged="HandleTabChanged" />
+        
+        <!-- Main Content Area -->
+        <div class="flex flex-1 flex-col overflow-hidden">
+            <!-- Mobile Header -->
+            <div class="border-b border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800 lg:hidden">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-xl font-bold text-gray-900 dark:text-white">الملف الشخصي</h1>
+                    <button @onclick="ToggleMobileMenu" class="rounded-md p-2 text-gray-600 dark:text-gray-300">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content Area with Sidebar -->
+            <div class="flex flex-1 overflow-hidden">
+                <!-- Main Content -->
+                <main class="flex-1 overflow-y-auto overflow-x-hidden bg-gray-50 dark:bg-gray-900">
+                    <div class="container mx-auto px-4 py-8 lg:px-6">
+                        @if (isLoading)
+                        {
+                            <div class="flex items-center justify-center py-8">
+                                <div class="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-500"></div>
+                                <span class="mr-2 text-gray-600 dark:text-gray-300">جاري تحميل البيانات...</span>
+                            </div>
+                        }
+                        else if (currentUser == null)
+                        {
+                            <div class="p-6 text-center text-red-600 dark:text-red-400">
+                                فشل في تحميل بيانات المستخدم
+                            </div>
+                        }
+                        else
+                        {
+                            <!-- Profile Content -->
+                            <div class="mb-8">
+                                <h1 class="text-2xl font-bold text-gray-900 dark:text-white lg:text-3xl">الملف الشخصي</h1>
+                                <p class="mt-2 text-gray-600 dark:text-gray-400">مرحباً، @currentUser.FirstName</p>
+                            </div>
+                            
+                            <!-- Profile Components -->
+                            <div class="rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                                <div class="p-6">
+                                    @if (activeTab == "profile")
+                                    {
+                                        <ProfileInformation User="currentUser" OnUserUpdated="LoadCurrentUser" />
+                                    }
+                                    else if (activeTab == "addresses")
+                                    {
+                                        <AddressManagement User="currentUser" OnAddressUpdated="LoadCurrentUser" />
+                                    }
+                                    else if (activeTab == "orders")
+                                    {
+                                        <OrderSummary UserId="currentUser.Id" />
+                                    }
+                                    else if (activeTab == "payments")
+                                    {
+                                        <PaymentHistory UserId="currentUser.Id" />
+                                    }
+                                    else if (activeTab == "wishlist")
+                                    {
+                                        <WishlistView UserId="currentUser.Id" />
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+</ProtectedRoute>
+
+@code {
+    private UserDto? currentUser;
+    [Parameter] public string activeTab {get; set;} = "";
+    private bool isLoading = true;
+    private Sidebar? sidebarRef;
+    
+    protected override async Task OnParametersSetAsync()
+    {
+        if (string.IsNullOrEmpty(activeTab))
+        {
+            activeTab = "wishlist";
+        }
+        await HandleTabChanged(activeTab);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCurrentUser();
+        await HandleTabChanged(activeTab);
+    }
+
+    private async Task HandleTabChanged(string newTab)
+    {
+        if (newTab == "cart")
+        {
+            Navigation.NavigateTo("/cart");
+            return;
+        }
+        
+        activeTab = newTab;
+        StateHasChanged();
+    }
+
+    private void ToggleMobileMenu()
+    {
+        sidebarRef?.ToggleMobileMenu();
+    }
+    
+    private async Task LoadCurrentUser()
+    {
+        try
+        {
+            isLoading = true;
+            var userId = await AppHelper.GetCurrentUserIdFromToken();
+            
+            if (userId != Guid.Empty)
+            {
+                var result = await UserService.GetByIdAsync(userId);
+                if (result.Success)
+                {
+                    currentUser = result.Data;
+                }
+                else
+                {
+                    Console.WriteLine($"Failed to load user: {result.Message}");
+					await AuthService.LogoutAsync();
+                    Navigation.NavigateTo("/login");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading user: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+        
+    private void SetActiveTab(string tab)
+    {
+        activeTab = tab;
+    }
+    
+    private string GetTabClass(string tab)
+    {
+        return activeTab == tab 
+            ? "border-green-500 text-green-600" 
+            : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300";
+    }
+    
+    private string GetUserDisplayName()
+    {
+        return currentUser?.FirstName ?? "المستخدم";
+    }
+}

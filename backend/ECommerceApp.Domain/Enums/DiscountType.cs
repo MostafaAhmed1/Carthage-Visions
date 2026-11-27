@@ -1,0 +1,7 @@
+namespace ECommerceApp.Domain.Enums;
+
+public enum DiscountType
+{
+    Percentage = 0,    // „À«·: 10%
+    FixedAmount = 1    // „À«·: 50 Ã‰ÌÂ
+}

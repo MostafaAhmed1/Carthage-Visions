@@ -1,0 +1,333 @@
+using System.Globalization;
+using ECommerceApp.Application.Dtos.StorePaymentSettings;
+using ECommerceApp.Application.Interfaces;
+using ECommerceApp.Application.Settings;
+using ECommerceApp.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using StoreSettingsEntity = ECommerceApp.Domain.Entities.StorePaymentSettings;
+
+namespace ECommerceApp.Infrastructure.Services;
+
+/// <summary>
+/// Loads owner settings once and keeps an immutable in-memory snapshot for payment
+/// operations. Reads for the admin UI go to the database so the owner always sees
+/// the authoritative persisted values.
+/// </summary>
+public sealed class StorePaymentSettingsService : IStorePaymentSettingsService
+{
+    private const string SecretMask = "********";
+
+    private readonly AmwalPaySettings _options;
+    private readonly PaymentSettingsEncryption _encryption;
+    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly ILogger<StorePaymentSettingsService> _logger;
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private AmwalPayLiveSettings? _liveSettings;
+
+    public StorePaymentSettingsService(
+        IOptions<AmwalPaySettings> options,
+        IOptions<AuthSettings> authOptions,
+        IServiceScopeFactory scopeFactory,
+        ILogger<StorePaymentSettingsService> logger)
+    {
+        _options = options.Value;
+        _encryption = new PaymentSettingsEncryption(authOptions);
+        _scopeFactory = scopeFactory;
+        _logger = logger;
+    }
+
+    public async Task InitializeAsync(CancellationToken cancellationToken = default)
+    {
+        if (Volatile.Read(ref _liveSettings) != null)
+            return;
+
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            if (Volatile.Read(ref _liveSettings) != null)
+                return;
+
+            StoreSettingsEntity? row = null;
+            try
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                row = await db.StorePaymentSettings
+                    .AsNoTracking()
+                    .OrderByDescending(s => s.UpdatedAt)
+                    .FirstOrDefaultAsync(cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not load persisted AmwalPay settings; using configuration defaults.");
+            }
+
+            Publish(BuildLiveSettings(row));
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    public async Task<StorePaymentSettingsDto> GetAsync(CancellationToken cancellationToken = default)
+    {
+        StoreSettingsEntity? row = null;
+        try
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            row = await db.StorePaymentSettings
+                .AsNoTracking()
+                .OrderByDescending(s => s.UpdatedAt)
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not read persisted AmwalPay settings; returning resolved defaults.");
+        }
+
+        return MapToDto(row);
+    }
+
+    public async Task<StorePaymentSettingsDto> SaveAsync(
+        UpdateStorePaymentSettingsDto request,
+        string? updatedBy = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        Validate(request);
+
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+            var row = await db.StorePaymentSettings
+                .OrderByDescending(s => s.UpdatedAt)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            var existingSecret = row != null && !string.IsNullOrWhiteSpace(row.SecureHashKeyEncrypted)
+                ? _encryption.Decrypt(row.SecureHashKeyEncrypted)
+                : _options.SecureHashKey.Trim();
+
+            // An empty submission means "keep the current secret".
+            var secret = string.IsNullOrWhiteSpace(request.SecureHashKey)
+                ? existingSecret
+                : request.SecureHashKey.Trim();
+
+            if (string.IsNullOrWhiteSpace(secret))
+                throw new ArgumentException("يجب إدخال مفتاح التجزئة الآمن قبل حفظ الإعدادات.");
+
+            if (row == null)
+            {
+                row = new StoreSettingsEntity { Id = Guid.NewGuid() };
+                await db.StorePaymentSettings.AddAsync(row, cancellationToken);
+            }
+
+            Apply(request, row);
+            row.SecureHashKeyEncrypted = _encryption.Encrypt(secret);
+            row.UpdatedAt = DateTime.UtcNow;
+            row.UpdatedBy = string.IsNullOrWhiteSpace(updatedBy)
+                ? null
+                : updatedBy[..Math.Min(updatedBy.Length, 256)];
+
+            await db.SaveChangesAsync(cancellationToken);
+            Publish(BuildLiveSettings(row, secret));
+            return MapToDto(row);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    public AmwalPayLiveSettings ResolveLiveSettings()
+        => Volatile.Read(ref _liveSettings) ?? BuildLiveSettings(null);
+
+    public async Task<AmwalPayLiveSettings> GetLiveSettingsAsync(CancellationToken cancellationToken = default)
+    {
+        await InitializeAsync(cancellationToken);
+        return ResolveLiveSettings();
+    }
+
+    private static void Validate(UpdateStorePaymentSettingsDto request)
+    {
+        if (!int.TryParse(request.MerchantId?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var merchantId) || merchantId <= 0)
+            throw new ArgumentException("رقم التاجر يجب أن يكون رقمًا صحيحًا.");
+
+        if (!int.TryParse(request.TerminalId?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var terminalId) || terminalId <= 0)
+            throw new ArgumentException("رقم الجهاز الطرفي يجب أن يكون رقمًا صحيحًا.");
+
+        if (!string.IsNullOrWhiteSpace(request.SecureHashKey))
+        {
+            try
+            {
+                var bytes = Convert.FromHexString(request.SecureHashKey.Trim());
+                if (bytes.Length == 0)
+                    throw new FormatException();
+            }
+            catch (FormatException)
+            {
+                throw new ArgumentException("مفتاح التجزئة الآمن يجب أن يكون نصًا سداسيًا صالحًا بطول زوجي.");
+            }
+        }
+
+        ValidateAbsoluteUrl("BaseUrl", request.BaseUrl);
+        ValidateAbsoluteUrl("CheckoutScriptUrl", request.CheckoutScriptUrl);
+        ValidateAbsoluteUrl("ReturnUrl", request.ReturnUrl);
+        ValidateAbsoluteUrl("CancelUrl", request.CancelUrl);
+
+        if (request.CurrencyId <= 0)
+            throw new ArgumentException("معرف العملة غير صالح.");
+
+        if (request.PaymentViewType < 0)
+            throw new ArgumentException("نوع عرض الدفع غير صالح.");
+    }
+
+    private static void ValidateAbsoluteUrl(string field, string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return;
+
+        if (!Uri.TryCreate(value.Trim(), UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) ||
+            string.IsNullOrWhiteSpace(uri.Host))
+        {
+            throw new ArgumentException($"{field} يجب أن يكون رابطًا مطلقًا صالحًا.");
+        }
+    }
+
+    private static void Apply(UpdateStorePaymentSettingsDto request, StoreSettingsEntity row)
+    {
+        row.UseTestEnvironment = request.UseTestEnvironment;
+        row.MerchantId = request.MerchantId?.Trim() ?? string.Empty;
+        row.TerminalId = request.TerminalId?.Trim() ?? string.Empty;
+        row.BaseUrl = NormalizeEnvironmentUrl(
+            request.BaseUrl,
+            request.UseTestEnvironment,
+            AmwalPayEndpoints.TestBaseUrl,
+            AmwalPayEndpoints.ProductionBaseUrl);
+        row.CheckoutScriptUrl = NormalizeEnvironmentUrl(
+            request.CheckoutScriptUrl,
+            request.UseTestEnvironment,
+            AmwalPayEndpoints.TestCheckoutScriptUrl,
+            AmwalPayEndpoints.ProductionCheckoutScriptUrl);
+        row.CurrencyId = request.CurrencyId;
+        row.LanguageId = request.LanguageId;
+        row.PaymentViewType = request.PaymentViewType;
+        row.PrimaryColor = string.IsNullOrWhiteSpace(request.PrimaryColor) ? "#7F22FF" : request.PrimaryColor.Trim();
+        row.ReturnUrl = request.ReturnUrl?.Trim() ?? string.Empty;
+        row.CancelUrl = request.CancelUrl?.Trim() ?? string.Empty;
+    }
+
+    /// <summary>
+    /// Switching environment always selects that environment's endpoints, even if
+    /// the submitted URL still points at the previously selected environment.
+    /// </summary>
+    private static string NormalizeEnvironmentUrl(
+        string? value,
+        bool useTestEnvironment,
+        string testUrl,
+        string productionUrl)
+    {
+        var candidate = value?.Trim() ?? string.Empty;
+        var expected = useTestEnvironment ? testUrl : productionUrl;
+        var opposite = useTestEnvironment ? productionUrl : testUrl;
+
+        return string.IsNullOrWhiteSpace(candidate) ||
+               string.Equals(candidate.TrimEnd('/'), opposite.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)
+            ? expected
+            : candidate;
+    }
+
+    private AmwalPayLiveSettings BuildLiveSettings(StoreSettingsEntity? row, string? decryptedKeyOverride = null)
+    {
+        var useTestEnvironment = row?.UseTestEnvironment ?? _options.UseTestEnvironment;
+        var secret = decryptedKeyOverride
+                     ?? (row != null
+                         ? _encryption.Decrypt(row.SecureHashKeyEncrypted)
+                         : _options.SecureHashKey.Trim());
+
+        return new AmwalPayLiveSettings
+        {
+            UseTestEnvironment = useTestEnvironment,
+            MerchantId = row?.MerchantId ?? _options.MerchantId,
+            TerminalId = row?.TerminalId ?? _options.TerminalId,
+            SecureHashKey = secret,
+            BaseUrl = ResolveBaseUrl(row),
+            WebhookBaseUrl = row?.BaseUrl ?? _options.WebhookBaseUrl,
+            CheckoutScriptUrl = ResolveCheckoutScriptUrl(row),
+            InitializePaymentPath = _options.InitializePaymentPath,
+            VerificationPath = _options.VerificationPath,
+            CurrencyId = row?.CurrencyId ?? _options.CurrencyId,
+            LanguageId = row != null ? row.LanguageId : _options.EffectiveLanguage,
+            PaymentViewType = row?.PaymentViewType ?? _options.PaymentViewType,
+            PrimaryColor = string.IsNullOrWhiteSpace(row?.PrimaryColor) ? _options.PrimaryColor : row.PrimaryColor,
+            ReturnUrl = row != null ? row.ReturnUrl : _options.ReturnUrl,
+            CancelUrl = row != null ? row.CancelUrl : _options.CancelUrl,
+            CallbackUrl = _options.CallbackUrl,
+            CloudNotificationUrl = _options.CloudNotificationUrl
+        };
+    }
+
+    private string ResolveBaseUrl(StoreSettingsEntity? row)
+    {
+        var useTestEnvironment = row?.UseTestEnvironment ?? _options.UseTestEnvironment;
+        var configured = row?.BaseUrl;
+
+        if (string.IsNullOrWhiteSpace(configured) && _options.UseTestEnvironment == useTestEnvironment)
+            configured = _options.EffectiveBaseUrl;
+
+        return string.IsNullOrWhiteSpace(configured)
+            ? (useTestEnvironment ? AmwalPayEndpoints.TestBaseUrl : AmwalPayEndpoints.ProductionBaseUrl)
+            : configured.Trim().TrimEnd('/');
+    }
+
+    private string ResolveCheckoutScriptUrl(StoreSettingsEntity? row)
+    {
+        var useTestEnvironment = row?.UseTestEnvironment ?? _options.UseTestEnvironment;
+        var configured = row?.CheckoutScriptUrl;
+
+        if (string.IsNullOrWhiteSpace(configured) && _options.UseTestEnvironment == useTestEnvironment)
+            configured = _options.CheckoutScriptUrl;
+
+        return string.IsNullOrWhiteSpace(configured)
+            ? (useTestEnvironment ? AmwalPayEndpoints.TestCheckoutScriptUrl : AmwalPayEndpoints.ProductionCheckoutScriptUrl)
+            : configured.Trim();
+    }
+
+    private StorePaymentSettingsDto MapToDto(StoreSettingsEntity? row)
+    {
+        var configured = row != null
+            ? !string.IsNullOrWhiteSpace(row.SecureHashKeyEncrypted)
+            : !string.IsNullOrWhiteSpace(_options.SecureHashKey);
+
+        return new StorePaymentSettingsDto
+        {
+            Id = row?.Id ?? Guid.Empty,
+            UseTestEnvironment = row?.UseTestEnvironment ?? _options.UseTestEnvironment,
+            MerchantId = row?.MerchantId ?? _options.MerchantId,
+            TerminalId = row?.TerminalId ?? _options.TerminalId,
+            SecureHashKeyMasked = configured ? SecretMask : string.Empty,
+            SecureHashKeyConfigured = configured,
+            BaseUrl = ResolveBaseUrl(row),
+            CheckoutScriptUrl = ResolveCheckoutScriptUrl(row),
+            CurrencyId = row?.CurrencyId ?? _options.CurrencyId,
+            LanguageId = row != null ? row.LanguageId : _options.EffectiveLanguage,
+            PaymentViewType = row?.PaymentViewType ?? _options.PaymentViewType,
+            PrimaryColor = string.IsNullOrWhiteSpace(row?.PrimaryColor) ? _options.PrimaryColor : row.PrimaryColor,
+            ReturnUrl = row != null ? row.ReturnUrl : _options.ReturnUrl,
+            CancelUrl = row != null ? row.CancelUrl : _options.CancelUrl,
+            UpdatedAt = row?.UpdatedAt,
+            UpdatedBy = row?.UpdatedBy
+        };
+    }
+
+    private void Publish(AmwalPayLiveSettings settings)
+        => Volatile.Write(ref _liveSettings, settings);
+}

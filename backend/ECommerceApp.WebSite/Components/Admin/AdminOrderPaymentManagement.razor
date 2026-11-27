@@ -1,0 +1,233 @@
+@using ECommerceApp.Application.Dtos
+@using ECommerceApp.Domain.Enums
+@using ECommerceApp.WebSite.Services.Orders
+@using System.Globalization
+@inject IOrderClientService OrderService
+
+<div class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white">إدارة حالة الدفع للطلبات</h2>
+        <button @onclick="LoadOrders" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">
+            <i class="fas fa-sync-alt ml-2"></i>
+            تحديث القائمة
+        </button>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="flex justify-center items-center h-32">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <span class="ml-3">جاري التحميل...</span>
+        </div>
+    }
+    else if (orders?.Any() == true)
+    {
+        <!-- فلاتر -->
+        <div class="mb-6 flex flex-wrap gap-4">
+            <select @bind="selectedPaymentStatus" @bind:after="FilterOrders"
+                    class="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 dark:text-white text-gray-900">
+                <option value="">جميع حالات الدفع</option>
+                <option value="@PaymentStatus.Pending">في انتظار الدفع</option>
+                <option value="@PaymentStatus.Processing">جاري المعالجة</option>
+                <option value="@PaymentStatus.Completed">تم الدفع</option>
+                <option value="@PaymentStatus.Failed">فشل الدفع</option>
+            </select>
+            
+            <select @bind="selectedOrderStatus" @bind:after="FilterOrders"
+                    class="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 dark:text-white text-gray-900">
+                <option value="">جميع حالات الطلب</option>
+                <option value="@OrderStatus.Pending">في الانتظار</option>
+                <option value="@OrderStatus.Processing">قيد المعالجة</option>
+                <option value="@OrderStatus.Shipped">تم الشحن</option>
+                <option value="@OrderStatus.Delivered">تم التسليم</option>
+            </select>
+        </div>
+
+        <!-- جدول الطلبات -->
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <thead class="bg-gray-50 dark:bg-gray-700">
+                    <tr>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">رقم الطلب</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">العميل</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">المبلغ</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">حالة الطلب</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">حالة الدفع</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">طريقة الدفع</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">التاريخ</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                    @foreach (var order in filteredOrders)
+                    {
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                                #@order.OrderNumber
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">
+                                @order.User?.FirstName
+                                <br>
+                                <span class="text-xs text-gray-400">@order.User?.Email</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white font-medium">
+                                @order.TotalAmount.ToString("C", new CultureInfo("ar-EG"))
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="@GetOrderStatusClass(order.Status) rounded-full px-2 py-1 text-xs font-medium">
+                                    @GetOrderStatusText(order.Status)
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="@GetPaymentStatusClass(order.PaymentStatus) rounded-full px-2 py-1 text-xs font-medium">
+                                    @GetPaymentStatusText(order.PaymentStatus)
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">
+                                @GetPaymentMethodText(order.PaymentMethod)
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">
+                                @order.CreatedAt.ToString("dd/MM/yyyy")
+                                <br>
+                                <span class="text-xs">@order.CreatedAt.ToString("HH:mm")</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-12">
+            <i class="fas fa-receipt text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
+            <p class="text-gray-500 dark:text-gray-400 text-lg">لا توجد طلبات حاليًا</p>
+        </div>
+    }
+</div>
+
+@code {
+    private List<OrderDto>? orders;
+    private List<OrderDto>? filteredOrders;
+    private bool isLoading = true;
+    private string? selectedPaymentStatus;
+    private string? selectedOrderStatus;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadOrders();
+    }
+
+    private async Task LoadOrders()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            var result = await OrderService.GetAllOrdersAsync();
+            if (result.Success)
+            {
+                orders = result.Data?.Items;
+                FilterOrders();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading orders: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void FilterOrders()
+    {
+        if (orders == null)
+        {
+            filteredOrders = null;
+            return;
+        }
+
+        var filtered = orders.AsEnumerable();
+
+        if (!string.IsNullOrEmpty(selectedPaymentStatus) && Enum.TryParse<PaymentStatus>(selectedPaymentStatus, out var paymentStatus))
+        {
+            filtered = filtered.Where(o => o.PaymentStatus == paymentStatus);
+        }
+
+        if (!string.IsNullOrEmpty(selectedOrderStatus) && Enum.TryParse<OrderStatus>(selectedOrderStatus, out var orderStatus))
+        {
+            filtered = filtered.Where(o => o.Status == orderStatus);
+        }
+
+        filteredOrders = filtered.OrderByDescending(o => o.CreatedAt).ToList();
+    }
+
+    private string GetPaymentStatusText(PaymentStatus? status)
+    {
+        return status switch
+        {
+            PaymentStatus.Pending => "في انتظار الدفع",
+            PaymentStatus.Processing => "جاري المعالجة",
+            PaymentStatus.Completed => "تم الدفع",
+            PaymentStatus.Failed => "فشل الدفع",
+            PaymentStatus.Refunded => "تم الاسترداد",
+            PaymentStatus.Cancelled => "ملغي",
+            _ => "غير محدد"
+        };
+    }
+
+    private string GetPaymentStatusClass(PaymentStatus? status)
+    {
+        return status switch
+        {
+            PaymentStatus.Pending => "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
+            PaymentStatus.Processing => "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
+            PaymentStatus.Completed => "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
+            PaymentStatus.Failed => "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300",
+            PaymentStatus.Refunded => "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300",
+            PaymentStatus.Cancelled => "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300",
+            _ => "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+        };
+    }
+
+    private string GetPaymentMethodText(PaymentMethod? method)
+    {
+        return method switch
+        {
+            PaymentMethod.CreditCard => "بطاقة ائتمان",
+            PaymentMethod.AmwalPay => "AmwalPay",
+            PaymentMethod.DirectTransfer => "تحويل مباشر",
+            PaymentMethod.CashOnDelivery => "الدفع عند الاستلام",
+            _ => "غير محدد"
+        };
+    }
+
+    private string GetOrderStatusText(OrderStatus status)
+    {
+        return status switch
+        {
+            OrderStatus.Pending => "في الانتظار",
+            OrderStatus.Processing => "قيد المعالجة",
+            OrderStatus.Shipped => "تم الشحن",
+            OrderStatus.Delivered => "تم التسليم",
+            OrderStatus.Cancelled => "ملغي",
+            _ => "غير محدد"
+        };
+    }
+
+    private string GetOrderStatusClass(OrderStatus status)
+    {
+        return status switch
+        {
+            OrderStatus.Pending => "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
+            OrderStatus.Processing => "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
+            OrderStatus.Shipped => "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300",
+            OrderStatus.Delivered => "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
+            OrderStatus.Cancelled => "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300",
+            _ => "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+        };
+    }
+}

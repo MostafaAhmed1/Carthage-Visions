@@ -1,0 +1,2750 @@
+{
+  "generatedAt": "2026-11-27T19:40:58.616Z",
+  "source": "backend/ECommerceApp.API/Controllers + backend/ECommerceApp.Application/DTOs",
+  "routes": [
+    {
+      "method": "POST",
+      "route": "/api/auth/register",
+      "rawRoute": "/api/Auth/register",
+      "controller": "AuthController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/auth/login",
+      "rawRoute": "/api/Auth/login",
+      "controller": "AuthController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/auth/refresh-token",
+      "rawRoute": "/api/Auth/refresh-token",
+      "controller": "AuthController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/auth/revoke-token",
+      "rawRoute": "/api/Auth/revoke-token",
+      "controller": "AuthController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/auth/forgot-password",
+      "rawRoute": "/api/Auth/forgot-password",
+      "controller": "AuthController",
+      "authorize": true
+    },
+    {
+      "method": "POST",
+      "route": "/api/auth/verify-reset-code",
+      "rawRoute": "/api/Auth/verify-reset-code",
+      "controller": "AuthController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/auth/reset-password",
+      "rawRoute": "/api/Auth/reset-password",
+      "controller": "AuthController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/auth/reset-password-with-token",
+      "rawRoute": "/api/Auth/reset-password-with-token",
+      "controller": "AuthController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/cart",
+      "rawRoute": "/api/Cart",
+      "controller": "CartController",
+      "authorize": true
+    },
+    {
+      "method": "POST",
+      "route": "/api/cart/items",
+      "rawRoute": "/api/Cart/items",
+      "controller": "CartController",
+      "authorize": false
+    },
+    {
+      "method": "PUT",
+      "route": "/api/cart/items/{cartitemid}",
+      "rawRoute": "/api/Cart/items/{cartItemId}",
+      "controller": "CartController",
+      "authorize": false
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/cart/items/{cartitemid}",
+      "rawRoute": "/api/Cart/items/{cartItemId}",
+      "controller": "CartController",
+      "authorize": false
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/cart",
+      "rawRoute": "/api/Cart",
+      "controller": "CartController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/cart/merge",
+      "rawRoute": "/api/Cart/merge",
+      "controller": "CartController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/cart/history",
+      "rawRoute": "/api/Cart/history",
+      "controller": "CartController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/cart/products/{productid}",
+      "rawRoute": "/api/Cart/products/{productId}",
+      "controller": "CartController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/category/{id}",
+      "rawRoute": "/api/Category/{id}",
+      "controller": "CategoryController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/category/by-slug/{slug}",
+      "rawRoute": "/api/Category/by-slug/{slug}",
+      "controller": "CategoryController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/category",
+      "rawRoute": "/api/Category",
+      "controller": "CategoryController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/category/main",
+      "rawRoute": "/api/Category/main",
+      "controller": "CategoryController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/category/mainwithproducts/{count}",
+      "rawRoute": "/api/Category/mainWithProducts/{count}",
+      "controller": "CategoryController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/category/sub/{parentid}",
+      "rawRoute": "/api/Category/sub/{parentId}",
+      "controller": "CategoryController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/category",
+      "rawRoute": "/api/Category",
+      "controller": "CategoryController",
+      "authorize": true
+    },
+    {
+      "method": "PUT",
+      "route": "/api/category/{id}",
+      "rawRoute": "/api/Category/{id}",
+      "controller": "CategoryController",
+      "authorize": true
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/category/{id}",
+      "rawRoute": "/api/Category/{id}",
+      "controller": "CategoryController",
+      "authorize": true
+    },
+    {
+      "method": "GET",
+      "route": "/api/categoryspecificationtemplates/category/{categoryid}",
+      "rawRoute": "/api/CategorySpecificationTemplates/category/{categoryId:guid}",
+      "controller": "CategorySpecificationTemplatesController",
+      "authorize": true
+    },
+    {
+      "method": "GET",
+      "route": "/api/categoryspecificationtemplates/{id}",
+      "rawRoute": "/api/CategorySpecificationTemplates/{id:guid}",
+      "controller": "CategorySpecificationTemplatesController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/categoryspecificationtemplates",
+      "rawRoute": "/api/CategorySpecificationTemplates",
+      "controller": "CategorySpecificationTemplatesController",
+      "authorize": false
+    },
+    {
+      "method": "PUT",
+      "route": "/api/categoryspecificationtemplates/{id}",
+      "rawRoute": "/api/CategorySpecificationTemplates/{id:guid}",
+      "controller": "CategorySpecificationTemplatesController",
+      "authorize": true
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/categoryspecificationtemplates/{id}",
+      "rawRoute": "/api/CategorySpecificationTemplates/{id:guid}",
+      "controller": "CategorySpecificationTemplatesController",
+      "authorize": true
+    },
+    {
+      "method": "POST",
+      "route": "/api/categoryspecificationtemplates/category/{categoryid}/reorder",
+      "rawRoute": "/api/CategorySpecificationTemplates/category/{categoryId:guid}/reorder",
+      "controller": "CategorySpecificationTemplatesController",
+      "authorize": true
+    },
+    {
+      "method": "POST",
+      "route": "/api/directtransfer/submit",
+      "rawRoute": "/api/DirectTransfer/submit",
+      "controller": "DirectTransferController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/directtransfer/order/{orderid}",
+      "rawRoute": "/api/DirectTransfer/order/{orderId}",
+      "controller": "DirectTransferController",
+      "authorize": true
+    },
+    {
+      "method": "GET",
+      "route": "/api/directtransfer/pending",
+      "rawRoute": "/api/DirectTransfer/pending",
+      "controller": "DirectTransferController",
+      "authorize": true
+    },
+    {
+      "method": "POST",
+      "route": "/api/directtransfer/verify",
+      "rawRoute": "/api/DirectTransfer/verify",
+      "controller": "DirectTransferController",
+      "authorize": true
+    },
+    {
+      "method": "GET",
+      "route": "/api/directtransfer/wallets/active",
+      "rawRoute": "/api/DirectTransfer/wallets/active",
+      "controller": "DirectTransferController",
+      "authorize": true
+    },
+    {
+      "method": "GET",
+      "route": "/api/directtransfer/wallets/all",
+      "rawRoute": "/api/DirectTransfer/wallets/all",
+      "controller": "DirectTransferController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/directtransfer/wallets",
+      "rawRoute": "/api/DirectTransfer/wallets",
+      "controller": "DirectTransferController",
+      "authorize": true
+    },
+    {
+      "method": "PUT",
+      "route": "/api/directtransfer/wallets",
+      "rawRoute": "/api/DirectTransfer/wallets",
+      "controller": "DirectTransferController",
+      "authorize": true
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/directtransfer/wallets/{id}",
+      "rawRoute": "/api/DirectTransfer/wallets/{id}",
+      "controller": "DirectTransferController",
+      "authorize": true
+    },
+    {
+      "method": "POST",
+      "route": "/api/email/contact",
+      "rawRoute": "/api/Email/contact",
+      "controller": "EmailController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/email/welcome",
+      "rawRoute": "/api/Email/welcome",
+      "controller": "EmailController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/email/order-confirmation",
+      "rawRoute": "/api/Email/order-confirmation",
+      "controller": "EmailController",
+      "authorize": true
+    },
+    {
+      "method": "POST",
+      "route": "/api/email/password-reset",
+      "rawRoute": "/api/Email/password-reset",
+      "controller": "EmailController",
+      "authorize": true
+    },
+    {
+      "method": "POST",
+      "route": "/api/email/password-reset-with-code",
+      "rawRoute": "/api/Email/password-reset-with-code",
+      "controller": "EmailController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/imagecleanup/orphaned-images",
+      "rawRoute": "/api/ImageCleanup/orphaned-images",
+      "controller": "ImageCleanupController",
+      "authorize": true
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/imagecleanup/cleanup",
+      "rawRoute": "/api/ImageCleanup/cleanup",
+      "controller": "ImageCleanupController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/imagecleanup/storage-info",
+      "rawRoute": "/api/ImageCleanup/storage-info",
+      "controller": "ImageCleanupController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/orders",
+      "rawRoute": "/api/Orders",
+      "controller": "OrdersController",
+      "authorize": true
+    },
+    {
+      "method": "GET",
+      "route": "/api/orders/{orderid}",
+      "rawRoute": "/api/Orders/{orderId}",
+      "controller": "OrdersController",
+      "authorize": true
+    },
+    {
+      "method": "GET",
+      "route": "/api/orders/user/{userid}",
+      "rawRoute": "/api/Orders/user/{userId}",
+      "controller": "OrdersController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/orders",
+      "rawRoute": "/api/Orders",
+      "controller": "OrdersController",
+      "authorize": false
+    },
+    {
+      "method": "PUT",
+      "route": "/api/orders/{id}/status",
+      "rawRoute": "/api/Orders/{id}/status",
+      "controller": "OrdersController",
+      "authorize": false
+    },
+    {
+      "method": "PUT",
+      "route": "/api/orders/{id}/cancel",
+      "rawRoute": "/api/Orders/{id}/cancel",
+      "controller": "OrdersController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/payments/request",
+      "rawRoute": "/api/Payments/request",
+      "controller": "PaymentsController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/payments/callback",
+      "rawRoute": "/api/Payments/callback",
+      "controller": "PaymentsController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/payments/cloud-notification",
+      "rawRoute": "/api/Payments/cloud-notification",
+      "controller": "PaymentsController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/payments/return",
+      "rawRoute": "/api/Payments/return",
+      "controller": "PaymentsController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/payments/return",
+      "rawRoute": "/api/Payments/return",
+      "controller": "PaymentsController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/payments/verify/{transactionref}",
+      "rawRoute": "/api/Payments/verify/{transactionRef}",
+      "controller": "PaymentsController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/payments/refund/{transactionref}",
+      "rawRoute": "/api/Payments/refund/{transactionRef}",
+      "controller": "PaymentsController",
+      "authorize": true
+    },
+    {
+      "method": "GET",
+      "route": "/api/payments/user/{userid}",
+      "rawRoute": "/api/Payments/user/{userId}",
+      "controller": "PaymentsController",
+      "authorize": true
+    },
+    {
+      "method": "GET",
+      "route": "/api/product/{id}",
+      "rawRoute": "/api/Product/{id}",
+      "controller": "ProductController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/product/by-slug/{slug}",
+      "rawRoute": "/api/Product/by-slug/{slug}",
+      "controller": "ProductController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/product",
+      "rawRoute": "/api/Product",
+      "controller": "ProductController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/product/category/{categoryid}",
+      "rawRoute": "/api/Product/category/{categoryId}",
+      "controller": "ProductController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/product/search",
+      "rawRoute": "/api/Product/search",
+      "controller": "ProductController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/product/filter",
+      "rawRoute": "/api/Product/filter",
+      "controller": "ProductController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/product",
+      "rawRoute": "/api/Product",
+      "controller": "ProductController",
+      "authorize": true
+    },
+    {
+      "method": "PUT",
+      "route": "/api/product/{id}",
+      "rawRoute": "/api/Product/{id}",
+      "controller": "ProductController",
+      "authorize": true
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/product/{id}",
+      "rawRoute": "/api/Product/{id}",
+      "controller": "ProductController",
+      "authorize": true
+    },
+    {
+      "method": "GET",
+      "route": "/api/protected",
+      "rawRoute": "/api/Protected",
+      "controller": "ProtectedController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/reports/dashboard-stats",
+      "rawRoute": "/api/Reports/dashboard-stats",
+      "controller": "ReportsController",
+      "authorize": true
+    },
+    {
+      "method": "GET",
+      "route": "/api/reports/monthly-revenue",
+      "rawRoute": "/api/Reports/monthly-revenue",
+      "controller": "ReportsController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/reports/top-selling-products",
+      "rawRoute": "/api/Reports/top-selling-products",
+      "controller": "ReportsController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/reports/recent-orders",
+      "rawRoute": "/api/Reports/recent-orders",
+      "controller": "ReportsController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/reports/customer-stats",
+      "rawRoute": "/api/Reports/customer-stats",
+      "controller": "ReportsController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/reports/sales-report",
+      "rawRoute": "/api/Reports/sales-report",
+      "controller": "ReportsController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/storesettings/owner/amwalpay",
+      "rawRoute": "/api/StoreSettings/owner/amwalpay",
+      "controller": "StoreSettingsController",
+      "authorize": true
+    },
+    {
+      "method": "PUT",
+      "route": "/api/storesettings/owner/amwalpay",
+      "rawRoute": "/api/StoreSettings/owner/amwalpay",
+      "controller": "StoreSettingsController",
+      "authorize": true
+    },
+    {
+      "method": "GET",
+      "route": "/api/users",
+      "rawRoute": "/api/Users",
+      "controller": "UsersController",
+      "authorize": true
+    },
+    {
+      "method": "GET",
+      "route": "/api/users/{id}",
+      "rawRoute": "/api/Users/{id}",
+      "controller": "UsersController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/users",
+      "rawRoute": "/api/Users",
+      "controller": "UsersController",
+      "authorize": false
+    },
+    {
+      "method": "PUT",
+      "route": "/api/users/{id}",
+      "rawRoute": "/api/Users/{id}",
+      "controller": "UsersController",
+      "authorize": true
+    },
+    {
+      "method": "PUT",
+      "route": "/api/users/{id}/role",
+      "rawRoute": "/api/Users/{id}/role",
+      "controller": "UsersController",
+      "authorize": true
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/users/{id}",
+      "rawRoute": "/api/Users/{id}",
+      "controller": "UsersController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/users/{userid}/addresses",
+      "rawRoute": "/api/Users/{userId}/addresses",
+      "controller": "UsersController",
+      "authorize": false
+    },
+    {
+      "method": "PUT",
+      "route": "/api/users/{userid}/addresses/{addressid}",
+      "rawRoute": "/api/Users/{userId}/addresses/{addressId}",
+      "controller": "UsersController",
+      "authorize": false
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/users/{userid}/addresses/{addressid}",
+      "rawRoute": "/api/Users/{userId}/addresses/{addressId}",
+      "controller": "UsersController",
+      "authorize": false
+    },
+    {
+      "method": "PUT",
+      "route": "/api/users/{userid}/addresses/{addressid}/default",
+      "rawRoute": "/api/Users/{userId}/addresses/{addressId}/default",
+      "controller": "UsersController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/users/{userid}/change-password",
+      "rawRoute": "/api/Users/{userId}/change-password",
+      "controller": "UsersController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/wishlists/user/{userid}",
+      "rawRoute": "/api/Wishlists/user/{userId}",
+      "controller": "WishlistsController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/wishlists/user/{userid}/products/{productid}",
+      "rawRoute": "/api/Wishlists/user/{userId}/products/{productId}",
+      "controller": "WishlistsController",
+      "authorize": false
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/wishlists/user/{userid}/products/{productid}",
+      "rawRoute": "/api/Wishlists/user/{userId}/products/{productId}",
+      "controller": "WishlistsController",
+      "authorize": false
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/wishlists/user/{userid}",
+      "rawRoute": "/api/Wishlists/user/{userId}",
+      "controller": "WishlistsController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/wishlists/user/{userid}/products/{productid}",
+      "rawRoute": "/api/Wishlists/user/{userId}/products/{productId}",
+      "controller": "WishlistsController",
+      "authorize": false
+    }
+  ],
+  "dtos": [
+    {
+      "name": "AmwalInitializePaymentRequest",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "int",
+          "name": "MerchantId"
+        },
+        {
+          "type": "int",
+          "name": "TerminalId"
+        },
+        {
+          "type": "decimal",
+          "name": "Amount"
+        },
+        {
+          "type": "int",
+          "name": "Currency"
+        },
+        {
+          "type": "int",
+          "name": "Language"
+        },
+        {
+          "type": "string",
+          "name": "MerchantReference"
+        },
+        {
+          "type": "string",
+          "name": "RequestDateTime"
+        },
+        {
+          "type": "string",
+          "name": "ReturnUrl"
+        },
+        {
+          "type": "string",
+          "name": "CancelUrl"
+        },
+        {
+          "type": "string",
+          "name": "ReturnUrlMethodType"
+        },
+        {
+          "type": "int",
+          "name": "PaymentViewType"
+        },
+        {
+          "type": "string?",
+          "name": "MerchantCustomerId"
+        },
+        {
+          "type": "string?",
+          "name": "OrderItems"
+        },
+        {
+          "type": "int",
+          "name": "AskForContactInformationFieldsType"
+        },
+        {
+          "type": "string?",
+          "name": "Udf"
+        },
+        {
+          "type": "string?",
+          "name": "PrimaryColor"
+        },
+        {
+          "type": "string",
+          "name": "SecureHashValue"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/AmwalPay/AmwalPayDtos.cs"
+    },
+    {
+      "name": "AmwalInitializePaymentResponse",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "bool",
+          "name": "Success"
+        },
+        {
+          "type": "string?",
+          "name": "ResponseCode"
+        },
+        {
+          "type": "string?",
+          "name": "Message"
+        },
+        {
+          "type": "string?",
+          "name": "Data"
+        },
+        {
+          "type": "List<string>?",
+          "name": "ErrorList"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/AmwalPay/AmwalPayDtos.cs"
+    },
+    {
+      "name": "AmwalTransactionLookupResponse",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "bool",
+          "name": "Success"
+        },
+        {
+          "type": "string?",
+          "name": "ResponseCode"
+        },
+        {
+          "type": "string?",
+          "name": "Message"
+        },
+        {
+          "type": "List<AmwalTransaction>?",
+          "name": "Data"
+        },
+        {
+          "type": "List<string>?",
+          "name": "ErrorList"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/AmwalPay/AmwalPayDtos.cs"
+    },
+    {
+      "name": "AmwalTransaction",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string?",
+          "name": "Id"
+        },
+        {
+          "type": "string?",
+          "name": "MerchantReference"
+        },
+        {
+          "type": "decimal",
+          "name": "Amount"
+        },
+        {
+          "type": "int",
+          "name": "CurrencyId"
+        },
+        {
+          "type": "string?",
+          "name": "ResponseCode"
+        },
+        {
+          "type": "string?",
+          "name": "ResponseCodeName"
+        },
+        {
+          "type": "DateTime?",
+          "name": "TransactionDateTime"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/AmwalPay/AmwalPayDtos.cs"
+    },
+    {
+      "name": "AmwalNotificationResult",
+      "inherits": null,
+      "properties": [],
+      "file": "backend/ECommerceApp.Application/DTOs/AmwalPay/AmwalPayDtos.cs"
+    },
+    {
+      "name": "AmwalCheckoutSession",
+      "inherits": null,
+      "properties": [],
+      "file": "backend/ECommerceApp.Application/DTOs/AmwalPay/AmwalPayDtos.cs"
+    },
+    {
+      "name": "AuthResponseDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "Token"
+        },
+        {
+          "type": "string",
+          "name": "RefreshToken"
+        },
+        {
+          "type": "DateTime",
+          "name": "IssuedAt"
+        },
+        {
+          "type": "DateTime",
+          "name": "Expiration"
+        },
+        {
+          "type": "UserDto",
+          "name": "User"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Auth/AuthResponseDto.cs"
+    },
+    {
+      "name": "ChangePasswordDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "CurrentPassword"
+        },
+        {
+          "type": "string",
+          "name": "NewPassword"
+        },
+        {
+          "type": "string",
+          "name": "ConfirmNewPassword"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Auth/ChangePasswordDto.cs"
+    },
+    {
+      "name": "ForgotPasswordDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "Email"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Auth/ForgotPasswordDto.cs"
+    },
+    {
+      "name": "LoginDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "EmailOrPhone"
+        },
+        {
+          "type": "string",
+          "name": "Password"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Auth/LoginDto.cs"
+    },
+    {
+      "name": "RefreshTokenDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "Token"
+        },
+        {
+          "type": "DateTime",
+          "name": "ExpiryDate"
+        },
+        {
+          "type": "bool",
+          "name": "IsRevoked"
+        },
+        {
+          "type": "bool",
+          "name": "IsUsed"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Auth/RefreshTokenDto.cs"
+    },
+    {
+      "name": "ResetPasswordDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "Email"
+        },
+        {
+          "type": "string",
+          "name": "ResetCode"
+        },
+        {
+          "type": "string",
+          "name": "NewPassword"
+        },
+        {
+          "type": "string",
+          "name": "ConfirmNewPassword"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Auth/ResetPasswordDto.cs"
+    },
+    {
+      "name": "ResetPasswordWithTokenDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "ResetToken"
+        },
+        {
+          "type": "string",
+          "name": "NewPassword"
+        },
+        {
+          "type": "string",
+          "name": "ConfirmNewPassword"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Auth/ResetPasswordWithTokenDto.cs"
+    },
+    {
+      "name": "VerifyResetCodeDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "Email"
+        },
+        {
+          "type": "string",
+          "name": "ResetCode"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Auth/VerifyResetCodeDto.cs"
+    },
+    {
+      "name": "CartDto",
+      "inherits": "BaseDto",
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "UserId"
+        },
+        {
+          "type": "List<CartItemDto>",
+          "name": "Items"
+        },
+        {
+          "type": "decimal",
+          "name": "TotalAmount"
+        },
+        {
+          "type": "bool",
+          "name": "IsActive"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/CartDto.cs"
+    },
+    {
+      "name": "CartItemDto",
+      "inherits": "BaseDto",
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "ProductId"
+        },
+        {
+          "type": "string",
+          "name": "ProductName"
+        },
+        {
+          "type": "string",
+          "name": "ProductImage"
+        },
+        {
+          "type": "int",
+          "name": "Quantity"
+        },
+        {
+          "type": "int",
+          "name": "StockQuantity"
+        },
+        {
+          "type": "decimal",
+          "name": "UnitPrice"
+        },
+        {
+          "type": "decimal",
+          "name": "Subtotal"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/CartDto.cs"
+    },
+    {
+      "name": "AddToCartDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "ProductId"
+        },
+        {
+          "type": "int",
+          "name": "Quantity"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/CartDto.cs"
+    },
+    {
+      "name": "UpdateCartItemDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "CartItemId"
+        },
+        {
+          "type": "int",
+          "name": "Quantity"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/CartDto.cs"
+    },
+    {
+      "name": "MergeCartDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "List<MergeCartItemDto>",
+          "name": "Items"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/CartDto.cs"
+    },
+    {
+      "name": "MergeCartItemDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "ProductId"
+        },
+        {
+          "type": "int",
+          "name": "Quantity"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/CartDto.cs"
+    },
+    {
+      "name": "CategoryDto",
+      "inherits": "BaseDto",
+      "properties": [
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string?",
+          "name": "NameAr"
+        },
+        {
+          "type": "string?",
+          "name": "NameEn"
+        },
+        {
+          "type": "string?",
+          "name": "DescriptionAr"
+        },
+        {
+          "type": "string?",
+          "name": "DescriptionEn"
+        },
+        {
+          "type": "string",
+          "name": "Slug"
+        },
+        {
+          "type": "string",
+          "name": "Description"
+        },
+        {
+          "type": "Guid?",
+          "name": "ParentCategoryId"
+        },
+        {
+          "type": "string",
+          "name": "ParentCategoryName"
+        },
+        {
+          "type": "List<CategoryDto>",
+          "name": "SubCategories"
+        },
+        {
+          "type": "ImageDto",
+          "name": "Image"
+        },
+        {
+          "type": "List<ProductDto>",
+          "name": "Products"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/CategoryDto.cs"
+    },
+    {
+      "name": "CreateCategoryDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string?",
+          "name": "NameAr"
+        },
+        {
+          "type": "string?",
+          "name": "NameEn"
+        },
+        {
+          "type": "string?",
+          "name": "DescriptionAr"
+        },
+        {
+          "type": "string?",
+          "name": "DescriptionEn"
+        },
+        {
+          "type": "string?",
+          "name": "Slug"
+        },
+        {
+          "type": "string?",
+          "name": "Description"
+        },
+        {
+          "type": "Guid?",
+          "name": "ParentCategoryId"
+        },
+        {
+          "type": "CreateImageDto",
+          "name": "Image"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/CategoryDto.cs"
+    },
+    {
+      "name": "UpdateCategoryDto",
+      "inherits": "BaseDto",
+      "properties": [
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string?",
+          "name": "NameAr"
+        },
+        {
+          "type": "string?",
+          "name": "NameEn"
+        },
+        {
+          "type": "string?",
+          "name": "DescriptionAr"
+        },
+        {
+          "type": "string?",
+          "name": "DescriptionEn"
+        },
+        {
+          "type": "string?",
+          "name": "Slug"
+        },
+        {
+          "type": "string",
+          "name": "Description"
+        },
+        {
+          "type": "Guid?",
+          "name": "ParentCategoryId"
+        },
+        {
+          "type": "CreateImageDto",
+          "name": "NewImage"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/CategoryDto.cs"
+    },
+    {
+      "name": "CategorySpecificationTemplateDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "Id"
+        },
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string?",
+          "name": "Unit"
+        },
+        {
+          "type": "bool",
+          "name": "IsRequired"
+        },
+        {
+          "type": "int",
+          "name": "DisplayOrder"
+        },
+        {
+          "type": "Guid",
+          "name": "CategoryId"
+        },
+        {
+          "type": "string?",
+          "name": "CategoryName"
+        },
+        {
+          "type": "DateTime",
+          "name": "CreatedAt"
+        },
+        {
+          "type": "DateTime?",
+          "name": "UpdatedAt"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/CategorySpecificationTemplateDto.cs"
+    },
+    {
+      "name": "CreateCategorySpecificationTemplateDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string?",
+          "name": "Unit"
+        },
+        {
+          "type": "bool",
+          "name": "IsRequired"
+        },
+        {
+          "type": "int",
+          "name": "DisplayOrder"
+        },
+        {
+          "type": "Guid",
+          "name": "CategoryId"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/CategorySpecificationTemplateDto.cs"
+    },
+    {
+      "name": "UpdateCategorySpecificationTemplateDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "Id"
+        },
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string?",
+          "name": "Unit"
+        },
+        {
+          "type": "bool",
+          "name": "IsRequired"
+        },
+        {
+          "type": "int",
+          "name": "DisplayOrder"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/CategorySpecificationTemplateDto.cs"
+    },
+    {
+      "name": "BaseDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "Id"
+        },
+        {
+          "type": "DateTime",
+          "name": "CreatedAt"
+        },
+        {
+          "type": "DateTime?",
+          "name": "UpdatedAt"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Common/BaseDto.cs"
+    },
+    {
+      "name": "DirectTransferProofDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "Id"
+        },
+        {
+          "type": "Guid",
+          "name": "OrderId"
+        },
+        {
+          "type": "string",
+          "name": "OrderNumber"
+        },
+        {
+          "type": "string",
+          "name": "WalletName"
+        },
+        {
+          "type": "string",
+          "name": "WalletAddress"
+        },
+        {
+          "type": "string",
+          "name": "UserName"
+        },
+        {
+          "type": "string",
+          "name": "UserPhone"
+        },
+        {
+          "type": "string",
+          "name": "UserEmail"
+        },
+        {
+          "type": "decimal",
+          "name": "Amount"
+        },
+        {
+          "type": "string",
+          "name": "ProofImagePath"
+        },
+        {
+          "type": "ImageDto?",
+          "name": "ImageFile"
+        },
+        {
+          "type": "string",
+          "name": "CustomerNotes"
+        },
+        {
+          "type": "PaymentStatus",
+          "name": "Status"
+        },
+        {
+          "type": "DateTime",
+          "name": "SubmittedAt"
+        },
+        {
+          "type": "DateTime?",
+          "name": "VerifiedAt"
+        },
+        {
+          "type": "string?",
+          "name": "AdminNotes"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/DirectTransferDto.cs"
+    },
+    {
+      "name": "CreateDirectTransferProofDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "OrderId"
+        },
+        {
+          "type": "Guid",
+          "name": "WalletId"
+        },
+        {
+          "type": "Guid?",
+          "name": "UserId"
+        },
+        {
+          "type": "CreateImageDto?",
+          "name": "ImageFile"
+        },
+        {
+          "type": "decimal",
+          "name": "Amount"
+        },
+        {
+          "type": "string?",
+          "name": "CustomerNotes"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/DirectTransferDto.cs"
+    },
+    {
+      "name": "CreateWalletAddressDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string",
+          "name": "Address"
+        },
+        {
+          "type": "bool",
+          "name": "IsActive"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/DirectTransferDto.cs"
+    },
+    {
+      "name": "UpdateWalletAddressDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "Id"
+        },
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string",
+          "name": "Address"
+        },
+        {
+          "type": "bool",
+          "name": "IsActive"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/DirectTransferDto.cs"
+    },
+    {
+      "name": "WalletAddressDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "Id"
+        },
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string",
+          "name": "Address"
+        },
+        {
+          "type": "bool",
+          "name": "IsActive"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/DirectTransferDto.cs"
+    },
+    {
+      "name": "EmailDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "To"
+        },
+        {
+          "type": "string?",
+          "name": "ToName"
+        },
+        {
+          "type": "string",
+          "name": "Subject"
+        },
+        {
+          "type": "string",
+          "name": "Body"
+        },
+        {
+          "type": "bool",
+          "name": "IsHtml"
+        },
+        {
+          "type": "List<string>?",
+          "name": "Cc"
+        },
+        {
+          "type": "List<string>?",
+          "name": "Bcc"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/EmailDto.cs"
+    },
+    {
+      "name": "ContactEmailDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string",
+          "name": "Email"
+        },
+        {
+          "type": "string",
+          "name": "Message"
+        },
+        {
+          "type": "DateTime",
+          "name": "CreatedAt"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/EmailDto.cs"
+    },
+    {
+      "name": "EmailTemplateDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "TemplateName"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/EmailDto.cs"
+    },
+    {
+      "name": "ImageDto",
+      "inherits": "BaseDto",
+      "properties": [
+        {
+          "type": "string",
+          "name": "FileName"
+        },
+        {
+          "type": "string",
+          "name": "FilePath"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ImageDto.cs"
+    },
+    {
+      "name": "CreateImageDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "FileName"
+        },
+        {
+          "type": "byte[]",
+          "name": "FileContent"
+        },
+        {
+          "type": "string?",
+          "name": "ContentType"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ImageDto.cs"
+    },
+    {
+      "name": "OrderDto",
+      "inherits": "BaseDto",
+      "properties": [
+        {
+          "type": "string",
+          "name": "OrderNumber"
+        },
+        {
+          "type": "Guid",
+          "name": "UserId"
+        },
+        {
+          "type": "UserDto",
+          "name": "User"
+        },
+        {
+          "type": "decimal",
+          "name": "TotalAmount"
+        },
+        {
+          "type": "OrderStatus",
+          "name": "Status"
+        },
+        {
+          "type": "AddressDto",
+          "name": "ShippingAddress"
+        },
+        {
+          "type": "List<OrderItemDto>",
+          "name": "OrderItems"
+        },
+        {
+          "type": "PaymentDto?",
+          "name": "Payment"
+        },
+        {
+          "type": "PaymentStatus",
+          "name": "PaymentStatus"
+        },
+        {
+          "type": "PaymentMethod",
+          "name": "PaymentMethod"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/OrderDto.cs"
+    },
+    {
+      "name": "CreateOrderDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "UserId"
+        },
+        {
+          "type": "Guid",
+          "name": "ShippingAddressId"
+        },
+        {
+          "type": "List<OrderItemDto>",
+          "name": "OrderItems"
+        },
+        {
+          "type": "string?",
+          "name": "DiscountCode"
+        },
+        {
+          "type": "PaymentMethod",
+          "name": "PaymentMethod"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/OrderDto.cs"
+    },
+    {
+      "name": "OrderItemDto",
+      "inherits": "BaseDto",
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "ProductId"
+        },
+        {
+          "type": "ProductDto?",
+          "name": "Product"
+        },
+        {
+          "type": "int",
+          "name": "Quantity"
+        },
+        {
+          "type": "decimal",
+          "name": "UnitPrice"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/OrderDto.cs"
+    },
+    {
+      "name": "PaymentDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "Id"
+        },
+        {
+          "type": "Guid",
+          "name": "OrderId"
+        },
+        {
+          "type": "string",
+          "name": "TransactionId"
+        },
+        {
+          "type": "decimal",
+          "name": "Amount"
+        },
+        {
+          "type": "PaymentStatus",
+          "name": "Status"
+        },
+        {
+          "type": "PaymentMethod",
+          "name": "Method"
+        },
+        {
+          "type": "string",
+          "name": "Currency"
+        },
+        {
+          "type": "DateTime?",
+          "name": "ProcessedAt"
+        },
+        {
+          "type": "string?",
+          "name": "ErrorMessage"
+        },
+        {
+          "type": "string?",
+          "name": "ProviderReference"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/PaymentDto.cs"
+    },
+    {
+      "name": "PaymentRequest",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "CartId"
+        },
+        {
+          "type": "string",
+          "name": "Description"
+        },
+        {
+          "type": "decimal",
+          "name": "Amount"
+        },
+        {
+          "type": "string",
+          "name": "Currency"
+        },
+        {
+          "type": "string",
+          "name": "CallbackUrl"
+        },
+        {
+          "type": "string",
+          "name": "ReturnUrl"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Payments/PaymentRequest.cs"
+    },
+    {
+      "name": "ProductDto",
+      "inherits": "BaseDto",
+      "properties": [
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string?",
+          "name": "NameAr"
+        },
+        {
+          "type": "string?",
+          "name": "NameEn"
+        },
+        {
+          "type": "string?",
+          "name": "DescriptionAr"
+        },
+        {
+          "type": "string?",
+          "name": "DescriptionEn"
+        },
+        {
+          "type": "string",
+          "name": "Slug"
+        },
+        {
+          "type": "string",
+          "name": "CategorySlug"
+        },
+        {
+          "type": "string?",
+          "name": "Description"
+        },
+        {
+          "type": "decimal",
+          "name": "BasePrice"
+        },
+        {
+          "type": "decimal?",
+          "name": "DiscountedPrice"
+        },
+        {
+          "type": "int",
+          "name": "StockQuantity"
+        },
+        {
+          "type": "bool",
+          "name": "IsAvailable"
+        },
+        {
+          "type": "List<string>",
+          "name": "ImageUrls"
+        },
+        {
+          "type": "Guid",
+          "name": "CategoryId"
+        },
+        {
+          "type": "string",
+          "name": "CategoryName"
+        },
+        {
+          "type": "string?",
+          "name": "CategoryNameAr"
+        },
+        {
+          "type": "string?",
+          "name": "CategoryNameEn"
+        },
+        {
+          "type": "List<ImageDto>",
+          "name": "Images"
+        },
+        {
+          "type": "List<VideoDto>",
+          "name": "Videos"
+        },
+        {
+          "type": "List<ProductSpecificationDto>",
+          "name": "Specifications"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ProductDto.cs"
+    },
+    {
+      "name": "CreateProductDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string?",
+          "name": "NameAr"
+        },
+        {
+          "type": "string?",
+          "name": "NameEn"
+        },
+        {
+          "type": "string?",
+          "name": "DescriptionAr"
+        },
+        {
+          "type": "string?",
+          "name": "DescriptionEn"
+        },
+        {
+          "type": "string?",
+          "name": "Slug"
+        },
+        {
+          "type": "string?",
+          "name": "Description"
+        },
+        {
+          "type": "decimal",
+          "name": "BasePrice"
+        },
+        {
+          "type": "int",
+          "name": "StockQuantity"
+        },
+        {
+          "type": "Guid",
+          "name": "CategoryId"
+        },
+        {
+          "type": "List<CreateImageDto>",
+          "name": "Images"
+        },
+        {
+          "type": "List<CreateVideoDto>",
+          "name": "Videos"
+        },
+        {
+          "type": "List<string>",
+          "name": "YouTubeVideoUrls"
+        },
+        {
+          "type": "List<CreateProductSpecificationDto>",
+          "name": "Specifications"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ProductDto.cs"
+    },
+    {
+      "name": "UpdateProductDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "Id"
+        },
+        {
+          "type": "Guid",
+          "name": "CategoryId"
+        },
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string?",
+          "name": "NameAr"
+        },
+        {
+          "type": "string?",
+          "name": "NameEn"
+        },
+        {
+          "type": "string?",
+          "name": "DescriptionAr"
+        },
+        {
+          "type": "string?",
+          "name": "DescriptionEn"
+        },
+        {
+          "type": "string?",
+          "name": "Slug"
+        },
+        {
+          "type": "string?",
+          "name": "Description"
+        },
+        {
+          "type": "decimal",
+          "name": "BasePrice"
+        },
+        {
+          "type": "int",
+          "name": "StockQuantity"
+        },
+        {
+          "type": "decimal?",
+          "name": "DiscountedPrice"
+        },
+        {
+          "type": "bool",
+          "name": "IsAvailable"
+        },
+        {
+          "type": "List<CreateImageDto>",
+          "name": "NewImages"
+        },
+        {
+          "type": "List<Guid>",
+          "name": "RemovedImageIds"
+        },
+        {
+          "type": "List<CreateVideoDto>",
+          "name": "NewVideos"
+        },
+        {
+          "type": "List<string>",
+          "name": "NewYouTubeVideoUrls"
+        },
+        {
+          "type": "List<Guid>",
+          "name": "RemovedVideoIds"
+        },
+        {
+          "type": "List<UpdateProductSpecificationDto>",
+          "name": "Specifications"
+        },
+        {
+          "type": "List<Guid>",
+          "name": "RemovedSpecificationIds"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ProductDto.cs"
+    },
+    {
+      "name": "ProductSpecificationDto",
+      "inherits": "BaseDto",
+      "properties": [
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string?",
+          "name": "NameAr"
+        },
+        {
+          "type": "string?",
+          "name": "NameEn"
+        },
+        {
+          "type": "string?",
+          "name": "Value"
+        },
+        {
+          "type": "string?",
+          "name": "ValueAr"
+        },
+        {
+          "type": "string?",
+          "name": "ValueEn"
+        },
+        {
+          "type": "string?",
+          "name": "Unit"
+        },
+        {
+          "type": "string?",
+          "name": "UnitAr"
+        },
+        {
+          "type": "string?",
+          "name": "UnitEn"
+        },
+        {
+          "type": "int",
+          "name": "DisplayOrder"
+        },
+        {
+          "type": "Guid",
+          "name": "ProductId"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ProductSpecificationDto.cs"
+    },
+    {
+      "name": "CreateProductSpecificationDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string?",
+          "name": "Value"
+        },
+        {
+          "type": "string?",
+          "name": "Unit"
+        },
+        {
+          "type": "int",
+          "name": "DisplayOrder"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ProductSpecificationDto.cs"
+    },
+    {
+      "name": "UpdateProductSpecificationDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "Id"
+        },
+        {
+          "type": "string",
+          "name": "Name"
+        },
+        {
+          "type": "string?",
+          "name": "Value"
+        },
+        {
+          "type": "string?",
+          "name": "Unit"
+        },
+        {
+          "type": "int",
+          "name": "DisplayOrder"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ProductSpecificationDto.cs"
+    },
+    {
+      "name": "DashboardStatsDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "int",
+          "name": "TotalUsers"
+        },
+        {
+          "type": "int",
+          "name": "TotalProducts"
+        },
+        {
+          "type": "int",
+          "name": "TotalOrders"
+        },
+        {
+          "type": "decimal",
+          "name": "TotalRevenue"
+        },
+        {
+          "type": "int",
+          "name": "PendingOrders"
+        },
+        {
+          "type": "int",
+          "name": "CompletedOrders"
+        },
+        {
+          "type": "int",
+          "name": "CancelledOrders"
+        },
+        {
+          "type": "decimal",
+          "name": "MonthlyRevenue"
+        },
+        {
+          "type": "int",
+          "name": "MonthlyOrders"
+        },
+        {
+          "type": "int",
+          "name": "NewCustomersThisMonth"
+        },
+        {
+          "type": "int",
+          "name": "LowStockProducts"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ReportsDto.cs"
+    },
+    {
+      "name": "MonthlyRevenueDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "decimal",
+          "name": "CurrentMonthRevenue"
+        },
+        {
+          "type": "decimal",
+          "name": "PreviousMonthRevenue"
+        },
+        {
+          "type": "decimal",
+          "name": "GrowthPercentage"
+        },
+        {
+          "type": "int",
+          "name": "CurrentMonthOrders"
+        },
+        {
+          "type": "int",
+          "name": "PreviousMonthOrders"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ReportsDto.cs"
+    },
+    {
+      "name": "TopSellingProductDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "ProductId"
+        },
+        {
+          "type": "string",
+          "name": "ProductName"
+        },
+        {
+          "type": "string",
+          "name": "CategoryName"
+        },
+        {
+          "type": "int",
+          "name": "TotalSold"
+        },
+        {
+          "type": "decimal",
+          "name": "TotalRevenue"
+        },
+        {
+          "type": "string?",
+          "name": "ImageUrl"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ReportsDto.cs"
+    },
+    {
+      "name": "RecentOrderDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "OrderId"
+        },
+        {
+          "type": "string",
+          "name": "OrderNumber"
+        },
+        {
+          "type": "string",
+          "name": "CustomerName"
+        },
+        {
+          "type": "string",
+          "name": "CustomerEmail"
+        },
+        {
+          "type": "decimal",
+          "name": "TotalAmount"
+        },
+        {
+          "type": "OrderStatus",
+          "name": "Status"
+        },
+        {
+          "type": "DateTime",
+          "name": "OrderDate"
+        },
+        {
+          "type": "int",
+          "name": "ItemsCount"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ReportsDto.cs"
+    },
+    {
+      "name": "CustomerStatsDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "int",
+          "name": "TotalCustomers"
+        },
+        {
+          "type": "int",
+          "name": "NewCustomersThisMonth"
+        },
+        {
+          "type": "int",
+          "name": "ActiveCustomers"
+        },
+        {
+          "type": "decimal",
+          "name": "AverageOrderValue"
+        },
+        {
+          "type": "int",
+          "name": "RepeatCustomers"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ReportsDto.cs"
+    },
+    {
+      "name": "SalesReportDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "decimal",
+          "name": "TotalRevenue"
+        },
+        {
+          "type": "int",
+          "name": "TotalOrders"
+        },
+        {
+          "type": "int",
+          "name": "TotalItemsSold"
+        },
+        {
+          "type": "decimal",
+          "name": "AverageOrderValue"
+        },
+        {
+          "type": "List<DailySalesDto>",
+          "name": "DailySales"
+        },
+        {
+          "type": "List<CategorySalesDto>",
+          "name": "CategorySales"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ReportsDto.cs"
+    },
+    {
+      "name": "DailySalesDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "DateTime",
+          "name": "Date"
+        },
+        {
+          "type": "decimal",
+          "name": "Revenue"
+        },
+        {
+          "type": "int",
+          "name": "OrdersCount"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ReportsDto.cs"
+    },
+    {
+      "name": "CategorySalesDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "CategoryId"
+        },
+        {
+          "type": "string",
+          "name": "CategoryName"
+        },
+        {
+          "type": "decimal",
+          "name": "Revenue"
+        },
+        {
+          "type": "int",
+          "name": "ProductsSold"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/ReportsDto.cs"
+    },
+    {
+      "name": "StorePaymentSettingsDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "Id"
+        },
+        {
+          "type": "bool",
+          "name": "UseTestEnvironment"
+        },
+        {
+          "type": "string",
+          "name": "MerchantId"
+        },
+        {
+          "type": "string",
+          "name": "TerminalId"
+        },
+        {
+          "type": "string",
+          "name": "SecureHashKeyMasked"
+        },
+        {
+          "type": "bool",
+          "name": "SecureHashKeyConfigured"
+        },
+        {
+          "type": "string",
+          "name": "BaseUrl"
+        },
+        {
+          "type": "string",
+          "name": "CheckoutScriptUrl"
+        },
+        {
+          "type": "int",
+          "name": "CurrencyId"
+        },
+        {
+          "type": "int",
+          "name": "LanguageId"
+        },
+        {
+          "type": "int",
+          "name": "PaymentViewType"
+        },
+        {
+          "type": "string",
+          "name": "PrimaryColor"
+        },
+        {
+          "type": "string",
+          "name": "ReturnUrl"
+        },
+        {
+          "type": "string",
+          "name": "CancelUrl"
+        },
+        {
+          "type": "DateTime?",
+          "name": "UpdatedAt"
+        },
+        {
+          "type": "string?",
+          "name": "UpdatedBy"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/StorePaymentSettings/StorePaymentSettingsDtos.cs"
+    },
+    {
+      "name": "UpdateStorePaymentSettingsDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "bool",
+          "name": "UseTestEnvironment"
+        },
+        {
+          "type": "string",
+          "name": "MerchantId"
+        },
+        {
+          "type": "string",
+          "name": "TerminalId"
+        },
+        {
+          "type": "string?",
+          "name": "SecureHashKey"
+        },
+        {
+          "type": "string",
+          "name": "BaseUrl"
+        },
+        {
+          "type": "string",
+          "name": "CheckoutScriptUrl"
+        },
+        {
+          "type": "int",
+          "name": "CurrencyId"
+        },
+        {
+          "type": "int",
+          "name": "LanguageId"
+        },
+        {
+          "type": "int",
+          "name": "PaymentViewType"
+        },
+        {
+          "type": "string",
+          "name": "PrimaryColor"
+        },
+        {
+          "type": "string",
+          "name": "ReturnUrl"
+        },
+        {
+          "type": "string",
+          "name": "CancelUrl"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/StorePaymentSettings/StorePaymentSettingsDtos.cs"
+    },
+    {
+      "name": "UserDto",
+      "inherits": "BaseDto",
+      "properties": [
+        {
+          "type": "string",
+          "name": "FirstName"
+        },
+        {
+          "type": "string",
+          "name": "Email"
+        },
+        {
+          "type": "string",
+          "name": "PhoneNumber"
+        },
+        {
+          "type": "UserRole",
+          "name": "Role"
+        },
+        {
+          "type": "List<AddressDto>",
+          "name": "Addresses"
+        },
+        {
+          "type": "string",
+          "name": "PasswordHash"
+        },
+        {
+          "type": "List<RefreshTokenDto>",
+          "name": "RefreshTokens"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/UserDto.cs"
+    },
+    {
+      "name": "CreateUserDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "FirstName"
+        },
+        {
+          "type": "string",
+          "name": "Email"
+        },
+        {
+          "type": "string",
+          "name": "Password"
+        },
+        {
+          "type": "string",
+          "name": "ConfirmPassword"
+        },
+        {
+          "type": "string",
+          "name": "PhoneNumber"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/UserDto.cs"
+    },
+    {
+      "name": "UpdateUserDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "FirstName"
+        },
+        {
+          "type": "string",
+          "name": "PhoneNumber"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/UserDto.cs"
+    },
+    {
+      "name": "UpdateUserRoleDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "bool",
+          "name": "IsAdmin"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/UserDto.cs"
+    },
+    {
+      "name": "AddressDto",
+      "inherits": "BaseDto",
+      "properties": [
+        {
+          "type": "string",
+          "name": "Phone"
+        },
+        {
+          "type": "string",
+          "name": "Governorate"
+        },
+        {
+          "type": "string",
+          "name": "City"
+        },
+        {
+          "type": "string",
+          "name": "Street"
+        },
+        {
+          "type": "string",
+          "name": "Country"
+        },
+        {
+          "type": "string?",
+          "name": "PostalCode"
+        },
+        {
+          "type": "string",
+          "name": "Description"
+        },
+        {
+          "type": "bool",
+          "name": "IsDefault"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/UserDto.cs"
+    },
+    {
+      "name": "VideoDto",
+      "inherits": "BaseDto",
+      "properties": [
+        {
+          "type": "string?",
+          "name": "FileName"
+        },
+        {
+          "type": "string?",
+          "name": "FilePath"
+        },
+        {
+          "type": "string?",
+          "name": "ExternalUrl"
+        },
+        {
+          "type": "VideoType",
+          "name": "Type"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/VideoDto.cs"
+    },
+    {
+      "name": "CreateVideoDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "FileName"
+        },
+        {
+          "type": "byte[]",
+          "name": "FileContent"
+        },
+        {
+          "type": "string?",
+          "name": "ContentType"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/VideoDto.cs"
+    },
+    {
+      "name": "CreateYouTubeVideoDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "Url"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/VideoDto.cs"
+    },
+    {
+      "name": "WishlistDto",
+      "inherits": "BaseDto",
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "UserId"
+        },
+        {
+          "type": "UserDto",
+          "name": "User"
+        },
+        {
+          "type": "List<WishlistItemDto>",
+          "name": "Items"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/WishlistDto.cs"
+    },
+    {
+      "name": "WishlistItemDto",
+      "inherits": "BaseDto",
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "ProductId"
+        },
+        {
+          "type": "ProductDto",
+          "name": "Product"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/WishlistDto.cs"
+    }
+  ]
+}

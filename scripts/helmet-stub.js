@@ -5,3 +5,4 @@ export const Helmet = () => null
 export function HelmetProvider({ children }) {
   return React.createElement(React.Fragment, null, children)
 }
+export default { Helmet, HelmetProvider }

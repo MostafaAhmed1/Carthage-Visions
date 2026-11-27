@@ -7,6 +7,7 @@ import Container from '../components/ui/Container'
 import Button from '../components/ui/Button'
 import ClosingBand from '../components/cta/ClosingBand'
 import OpenNowBadge from '../components/cta/OpenNowBadge'
+import ContactForm from '../components/contact/ContactForm'
 import { PhoneIcon, WhatsAppIcon, MapPinIcon, MailIcon, ArrowIcon, ClockIcon } from '../components/ui/Icons'
 import { buildWhatsAppLink, buildTelLink, displayPhone, plainPhone } from '../lib/whatsapp'
 import { useQuote } from '../lib/quoteContext'
@@ -245,6 +246,10 @@ export default function Contact() {
             </div>
 
             <div className="lg:col-span-7">
+              <div className="mb-12">
+                <ContactForm />
+              </div>
+
               <h2 className="text-display-sm">{t('contact.mapTitle')}</h2>
               <div className="mt-6 overflow-hidden rounded-card border border-ink/10 bg-sand">
                 <div className="aspect-[16/10] w-full">

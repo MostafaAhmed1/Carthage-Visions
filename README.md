@@ -1,12 +1,14 @@
 # Carthage Visions — قرطاج فيجن
 
-A calm, bilingual (Arabic-first / English) website for a security-camera installer in Barka,
-Oman. Every page exists to produce one of two actions: **call** or **WhatsApp**. There is no
-cart, no booking and no contact form.
+A calm, bilingual (Arabic-first / English) security-camera storefront for Barka, Oman. It uses
+the authoritative .NET backend in `backend/` for catalogue, users, carts, orders, direct-transfer
+proofs and AmwalPay card payments; the React app in `src/` is the public storefront.
 
-- **Stack:** Vite · React 18 · React Router · Tailwind CSS · Framer Motion · GSAP (one scroll moment) · react-three-fiber (optional hero) · i18next
+- **Stack:** Vite · React 18 · React Router · Tailwind CSS · Framer Motion · GSAP · react-three-fiber (optional hero) · i18next · ASP.NET Core 9 · SQL Server 2022
 - **Languages:** Arabic (default, RTL) and English (LTR), one shared component tree
-- **Content:** all copy lives in `src/i18n/locales/{ar,en}.js` and `src/data/*.js` — never in components
+- **Content:** all UI copy lives in `src/i18n/locales/{ar,en}.js`; live catalogue and commerce data come only from the backend API
+- **Payments:** AmwalPay card checkout plus server-verified direct-transfer proofs; no simulated success. Merchant/terminal IDs, hash secret, environment and URLs are owner-managed in the Blazor `system Owner` tab; the hash key is encrypted at rest and never returned in plaintext.
+
 
 ---
 
@@ -21,6 +23,32 @@ npm run preview      # serve the build locally
 
 Requires Node 18+ (Node 20 recommended).
 
+### Local full stack (Docker)
+
+All local secrets and credentials live only in the untracked `.env.local`. Start from
+`.env.example`, generate every `CHANGE_ME_*` value locally, then run:
+
+```powershell
+docker compose --env-file .env.local up -d --build
+npm run migrate:local
+npm run seed:local
+```
+
+The compose stack exposes the API at `http://localhost:5080`, the storefront at
+`http://localhost:5173` and SQL Server on `localhost:14333` (a dedicated host port so a local
+SQL Server installation cannot intercept migrations). `seed:local` reads the generated `SEED_*` identities from `.env.local`,
+creates a small live catalogue with local images, an admin, a customer, an address, carts,
+wishlists, orders, a direct-transfer wallet and an approved proof. It writes non-secret IDs to
+the ignored `artifacts/local-qa/state.json`. Pass `-RequestAmwalPayment` to the PowerShell script
+(or edit the npm script) to create a real UAT checkout session.
+
+Regenerate the live sitemap after seeding:
+
+```powershell
+$env:SITEMAP_API_URL = 'http://localhost:5080'
+npm run sitemap:generate
+```
+
 ### Quality commands
 
 | Command | What it checks |
@@ -33,8 +61,12 @@ Requires Node 18+ (Node 20 recommended).
 | `npm run check:links` | every WhatsApp message carries brand + context + page; `tel:` is valid E.164 |
 | `npm run check:analytics` | event shape, Meta mapping, consent-safe no-op |
 | `npm run build` | production build |
-| `npm run smoke:render` | server-renders all 21 routes in Arabic (Node, no browser) |
+| `npm run check:seo` | JSON-LD, canonical URLs, hreflang and OG image rules |
+| `npm run check:backend-source` | blocks references to any other backend as source of truth |
+| `npm run check:contracts` | frontend endpoints match the generated backend route map |
+| `npm run smoke:render` | server-renders all 34 routes in Arabic (Node, no browser) |
 | `npm run smoke:render:en` | the same in English |
+| `dotnet build backend/ECommerceApp.sln --no-restore -v:minimal` | authoritative backend build gate |
 
 `smoke:render` is the fastest way to catch a missing translation, a broken provider or a
 bad SEO payload without opening a browser.
@@ -58,7 +90,7 @@ src/
   config/media.js            ← every image + model path, alt text (AR/EN), credits
   config/nav.js              ← primary nav, "More" menu, mobile order
   config/image-manifest.json ← generated — do not edit
-  data/products.js           ← categories + product catalogue (PLACEHOLDER)
+  data/products.js           ← illustrative copy only; live catalogue comes from /api/product
   data/packages.js           ← bundle tiers and starting prices (PLACEHOLDER)
   data/brands.js             ← brands carried + monochrome marks (PLACEHOLDER)
   data/solutions.js          ← five space types and their recommended setups
@@ -167,7 +199,7 @@ If the model is absent, nothing breaks: `useHeroModel` reports `missing` and the
 | Page(s) | File to edit |
 |---|---|
 | Home sections, nav labels, buttons | `src/i18n/locales/{ar,en}.js` |
-| Products / categories | `src/data/products.js` (plus copy in locales if you add a category) |
+| Products / categories | live rows in the backend database via `POST /api/category` and `POST /api/product`; `src/data/products.js` is not live data |
 | Packages | `src/data/packages.js` |
 | Brands | `src/data/brands.js` |
 | Solutions (`/solutions`, `/solutions/:slug`) | `src/data/solutions.js` |
@@ -224,7 +256,13 @@ Semantics worth knowing:
 
 ## 8. Deploying
 
-The build is a static SPA (`dist/`). Both hosts need a rewrite so deep links resolve.
+The production target is the full Docker stack in `deploy/`: SQL Server, .NET API, the Vite
+SPA behind nginx, and Caddy for TLS. `deploy/README.md` documents the Hostinger VPS SSH flow and
+the DNS prerequisite for `carthage-visions.moustafahmed.com`. Real values stay in an untracked
+`.env.production` on the VPS; `.env.hostinger.example` contains placeholders only. Local
+secrets always live in the ignored `.env.local`.
+
+For a static-only host, the SPA build is `dist/` and still needs a rewrite so deep links resolve.
 
 ### Vercel
 

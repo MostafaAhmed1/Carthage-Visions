@@ -30,9 +30,31 @@ const missingAr = [...enKeys.keys()].filter((k) => !arKeys.has(k))
 const missingEn = [...arKeys.keys()].filter((k) => !enKeys.has(k))
 console.log('keys:', enKeys.size, '| missing in ar:', missingAr, '| missing in en:', missingEn)
 
-// empty values
-const empty = [...arKeys].filter(([, v]) => typeof v === 'string' && !v.trim()).map(([k]) => k)
-console.log('empty ar values:', empty)
+// empty values in either locale break the "no untranslated leftovers" rule
+const emptyAr = [...arKeys].filter(([, v]) => typeof v === 'string' && !v.trim()).map(([k]) => k)
+const emptyEn = [...enKeys].filter(([, v]) => typeof v === 'string' && !v.trim()).map(([k]) => k)
+console.log('empty ar values:', emptyAr)
+console.log('empty en values:', emptyEn)
+if (emptyAr.length || emptyEn.length) process.exitCode = 1
+
+// Every e-commerce flow named in the implementation plan must exist in both
+// dictionaries, not just happen to have matching (possibly absent) keys.
+const requiredFlows = [
+  'auth',
+  'cart',
+  'checkout',
+  'orders',
+  'payments',
+  'paymentResult',
+  'directTransfer',
+  'account',
+  'errors',
+]
+const missingFlows = requiredFlows.filter(
+  (flow) => ![...enKeys.keys()].some((k) => k === flow || k.startsWith(`${flow}.`)),
+)
+console.log('missing e-commerce flows:', missingFlows)
+if (missingFlows.length) process.exitCode = 1
 
 // find used keys
 function walk(dir) {
@@ -57,6 +79,7 @@ const listKeys = new Set([
 const isList = (k) => listKeys.has(k) || [...enKeys.keys()].some((x) => x.startsWith(k + '.'))
 const literalMissing = [...used].filter((k) => !enKeys.has(k) && !isList(k))
 console.log('literal t() keys missing:', literalMissing)
+if (missingAr.length || missingEn.length || literalMissing.length) process.exitCode = 1
 
 // enumerate dynamic prefixes
 const dynamic = [

@@ -1,0 +1,167 @@
+@page "/login"
+@using ECommerceApp.Application.Dtos.Auth
+@using System.IdentityModel.Tokens.Jwt
+@using System.Security.Claims
+@inject NavigationManager NavigationManager
+@inject ILocalStorageService LocalStorage
+@inject IAuthClientService AuthService
+@inject ITokenStorageService TokenStorage
+
+<div class="flex min-h-screen flex-col justify-center bg-gradient-to-br from-green-300 to-white dark:from-gray-700 dark:to-gray-800 py-12 sm:px-6 lg:px-8">
+    <div class="sm:mx-auto sm:w-full sm:max-w-md">
+        <h2 class="mt-6 text-center text-3xl font-extrabold text-green-800 dark:text-green-400">تسجيل الدخول</h2>
+    </div>
+
+    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-2">
+        <div class="border border-green-600 dark:border-gray-700 px-4 py-8 shadow-2xlg backdrop-blur-sm rounded-xl sm:px-10 bg-gradient-to-br from-white to-green-300 dark:from-gray-600 dark:to-gray-800">
+            <EditForm Model="@loginModel" OnValidSubmit="HandleLogin">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="mt-4 text-red-600 dark:text-red-400" />
+
+                @if (!string.IsNullOrWhiteSpace(error))
+                {
+                    <div class="my-4 text-center font-semibold text-red-600 dark:text-red-400">
+                        @error
+                    </div>
+                }
+
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-green-700 dark:text-green-300">البريد الإلكتروني / الهاتف</label>
+                        <div class="mt-1">
+                            <InputText @bind-Value="loginModel.EmailOrPhone" class="block w-full appearance-none rounded-lg border border-green-200 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-300 shadow-sm transition duration-200 sm:text-sm focus:border-green-400 dark:focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-400 dark:focus:ring-green-500" />
+                            <ValidationMessage class="mt-4 text-red-600 dark:text-red-400" For="@(() => loginModel.EmailOrPhone)" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-green-700 dark:text-green-300">كلمة المرور</label>
+                        <div class="mt-1">
+                            <InputText type="password" @bind-Value="loginModel.Password" class="block w-full appearance-none rounded-lg border border-green-200 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-300 shadow-sm transition duration-200 sm:text-sm focus:border-green-400 dark:focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-400 dark:focus:ring-green-500" />
+                            <ValidationMessage class="mt-4 text-red-600 dark:text-red-400" For="@(() => loginModel.Password)" />
+                        </div>
+                        <div class="mt-2 text-right">
+                            <a href="/forgot-password" class="text-sm text-green-600 dark:text-green-400 hover:text-green-500 dark:hover:text-green-300 transition-colors duration-200">
+                                نسيت كلمة المرور؟
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="flex w-full transform items-center justify-center gap-2 rounded-lg border border-transparent bg-green-600 dark:bg-green-700 px-4 py-2 text-sm font-medium text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:bg-green-700 dark:hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800" disabled="@isSubmitting">
+                            @if (isSubmitting)
+                            {
+                                <span class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                                <span>جاري تسجيل الدخول...</span>
+                            }
+                            else
+                            {
+                                <span>تسجيل الدخول</span>
+                            }
+                        </button>
+
+                    </div>
+                </div>
+            </EditForm>
+
+            <div class="mt-6">
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-green-200 dark:border-gray-600"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="bg-white dark:bg-gray-800 px-2 text-green-600 dark:text-green-400">ليس لديك حساب؟</span>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <a href="/register" class="flex w-full transform justify-center rounded-lg border border-green-300 dark:border-green-600 bg-white dark:bg-gray-700 px-4 py-2 text-sm font-medium text-green-700 dark:text-green-300 shadow-sm transition-all duration-200 hover:scale-[1.02] hover:bg-green-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800">
+                        إنشاء حساب جديد
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private LoginDto loginModel = new LoginDto();
+    private string error;
+    private bool isSubmitting = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Check if user is already logged in
+        var tokens = await TokenStorage.GetTokensAsync();
+        if (!string.IsNullOrEmpty(tokens.AccessToken) && !await TokenStorage.IsTokenExpiredAsync())
+        {
+            // Check user role and redirect accordingly
+            var userRole = await GetCurrentUserRoleFromToken();
+            if (userRole == "Admin")
+            {
+                NavigationManager.NavigateTo("/admin");
+            }
+            else
+            {
+                NavigationManager.NavigateTo("/profile");
+            }
+        }
+    }
+
+    private async Task HandleLogin()
+    {
+        isSubmitting = true;
+
+        try
+        {
+            var response = await AuthService.LoginAsync(loginModel);
+            
+            if (response.Success)
+            {
+                // Check user role from the response token and redirect accordingly
+                var userRole = await GetCurrentUserRoleFromToken();
+                if (userRole == "Admin")
+                {
+                    NavigationManager.NavigateTo("/admin");
+                }
+                else
+                {
+                    NavigationManager.NavigateTo("/store");
+                }
+            }
+            else
+            {
+                error = response.Message;
+            }
+        }
+        catch (Exception ex)
+        {
+            error = $"حدث خطأ أثناء تسجيل الدخول: {ex.Message}";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+    
+    private async Task<string> GetCurrentUserRoleFromToken()
+    {
+        try
+        {
+            var tokens = await TokenStorage.GetTokensAsync();
+            if (string.IsNullOrWhiteSpace(tokens.AccessToken))
+                return string.Empty;
+
+            var handler = new JwtSecurityTokenHandler();
+            var jsonToken = handler.ReadJwtToken(tokens.AccessToken);
+            
+            var roleClaim = jsonToken.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Role)?.Value;
+            return roleClaim ?? string.Empty;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error parsing token for role: {ex.Message}");
+            return string.Empty;
+        }
+    }
+}

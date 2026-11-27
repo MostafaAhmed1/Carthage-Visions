@@ -8,6 +8,7 @@ export default function EmptyState({
   title,
   body,
   ctaLabel,
+  whatsappHint,
   context,
   page,
   source = 'empty_state',
@@ -27,6 +28,9 @@ export default function EmptyState({
         </span>
         <h3 className="mt-5 text-display-sm">{title}</h3>
         {body ? <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink/60">{body}</p> : null}
+        {whatsappHint ? (
+          <p className="mt-3 text-[0.8125rem] leading-relaxed text-ink/55">{whatsappHint}</p>
+        ) : null}
         {children}
         {ctaLabel ? (
           <div className="mt-6">

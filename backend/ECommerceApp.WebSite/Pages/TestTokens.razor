@@ -1,0 +1,38 @@
+﻿@page "/protected"
+@inject IHttpClientFactory ClientFactory
+@inject NavigationManager NavigationManager
+
+<h3 class="text-xl text-green-700 font-bold mb-4">🔒 اختبار الاتصال بـ API محمية</h3>
+
+<button @onclick="CallProtectedApi" class="btn">جرب الاتصال</button>
+
+@if (!string.IsNullOrWhiteSpace(result))
+{
+    <p class="mt-4 p-3 bg-green-100 border border-green-300 rounded-lg text-green-800">@result</p>
+}
+
+@code {
+    private string result;
+    private HttpClient Http => ClientFactory.CreateClient("AuthorizedClient");
+
+    private async Task CallProtectedApi()
+    {
+        try
+        {            
+            var response = await Http.GetAsync($"{ApiRoutes.BaseUrl}api/Protected");
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                result = "✅ النجاح: " + content;
+            }
+            else
+            {
+                result = $"❌ خطأ: {response.StatusCode}";
+            }
+        }
+        catch (Exception ex)
+        {
+            result = $"⚠️ استثناء: {ex.Message}";
+        }
+    }
+}

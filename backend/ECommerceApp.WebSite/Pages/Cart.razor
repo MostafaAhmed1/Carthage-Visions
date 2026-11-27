@@ -1,0 +1,276 @@
+﻿@page "/cart"
+@using ECommerceApp.Application.Dtos
+@using ECommerceApp.WebSite.Services.Cart
+@using ECommerceApp.WebSite.Helpers
+@using System.Globalization
+@inject ICartStateService CartStateService
+@inject ICartClientService CartService
+@inject NavigationManager Navigation
+@implements IDisposable
+
+<PageTitle>العربة - قرطاج فيجن</PageTitle>
+
+<div class="min-h-screen bg-gray-50 py-8 dark:bg-gray-900">
+    <div class="container mx-auto px-4">
+        <h1 class="mb-8 text-3xl font-bold text-gray-900 dark:text-white">عربة التسوق</h1>
+        
+        @if (cart?.Items?.Any() == true)
+        {
+            <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                @foreach (var item in cart.Items)
+                {
+                    <div class="flex flex-col justify-between gap-4 border-b border-gray-200 py-6 last:border-b-0 dark:border-gray-700 lg:flex-row lg:items-center">
+                        <!-- صورة المنتج والتفاصيل -->
+                        <div class="flex flex-1 items-start space-x-4 space-x-reverse">
+                            <div class="relative">
+                                <img src="@AppHelper.GetImageUrl(item.ProductImage)" alt="@item.ProductName" 
+                                     class="h-24 w-24 rounded-lg border border-gray-200 object-cover shadow-sm dark:border-gray-600 lg:h-32 lg:w-32">
+                                <div class="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-green-500 text-xs font-bold text-white">
+                                    @item.Quantity
+                                </div>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <h3 class="mb-2 line-clamp-2 text-lg font-semibold text-gray-900 dark:text-white">@item.ProductName</h3>
+                                <div class="flex flex-col space-y-2">
+                                    <div class="flex items-center space-x-2 space-x-reverse">
+                                        <span class="text-sm text-gray-500 dark:text-gray-400">سعر الوحدة:</span>
+                                        <span class="text-lg font-medium text-green-600 dark:text-green-400">@item.UnitPrice.ToString("C", new CultureInfo("ar-EG"))</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2 space-x-reverse">
+                                        <span class="text-sm text-gray-500 dark:text-gray-400">المجموع الفرعي:</span>
+                                        <span class="text-xl font-bold text-gray-900 dark:text-white">@item.Subtotal.ToString("C", new CultureInfo("ar-EG"))</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- أدوات التحكم في الكمية -->
+                        <div class="flex flex-col items-center space-y-4 lg:flex-row lg:space-x-6 lg:space-y-0 lg:space-x-reverse">
+                            <!-- تحكم في الكمية -->
+                            <div class="flex items-center rounded-lg bg-gray-100 p-1 dark:bg-gray-700">
+                                <button @onclick="() => DecreaseQuantity(item)" 
+                                        disabled="@(isUpdating || item.Quantity <= 1)"
+                                        class="flex h-10 w-10 items-center justify-center rounded-md text-gray-600 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-300 dark:hover:bg-gray-600">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                                    </svg>
+                                </button>
+                                
+                                <div class="flex items-center px-4">
+                                    <input type="number" 
+                                           value="@item.Quantity" 
+                                           @onchange="(e) => UpdateQuantityDirectly(item, e)"
+                                           min="1" max="99"
+                                           disabled="@isUpdating"
+                                           class="w-16 text-center bg-transparent border-none text-lg font-semibold text-gray-900 dark:text-white focus:outline-none disabled:opacity-50" />
+                                </div>
+                                
+                                <button @onclick="() => IncreaseQuantity(item)" 
+                                        disabled="@(isUpdating || item.Quantity >= 99)"
+                                        class="w-10 h-10 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            
+                            <!-- زر الحذف -->
+                            <button @onclick="() => RemoveItem(item)" 
+                                    disabled="@isUpdating"
+                                    class="flex items-center space-x-2 space-x-reverse px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                                <span class="text-sm font-medium">حذف</span>
+                            </button>
+                        </div>
+                    </div>
+                }
+                
+                <!-- ملخص العربة -->
+                <div class="mt-8 border-t border-gray-200 pt-6 dark:border-gray-700">
+                    <div class="rounded-lg bg-gray-50 p-6 dark:bg-gray-700/50">
+                        <div class="flex flex-col space-y-4">
+                            <div class="flex items-center justify-between text-lg">
+                                <span class="text-gray-600 dark:text-gray-300">عدد المنتجات:</span>
+                                <span class="font-semibold text-gray-900 dark:text-white">@cart.Items.Sum(x => x.Quantity) منتج</span>
+                            </div>
+                            <div class="flex items-center justify-between border-t border-gray-200 pt-4 text-xl dark:border-gray-600">
+                                <span class="font-bold text-gray-900 dark:text-white">المجموع الكلي:</span>
+                                <span class="text-2xl font-bold text-green-600 dark:text-green-400">@cart.TotalAmount.ToString("C", new CultureInfo("ar-EG"))</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 flex flex-col gap-4 sm:flex-row">
+                            <button @onclick="ClearCart" 
+                                    disabled="@isUpdating"
+                                    class="flex-1 rounded-lg bg-gray-200 px-6 py-3 font-medium text-gray-800 transition-colors hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-600 dark:text-white dark:hover:bg-gray-500">
+                                إفراغ العربة
+                            </button>
+                            <button @onclick="ProceedToCheckout" 
+                                    disabled="@isUpdating"
+                                    class="flex-1 rounded-lg bg-green-600 px-6 py-3 font-medium text-white shadow-md transition-colors hover:bg-green-700 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 dark:bg-green-700 dark:hover:bg-green-600">
+                                إتمام الشراء
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="rounded-lg border border-gray-200 bg-white p-12 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div class="text-center">
+                    <i class="fas fa-shopping-cart fa-4x text-gray-400 dark:text-gray-500 mb-4"></i>
+                    <h3 class="mb-2 text-xl font-medium text-gray-900 dark:text-white">العربة فارغة</h3>
+                    <p class="mb-6 text-gray-600 dark:text-gray-400">لم تقم بإضافة أي منتجات إلى العربة بعد</p>
+                    <button @onclick='() => Navigation.NavigateTo("store")' class="bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-600 text-white px-8 py-3 rounded-lg font-medium transition-colors shadow-md hover:shadow-lg">
+                        تصفح المنتجات
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@if (isUpdating)
+{
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+        <div class="rounded-lg bg-white p-6 shadow-xl dark:bg-gray-800">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="h-6 w-6 animate-spin rounded-full border-b-2 border-green-600"></div>
+                <span class="font-medium text-gray-900 dark:text-white">جاري التحديث...</span>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private CartDto? cart;
+    private bool isUpdating = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        CartStateService.OnCartChanged += OnCartChanged;
+        cart = CartStateService.CurrentCart;
+        
+        if (cart == null)
+        {
+            await CartStateService.LoadCartAsync();
+        }
+    }
+
+    private void OnCartChanged(CartDto? updatedCart)
+    {
+        cart = updatedCart;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private async Task IncreaseQuantity(CartItemDto item)
+    {
+        if (item.Quantity >= 99) return;
+        await UpdateQuantity(item, item.Quantity + 1);
+    }
+
+    private async Task DecreaseQuantity(CartItemDto item)
+    {
+        if (item.Quantity <= 1) return;
+        await UpdateQuantity(item, item.Quantity - 1);
+    }
+
+    private async Task UpdateQuantityDirectly(CartItemDto item, ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int newQuantity))
+        {
+            if (newQuantity >= 1 && newQuantity <= 99)
+            {
+                await UpdateQuantity(item, newQuantity);
+            }
+        }
+    }
+
+    private async Task UpdateQuantity(CartItemDto item, int newQuantity)
+    {
+        if (isUpdating) return;
+        
+        isUpdating = true;
+        StateHasChanged();
+        
+        try
+        {
+            var updateDto = new UpdateCartItemDto
+            {
+                CartItemId = item.Id,
+                Quantity = newQuantity
+            };
+            
+            var result = await CartService.UpdateCartItemAsync(item.Id, updateDto);
+            
+            if (result.Success && result.Data != null)
+            {
+                CartStateService.NotifyCartChanged(result.Data);
+            }
+        }
+        finally
+        {
+            isUpdating = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task RemoveItem(CartItemDto item)
+    {
+        if (isUpdating) return;
+        
+        isUpdating = true;
+        StateHasChanged();
+        
+        try
+        {
+            var result = await CartService.RemoveCartItemAsync(item.Id);
+            
+            if (result.Success && result.Data != null)
+            {
+                CartStateService.NotifyCartChanged(result.Data);
+            }
+        }
+        finally
+        {
+            isUpdating = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ClearCart()
+    {
+        if (isUpdating) return;
+        
+        isUpdating = true;
+        StateHasChanged();
+        
+        try
+        {
+            var result = await CartService.ClearCartAsync();
+            
+            if (result.Success)
+            {
+                CartStateService.ClearCart();
+            }
+        }
+        finally
+        {
+            isUpdating = false;
+            StateHasChanged();
+        }
+    }
+    
+    private void ProceedToCheckout()
+    {
+        Navigation.NavigateTo("/checkout");
+    }
+
+    public void Dispose()
+    {
+        CartStateService.OnCartChanged -= OnCartChanged;
+    }
+}

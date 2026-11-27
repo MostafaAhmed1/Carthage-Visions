@@ -1,0 +1,88 @@
+﻿@using ECommerceApp.WebSite.Services.Auth
+@inject ITokenStorageService TokenStorage
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+@if (isLoading)
+{
+    <div class="flex justify-center items-center min-h-screen">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500"></div>
+        <span class="ml-3 text-lg">جاري التحقق من صحة الجلسة...</span>
+    </div>
+}
+else if (isAuthenticated)
+{
+    @ChildContent
+}
+else
+{
+    <div class="min-h-screen flex items-center justify-center bg-gray-50">
+        <div class="max-w-md w-full space-y-8">
+            <div class="text-center">
+                <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
+                    الوصول مرفوض
+                </h2>
+                <p class="mt-2 text-sm text-gray-600">
+                    يجب تسجيل الدخول للوصول إلى هذه الصفحة
+                </p>
+                <div class="mt-6">
+                    <button @onclick="RedirectToLogin" 
+                            class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                        تسجيل الدخول
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    
+    private bool isLoading = true;
+    private bool isAuthenticated = false;
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await CheckAuthentication();
+    }
+    
+    private async Task CheckAuthentication()
+    {
+        try
+        {
+            var token = await TokenStorage.GetTokensAsync();
+            
+            if (string.IsNullOrWhiteSpace(token.RefreshToken))
+            {
+                isAuthenticated = false;
+            }
+            else
+            {
+                // Check if token is expired
+                var isExpired = await TokenStorage.IsTokenExpiredAsync();
+                isAuthenticated = !isExpired;
+            }
+            
+            if (!isAuthenticated)
+            {
+                RedirectToLogin();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error checking authentication: {ex.Message}");
+            isAuthenticated = false;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+    
+    private void RedirectToLogin()
+    {
+        var returnUrl = Uri.EscapeDataString(Navigation.Uri);
+        Navigation.NavigateTo($"/login?returnUrl={returnUrl}");
+    }
+}

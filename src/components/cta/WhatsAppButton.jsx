@@ -12,6 +12,8 @@ export default function WhatsAppButton({
   context,
   page,
   rawText,
+  product,
+  cart,
   source = 'unknown',
   label,
   variant = 'whatsapp',
@@ -31,6 +33,8 @@ export default function WhatsAppButton({
     lang,
     page: resolvedPage,
     ...(rawText ? { rawText } : null),
+    ...(product ? { product } : null),
+    ...(cart ? { cart } : null),
   })
 
   return (

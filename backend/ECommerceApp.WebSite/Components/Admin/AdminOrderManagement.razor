@@ -1,0 +1,518 @@
+@using ECommerceApp.Application.Dtos
+@using ECommerceApp.Application.Dtos.Common
+@using ECommerceApp.Domain.Enums
+@using ECommerceApp.WebSite.Services.Orders
+@using ECommerceApp.WebSite.Helpers
+@using System.Globalization
+@inject IOrderClientService OrderService
+@inject IJSRuntime JSRuntime
+
+<div class="rounded-lg bg-white p-6 shadow-sm dark:bg-gray-800">
+    <div class="mb-6 flex items-center justify-between">
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white">إدارة الطلبات</h2>
+        <div class="flex space-x-2 space-x-reverse">
+            <button @onclick="RefreshOrders" 
+                    class="flex items-center rounded-md bg-green-600 px-4 py-2 text-white transition-colors hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800"
+                    disabled="@isLoading">
+                @if (isLoading)
+                {
+                    <div class="ml-2 h-4 w-4 animate-spin rounded-full border-b-2 border-white"></div>
+                }
+                else
+                {
+                    <svg class="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                }
+                تحديث القائمة
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="mb-6 rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
+        <div class="flex flex-wrap items-center gap-4">
+            <div>
+                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">فلترة حسب الحالة</label>
+                <select @onchange="OnStatusFilterChanged" class="rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-white">
+                    <option value="">جميع الحالات</option>
+                    @foreach (var status in Enum.GetValues<OrderStatus>())
+                    {
+                        <option value="@status">@GetStatusText(status)</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">البحث برقم الطلب</label>
+                <input @bind="searchTerm" @oninput="OnSearchChanged" 
+                       class="rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-white" 
+                       placeholder="ORD-240101-..." />
+            </div>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="flex items-center justify-center py-12">
+            <div class="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-500"></div>
+            <span class="ml-2 text-gray-900 dark:text-white">جاري تحميل الطلبات...</span>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-800 dark:bg-red-900/20">
+            <div class="flex items-center">
+                <svg class="ml-2 h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                </svg>
+                <span class="text-red-800 dark:text-red-200">@errorMessage</span>
+            </div>
+        </div>
+    }
+    else if (FilteredOrders?.Any() == true)
+    {
+        <!-- Orders Table -->
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <thead class="bg-gray-50 dark:bg-gray-700">
+                    <tr>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">رقم الطلب</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">العميل</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">المبلغ الإجمالي</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">الحالة</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">تاريخ الطلب</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
+                    @foreach (var order in FilteredOrders)
+                    {
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <td class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-900 dark:text-white">
+                                @order.OrderNumber
+                            </td>
+                            <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-900 dark:text-white">
+                                <div>
+                                    <div class="font-medium">@order.User?.FirstName</div>
+                                    <div class="text-gray-500 dark:text-gray-400">@order.User?.Email</div>
+                                </div>
+                            </td>
+                            <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-900 dark:text-white">
+                                @order.TotalAmount.ToString("C", new CultureInfo("ar-EG"))
+                            </td>
+                            <td class="whitespace-nowrap px-6 py-4">
+                                <span class="@GetStatusClass(order.Status) rounded-full px-2 py-1 text-xs font-medium">
+                                    @GetStatusText(order.Status)
+                                </span>
+                            </td>
+                            <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-900 dark:text-white">
+                                @order.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+                            <td class="whitespace-nowrap px-6 py-4 text-sm font-medium">
+                                <div class="flex space-x-2 space-x-reverse">
+                                    <button @onclick="() => ShowOrderDetails(order)" 
+                                            class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">
+                                        عرض التفاصيل
+                                    </button>
+                                    @if (order.Status != OrderStatus.Delivered && order.Status != OrderStatus.Cancelled)
+                                    {
+                                        <select @onchange="(e) => UpdateOrderStatus(order.Id, e)" 
+                                                class="text-sm border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                                            <option value="">تغيير الحالة</option>
+                                            @foreach (var status in GetAvailableStatuses(order.Status))
+                                            {
+                                                <option value="@status">@GetStatusText(status)</option>
+                                            }
+                                        </select>
+                                        <button @onclick="() => CancelOrder(order.Id)" 
+                                                class="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 text-sm px-2 py-1 border border-red-300 dark:border-red-600 rounded hover:bg-red-50 dark:hover:bg-red-900/20"
+                                                @onclick:preventDefault="true">
+                                            إلغاء الطلب
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (orders.TotalPages > 1)
+        {
+            <div class="mt-4 flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-800 sm:px-6">
+                <div class="flex flex-1 justify-between sm:hidden">
+                    <button @onclick="PreviousPage" disabled="@(!orders.HasPreviousPage)" 
+                            class="relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+                        السابق
+                    </button>
+                    <button @onclick="NextPage" disabled="@(!orders.HasNextPage)" 
+                            class="relative ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+                        التالي
+                    </button>
+                </div>
+                <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-sm text-gray-700 dark:text-gray-300">
+                            عرض <span class="font-medium">@((orders.PageIndex - 1) * pageSize + 1)</span> إلى <span class="font-medium">@Math.Min(orders.PageIndex * pageSize, orders.TotalCount)</span> من <span class="font-medium">@orders.TotalCount</span> طلب
+                        </p>
+                    </div>
+                    <div>
+                        <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
+                            <button @onclick="PreviousPage" disabled="@(!orders.HasPreviousPage)" 
+                                    class="relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:opacity-50 dark:ring-gray-600 dark:hover:bg-gray-700">
+                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                            @for (int i = 0; i < orders.TotalPages; i++)
+                            {
+                                <button @onclick="() => GoToPage(i)" 
+                                        class="@(i == orders.PageIndex ? "relative z-10 inline-flex items-center bg-blue-600 px-4 py-2 text-sm font-semibold text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" : "relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 dark:text-gray-300 ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 focus:z-20 focus:outline-offset-0")">
+                                    @i
+                                </button>
+                            }
+                            <button @onclick="NextPage" disabled="@(!orders.HasNextPage)" 
+                                    class="relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:opacity-50 dark:ring-gray-600 dark:hover:bg-gray-700">
+                                
+                                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="py-12 text-center">
+            <svg class="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">لا توجد طلبات</h3>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">لم يتم العثور على أي طلبات تطابق المعايير المحددة.</p>
+        </div>
+    }
+</div>
+
+<!-- Order Details Modal -->
+@if (selectedOrder != null)
+{
+    <div class="fixed inset-0 z-50 h-full w-full overflow-y-auto bg-gray-600 bg-opacity-50" @onclick="CloseOrderDetails">
+        <div class="relative top-20 mx-auto w-11/12 rounded-md border bg-white p-5 shadow-lg dark:bg-gray-800 md:w-3/4 lg:w-1/2" @onclick:stopPropagation="true">
+            <div class="mb-4 flex items-center justify-between">
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white">تفاصيل الطلب #@selectedOrder.OrderNumber</h3>
+                <button @onclick="CloseOrderDetails" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <!-- Customer Info -->
+                <div class="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
+                    <h4 class="mb-2 font-medium text-gray-900 dark:text-white">معلومات العميل</h4>
+                    <p class="text-sm text-gray-600 dark:text-gray-300">الاسم: @selectedOrder.User?.FirstName</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-300">البريد الإلكتروني: @selectedOrder.User?.Email</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-300">رقم الهاتف: @selectedOrder.User?.PhoneNumber</p>
+                </div>
+                
+                <!-- Shipping Address -->
+                @if (selectedOrder.ShippingAddress != null)
+                {
+                    <div class="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
+                        <h4 class="mb-2 font-medium text-gray-900 dark:text-white">عنوان الشحن</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">@selectedOrder.ShippingAddress.Street</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">@selectedOrder.ShippingAddress.City, @selectedOrder.ShippingAddress.Governorate</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">@selectedOrder.ShippingAddress.Country - @selectedOrder.ShippingAddress.PostalCode</p>
+                    </div>
+                }
+                
+                <!-- Order Items -->
+                <div class="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
+                    <h4 class="mb-2 font-medium text-gray-900 dark:text-white">عناصر الطلب</h4>
+                    <div class="space-y-2">
+                        @if (selectedOrder.OrderItems?.Any() == true)
+                        {
+                            @foreach (var item in selectedOrder.OrderItems)
+                            {
+                                <div class="flex items-center justify-between border-b border-gray-200 py-2 last:border-b-0 dark:border-gray-600">
+                                    <div class="flex items-center space-x-3 space-x-reverse">
+                                        @if (item.Product?.ImageUrls?.Any() == true)
+                                        {
+                                            <img src="@AppHelper.GetImageUrl(item.Product.ImageUrls.First())" alt="@item.Product.Name" class="h-12 w-12 rounded object-cover">
+                                        }
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-900 dark:text-white">@item.Product?.Name</p>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">الكمية: @item.Quantity</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm font-medium text-gray-900 dark:text-white">@((item.UnitPrice * item.Quantity).ToString("C", new CultureInfo("ar-EG")))</p>
+                                </div>
+                            }
+                        }
+                    </div>
+                    <div class="mt-4 border-t border-gray-200 pt-4 dark:border-gray-600">
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium text-gray-900 dark:text-white">المجموع الكلي:</span>
+                            <span class="text-lg font-bold text-gray-900 dark:text-white">@selectedOrder.TotalAmount.ToString("C", new CultureInfo("ar-EG"))</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Toast Component -->
+<Toast @ref="toastComponent" />
+
+@code {
+    private PaginatedList<OrderDto>? orders;
+    private OrderDto? selectedOrder;
+    private bool isLoading = true;
+    private string errorMessage = string.Empty;
+    private string searchTerm = string.Empty;
+    private OrderStatus? selectedStatus;
+    private Toast? toastComponent;
+    
+    // Pagination
+    private int currentPage = 1;
+    private int pageSize = 10;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadOrders();
+    }
+
+    private async Task LoadOrders()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+        StateHasChanged();
+
+        try
+        {
+            var result = await OrderService.GetAllOrdersAsync(currentPage, pageSize);
+            if (result.Success)
+            {
+                orders = result.Data;
+            }
+            else
+            {
+                errorMessage = result.Message ?? "فشل في تحميل الطلبات";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"خطأ في تحميل الطلبات: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task RefreshOrders()
+    {
+        currentPage = 1;
+        await LoadOrders();
+    }
+
+    private async Task OnStatusFilterChanged(ChangeEventArgs e)
+    {
+        if (Enum.TryParse<OrderStatus>(e.Value?.ToString(), out var status))
+        {
+            selectedStatus = status;
+        }
+        else
+        {
+            selectedStatus = null;
+        }
+        
+        currentPage = 1;
+        await LoadOrders();
+    }
+
+    private async Task OnSearchChanged(ChangeEventArgs e)
+    {
+        searchTerm = e.Value?.ToString() ?? string.Empty;
+        currentPage = 1;
+        await LoadOrders();
+    }
+
+    private async Task UpdateOrderStatus(Guid orderId, ChangeEventArgs e)
+    {
+        if (Enum.TryParse<OrderStatus>(e.Value?.ToString(), out var newStatus))
+        {
+            try
+            {
+                var result = await OrderService.UpdateOrderStatusAsync(orderId, newStatus);
+                if (result.Success)
+                {
+                    await LoadOrders(); // Reload to get updated data
+                    toastComponent!.Message = "تم تحديث حالة الطلب بنجاح";
+                    toastComponent!.Type = ToastType.Success;
+                    toastComponent?.Show();
+                    RefreshOrders();
+                }
+                else
+                {
+                    toastComponent?.Show();
+                    toastComponent!.Message = result.Message ?? "فشل في تحديث حالة الطلب";
+                    toastComponent!.Type = ToastType.Error;
+                }
+            }
+            catch (Exception ex)
+            {
+                toastComponent?.Show();
+                toastComponent!.Message = $"خطأ: {ex.Message}";
+                toastComponent!.Type = ToastType.Error;
+            }
+        }
+    }
+
+    private async Task CancelOrder(Guid orderId)
+    {
+        try
+        {
+            // تأكيد الإلغاء من المستخدم
+            var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", "هل أنت متأكد من إلغاء هذا الطلب؟ سيتم استرداد الكمية إلى المخزون.");
+            
+            if (!confirmed)
+                return;
+
+            var result = await OrderService.CancelOrderAsync(orderId);
+            if (result.Success)
+            {
+                await LoadOrders(); // إعادة تحميل البيانات
+                toastComponent!.Message = "تم إلغاء الطلب بنجاح وتم استرداد الكمية إلى المخزون";
+                toastComponent!.Type = ToastType.Success;
+                toastComponent?.Show();
+            }
+            else
+            {
+                toastComponent!.Message = result.Message ?? "فشل في إلغاء الطلب";
+                toastComponent!.Type = ToastType.Error;
+                toastComponent?.Show();
+            }
+        }
+        catch (Exception ex)
+        {
+            toastComponent!.Message = $"خطأ في إلغاء الطلب: {ex.Message}";
+            toastComponent!.Type = ToastType.Error;
+            toastComponent?.Show();
+        }
+    }
+
+    private void ShowOrderDetails(OrderDto order)
+    {
+        selectedOrder = order;
+    }
+
+    private void CloseOrderDetails()
+    {
+        selectedOrder = null;
+    }
+
+    private async Task NextPage()
+    {
+        if (orders?.HasNextPage == true)
+        {
+            currentPage++;
+            await LoadOrders();
+        }
+    }
+
+    private async Task PreviousPage()
+    {
+        if (orders?.HasPreviousPage == true)
+        {
+            currentPage--;
+            await LoadOrders();
+        }
+    }
+
+    private async Task GoToPage(int page)
+    {
+        toastComponent!.Message = page.ToString();
+        toastComponent!.Type = ToastType.Success;
+        toastComponent?.Show();
+        
+        if (page != currentPage && page >= 1 && page <= (orders?.TotalPages ?? 1))
+        {
+            currentPage = page;
+            await LoadOrders();
+        }
+    }
+
+    private List<OrderStatus> GetAvailableStatuses(OrderStatus currentStatus)
+    {
+        return currentStatus switch
+        {
+            OrderStatus.Pending => new List<OrderStatus> { OrderStatus.Processing, OrderStatus.Cancelled },
+            OrderStatus.Processing => new List<OrderStatus> { OrderStatus.Shipped, OrderStatus.Cancelled },
+            OrderStatus.Shipped => new List<OrderStatus> { OrderStatus.Delivered },
+            _ => new List<OrderStatus>()
+        };
+    }
+
+    private string GetStatusClass(OrderStatus status)
+    {
+        return status switch
+        {
+            OrderStatus.Pending => "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+            OrderStatus.Processing => "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+            OrderStatus.PaymentFailed => "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+            OrderStatus.Shipped => "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
+            OrderStatus.Delivered => "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+            OrderStatus.Cancelled => "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+            _ => "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+        };
+    }
+
+    private string GetStatusText(OrderStatus status)
+    {
+        return status switch
+        {
+            OrderStatus.Pending => "في الانتظار",
+            OrderStatus.Processing => "قيد المعالجة",
+            OrderStatus.PaymentFailed => "فشل الدفع",
+            OrderStatus.Shipped => "تم الشحن",
+            OrderStatus.Delivered => "تم التسليم",
+            OrderStatus.Cancelled => "ملغي",
+            _ => "غير معروف"
+        };
+    }
+    
+    private IEnumerable<OrderDto> FilteredOrders
+    {
+        get
+        {
+            if (orders?.Items == null) return Enumerable.Empty<OrderDto>();
+            
+            var filtered = orders.Items.AsEnumerable();
+            
+            if (selectedStatus.HasValue)
+            {
+                filtered = filtered.Where(o => o.Status == selectedStatus.Value);
+            }
+            
+            if (!string.IsNullOrEmpty(searchTerm))
+            {
+                filtered = filtered.Where(o => 
+                    o.User?.FirstName?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) == true ||
+                    o.User?.Email?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) == true ||
+                    o.User?.PhoneNumber?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) == true ||
+                    o.OrderNumber.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+            }
+            
+            return filtered;
+        }
+    }
+}

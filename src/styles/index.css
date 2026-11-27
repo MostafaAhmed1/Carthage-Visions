@@ -314,3 +314,41 @@ html[lang='en'] [lang='ar'] {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   Print — clean invoice output with no site chrome
+   ========================================================================== */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  header,
+  footer,
+  nav,
+  [data-site-chrome],
+  .print\:hidden {
+    display: none !important;
+  }
+
+  main,
+  [data-invoice] {
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+
+  [data-invoice] {
+    border-color: #ccc !important;
+    break-inside: avoid;
+  }
+
+  img {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

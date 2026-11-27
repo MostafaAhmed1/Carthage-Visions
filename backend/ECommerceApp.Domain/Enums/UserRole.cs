@@ -1,0 +1,7 @@
+namespace ECommerceApp.Domain.Enums;
+
+public enum UserRole
+{
+    Customer,
+    Admin
+}

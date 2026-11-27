@@ -4,8 +4,8 @@ export const paths = {
   solutions: '/solutions',
   solution: (slug) => `/solutions/${slug}`,
   products: '/products',
-  category: (category) => `/products/${category}`,
-  product: (category, slug) => `/products/${category}/${slug}`,
+  category: (categorySlug) => `/products/${categorySlug}`,
+  product: (categorySlug, productSlug) => `/products/${categorySlug}/${productSlug}`,
   packages: '/packages',
   services: '/services',
   survey: '/site-survey',
@@ -20,6 +20,12 @@ export const paths = {
   contact: '/contact',
   privacy: '/privacy',
   terms: '/terms',
+  account: '/account',
+  cart: '/cart',
+  checkout: '/checkout',
+  paymentResult: '/payment-result',
+  directTransfer: (orderId) => `/checkout/direct-transfer/${orderId}`,
+  order: (orderId) => `/account/orders/${orderId}`,
 }
 
 /** Absolute URL helper for WhatsApp messages and JSON-LD. */

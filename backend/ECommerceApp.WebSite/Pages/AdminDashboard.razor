@@ -1,0 +1,215 @@
+@page "/admin"
+@using ECommerceApp.Application.Dtos
+@using ECommerceApp.WebSite.Components.Profile
+@using ECommerceApp.WebSite.Components.Layout
+@using ECommerceApp.WebSite.Services.Auth
+@using ECommerceApp.WebSite.Services.Users
+@using ECommerceApp.WebSite.Helpers
+@using System.Text.Json
+@using System.IdentityModel.Tokens.Jwt
+@using System.Security.Claims
+@using ECommerceApp.Domain.Enums
+@using ECommerceApp.WebSite.Components.Admin
+@inject NavigationManager Navigation
+@inject ITokenStorageService TokenStorage
+@inject IUserClientService UserService
+@inject IAuthClientService AuthService
+@inject JsonSerializerOptions JsonOptions
+
+<ProtectedRoute>
+    <div class="flex h-screen bg-gray-50 dark:bg-gray-900 rtl">
+
+        <!-- Sidebar -->
+        <Sidebar @ref="sidebarRef"
+                    UserRole="UserRole.Admin"
+                    UserName="@(currentUser?.FirstName ?? "")"
+                    ActivePage="@activeTab"
+                    OnTabChanged="HandleTabChanged" />
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Mobile Header -->
+            <div class="lg:hidden bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-4">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-xl font-bold text-gray-900 dark:text-white">لوحة تحكم المدير</h1>
+                    <button @onclick="ToggleMobileMenu" class="p-2 rounded-md text-gray-600 dark:text-gray-300">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content Area with Sidebar -->
+            <div class="flex flex-1 overflow-hidden">
+                <!-- Main Content -->
+                <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 dark:bg-gray-900">
+                    <div class="container mx-auto px-4 lg:px-6 py-8">
+                        @if (isLoading)
+                        {
+                            <div class="flex items-center justify-center py-8">
+                                <div class="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-500"></div>
+                                <span class="mr-2 text-gray-600 dark:text-gray-300">جاري تحميل البيانات...</span>
+                            </div>
+                        }
+                        else if (currentUser == null)
+                        {
+                            <div class="p-6 text-center text-red-600 dark:text-red-400">
+                                فشل في تحميل بيانات المستخدم
+                            </div>
+                        }
+                        else if (!isAdmin)
+                        {
+                            <div class="p-6 text-center text-red-600 dark:text-red-400">
+                                <h2 class="text-xl font-bold mb-2">غير مصرح لك بالوصول</h2>
+                                <p>هذه الصفحة مخصصة للمديرين فقط</p>
+                                <button @onclick='() => Navigation.NavigateTo("/profile")'
+                                        class="mt-4 rounded-md bg-green-600 px-4 py-2 text-white hover:bg-green-700">
+                                    العودة للملف الشخصي
+                                </button>
+                            </div>
+                        }
+                        else
+                        {
+                            <!-- Dashboard Header -->
+                            <div class="mb-8">
+                                <h1 class="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white">لوحة التحكم</h1>
+                                <p class="mt-2 text-gray-600 dark:text-gray-400">مرحباً، @currentUser.FirstName</p>
+                            </div>
+
+                            <!-- Content Based on Active Tab -->
+                            <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700">
+                                <div class="p-6">
+                                @if (activeTab == "profile")
+                                {
+                                    <ProfileInformation User="currentUser" OnUserUpdated="LoadCurrentUser" />
+                                }
+                                else if (activeTab == "users")
+                                {
+                                    <AdminUserManagement />
+                                }
+                                else if (activeTab == "categories")
+                                {
+                                    <AdminCategoryManagement />
+                                }
+                                else if (activeTab == "categorySpecs")
+                                {
+                                    <AdminCategorySpecificationTemplates />
+                                }
+                                else if (activeTab == "products")
+                                {
+                                    <AdminProductManagement />
+                                }
+                                else if (activeTab == "orders")
+                                {
+                                    <AdminOrderManagement />
+                                }
+                                else if (activeTab == "payments")
+                                {
+                                    <AdminPaymentManagement />
+                                }
+                                else if (activeTab == "payments2")
+                                {
+                                    <AdminOrderPaymentManagement />
+                                }
+                                else if (activeTab == "reports")
+                                {
+                                    <AdminReports />
+                                }
+                                else if (activeTab == "image-cleanup")
+                                {
+                                    <ImageCleanup />
+                                }
+                                else if (activeTab == "ownerSettings")
+                                {
+                                    <OwnerSettings />
+                                }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+</ProtectedRoute>
+
+@code {
+    private UserDto? currentUser;
+    private string activeTab = "reports";
+    private bool isLoading = true;
+    private bool isAdmin = false;
+    private Sidebar? sidebarRef;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCurrentUser();
+        await CheckAdminAccess();
+    }
+
+    private async Task HandleTabChanged(string newTab)
+    {
+        activeTab = newTab;
+        StateHasChanged();
+    }
+
+    private void ToggleMobileMenu()
+    {
+        sidebarRef?.ToggleMobileMenu();
+    }
+
+    private async Task LoadCurrentUser()
+    {
+        try
+        {
+            isLoading = true;
+            var userId = await AppHelper.GetCurrentUserIdFromToken();
+
+            if (userId != Guid.Empty)
+            {
+                var result = await UserService.GetByIdAsync(userId);
+                if (result.Success)
+                {
+                    currentUser = result.Data;
+                }
+                else
+                {
+                    Console.WriteLine($"Failed to load user: {result.Message}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading user: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task CheckAdminAccess()
+    {
+        try
+        {
+            var userRole = await AppHelper.GetCurrentUserRoleFromToken();
+            isAdmin = userRole == "Admin";
+
+            if (!isAdmin)
+            {
+                Navigation.NavigateTo("/profile");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error checking admin access: {ex.Message}");
+            Navigation.NavigateTo("/profile");
+        }
+    }
+
+    private string GetUserDisplayName()
+    {
+        return currentUser?.FirstName ?? "المدير";
+    }
+}

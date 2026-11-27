@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="SecurityCameras" xml:space="preserve">
+    <value>Security Cameras</value>
+  </data>
+  <data name="Recorders" xml:space="preserve">
+    <value>NVR/DVR Recorders</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="MyAccount" xml:space="preserve">
+    <value>My Account</value>
+  </data>
+  <data name="Cart" xml:space="preserve">
+    <value>Cart</value>
+  </data>
+  <data name="SecureYourSite" xml:space="preserve">
+    <value>Secure Your Site.</value>
+  </data>
+  <data name="PlanYourSetup" xml:space="preserve">
+    <value>Plan Your Camera Setup.</value>
+  </data>
+</root>

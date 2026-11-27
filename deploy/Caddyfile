@@ -1,0 +1,21 @@
+# Public site. DNS A/AAAA must point to this VPS before Caddy can issue a
+# production certificate; until then Caddy keeps retrying ACME in the background.
+carthage-visions.moustafahmed.com {
+    encode zstd gzip
+    reverse_proxy web:80
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+}
+
+# HTTP access by IP for deployment verification while DNS is outside this account.
+:80 {
+    encode zstd gzip
+    reverse_proxy web:80
+    header {
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+}

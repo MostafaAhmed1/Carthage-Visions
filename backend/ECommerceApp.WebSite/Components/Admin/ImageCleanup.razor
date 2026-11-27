@@ -1,0 +1,187 @@
+@using ECommerceApp.WebSite.Services.ImageCleanup
+@inject IImageCleanupClientService ImageCleanupService
+@inject IJSRuntime JSRuntime
+
+<div class="bg-white rounded-lg shadow-md p-6">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-gray-800">إدارة الصور</h2>
+        <button @onclick="RefreshData" 
+                class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors"
+                disabled="@isLoading">
+            @if (isLoading)
+            {
+                <span class="flex items-center">
+                    <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    جاري التحديث...
+                </span>
+            }
+            else
+            {
+                <span>تحديث البيانات</span>
+            }
+        </button>
+    </div>
+
+    @if (storageInfo != null)
+    {
+        <!-- معلومات التخزين -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <div class="text-blue-600 text-sm font-medium">إجمالي الملفات</div>
+                <div class="text-2xl font-bold text-blue-800">@storageInfo.TotalFiles</div>
+            </div>
+            <div class="bg-red-50 p-4 rounded-lg border border-red-200">
+                <div class="text-red-600 text-sm font-medium">الصور غير المرتبطة</div>
+                <div class="text-2xl font-bold text-red-800">@storageInfo.OrphanedFiles</div>
+            </div>
+            <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                <div class="text-green-600 text-sm font-medium">إجمالي المساحة</div>
+                <div class="text-2xl font-bold text-green-800">@storageInfo.TotalSizeMB.ToString("F2") MB</div>
+            </div>
+            <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                <div class="text-yellow-600 text-sm font-medium">المساحة القابلة للتوفير</div>
+                <div class="text-2xl font-bold text-yellow-800">@storageInfo.PotentialSavingsMB.ToString("F2") MB</div>
+            </div>
+        </div>
+    }
+
+    @if (orphanedImages != null && orphanedImages.Images.Any())
+    {
+        <!-- قائمة الصور غير المرتبطة -->
+        <div class="mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-700">الصور غير المرتبطة (@orphanedImages.Count)</h3>
+                <button @onclick="CleanupImages" 
+                        class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors"
+                        disabled="@isLoading">
+                    @if (isLoading)
+                    {
+                        <span>جاري الحذف...</span>
+                    }
+                    else
+                    {
+                        <span>حذف جميع الصور غير المرتبطة</span>
+                    }
+                </button>
+            </div>
+            
+            <div class="bg-gray-50 rounded-lg p-4 max-h-60 overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    @foreach (var image in orphanedImages.Images.Take(50)) // عرض أول 50 صورة فقط
+                    {
+                        <div class="text-sm text-gray-600 p-2 bg-white rounded border">
+                            @image
+                        </div>
+                    }
+                </div>
+                @if (orphanedImages.Images.Count > 50)
+                {
+                    <div class="text-center mt-4 text-gray-500">
+                        ... و @(orphanedImages.Images.Count - 50) صورة أخرى
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else if (orphanedImages != null && !orphanedImages.Images.Any())
+    {
+        <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+            <div class="flex items-center">
+                <svg class="w-5 h-5 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                </svg>
+                <span class="text-green-700 font-medium">ممتاز! لا توجد صور غير مرتبطة</span>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="@(isSuccess ? "bg-green-50 border-green-200 text-green-700" : "bg-red-50 border-red-200 text-red-700") border rounded-lg p-4 mb-4">
+            @message
+        </div>
+    }
+</div>
+
+@code {
+    private StorageInfoResponse? storageInfo;
+    private OrphanedImagesResponse? orphanedImages;
+    private bool isLoading = false;
+    private string message = string.Empty;
+    private bool isSuccess = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshData();
+    }
+
+    private async Task RefreshData()
+    {
+        isLoading = true;
+        message = string.Empty;
+        StateHasChanged();
+
+        try
+        {
+            var storageTask = ImageCleanupService.GetStorageInfoAsync();
+            var orphanedTask = ImageCleanupService.GetOrphanedImagesAsync();
+
+            await Task.WhenAll(storageTask, orphanedTask);
+
+            storageInfo = await storageTask;
+            orphanedImages = await orphanedTask;
+        }
+        catch (Exception ex)
+        {
+            message = "حدث خطأ أثناء تحديث البيانات";
+            isSuccess = false;
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task CleanupImages()
+    {
+        if (orphanedImages == null || !orphanedImages.Images.Any())
+            return;
+
+        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", 
+            $"هل أنت متأكد من حذف {orphanedImages.Count} صورة غير مرتبطة؟ هذا الإجراء لا يمكن التراجع عنه.");
+        
+        if (!confirmed)
+            return;
+
+        isLoading = true;
+        message = string.Empty;
+        StateHasChanged();
+
+        try
+        {
+            var result = await ImageCleanupService.CleanupOrphanedImagesAsync();
+            message = result.Message;
+            isSuccess = result.DeletedCount > 0;
+
+            if (isSuccess)
+            {
+                // تحديث البيانات بعد الحذف
+                await RefreshData();
+            }
+        }
+        catch (Exception ex)
+        {
+            message = "حدث خطأ أثناء حذف الصور";
+            isSuccess = false;
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+}

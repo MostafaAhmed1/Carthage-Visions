@@ -1,0 +1,575 @@
+@page "/checkout"
+@using ECommerceApp.Application.Dtos
+@using ECommerceApp.Application.Settings
+@using ECommerceApp.WebSite.Services.Cart
+@using ECommerceApp.WebSite.Services.Orders
+@using ECommerceApp.WebSite.Services.Users
+@using ECommerceApp.WebSite.Services.Auth
+@using ECommerceApp.WebSite.Services.Email
+@using ECommerceApp.WebSite.Helpers
+@using System.Globalization
+@inject ICartStateService CartStateService
+@inject ICartClientService CartService
+@inject IOrderClientService OrderService
+@inject IUserClientService UserService
+@inject IDirectTransferClientService DirectTransferService
+@inject IEmailClientService EmailService
+@inject IPaymentClientService PaymentClientService
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+@implements IDisposable
+
+<PageTitle>إتمام الشراء - قرطاج فيجن</PageTitle>
+
+<div class="min-h-screen bg-gray-50 py-8 dark:bg-gray-900">
+    <div class="container mx-auto max-w-6xl px-4">
+        <h1 class="mb-8 text-3xl font-bold text-gray-900 dark:text-white">إتمام الشراء</h1>
+        
+        @if (cart?.Items?.Any() == true)
+        {
+            <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                <!-- معلومات الشحن -->
+                <div class="lg:col-span-2">
+                    <div class="mb-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <div class="mb-6 flex items-center justify-between">
+                            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">عنوان الشحن</h2>
+                            <button @onclick="ShowAddressModal" 
+                                    class="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-green-700">
+
+                                <i class="fa-solid fa-plus text-md p-1"></i>
+                                إضافة عنوان جديد
+                            </button>
+                        </div>
+                        
+                        @if (user?.Addresses?.Any() == true)
+                        {
+                            <div class="space-y-4">
+                                @foreach (var address in user.Addresses)
+                                {
+                                    <div class="cursor-pointer rounded-lg border border-gray-200 p-4 @(selectedAddressId == address.Id ? "border-green-500 bg-green-50 dark:bg-green-900/20" : "hover:border-gray-300 dark:hover:border-gray-500") transition-colors dark:border-gray-600"
+                                         @onclick="() => SelectAddress(address.Id)">
+                                        <div class="flex items-start justify-between">
+                                            <div class="flex items-start space-x-3 space-x-reverse">
+                                                <input type="radio" 
+                                                       checked="@(selectedAddressId == address.Id)"
+                                                       class="mt-1 text-green-600 focus:ring-green-500" />
+                                                <div>
+                                                    <div class="mb-2 flex items-center space-x-2 space-x-reverse">
+                                                        <h3 class="font-medium text-gray-900 dark:text-white">@address.Street</h3>
+                                                        @if (address.IsDefault)
+                                                        {
+                                                            <span class="rounded-full bg-green-100 px-2 py-1 text-xs text-green-800 dark:bg-green-900 dark:text-green-200">افتراضي</span>
+                                                        }
+                                                    </div>
+                                                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                                                        @address.City, @address.Governorate<br>
+                                                        @address.Country - @address.PostalCode<br>
+                                                        @if (!string.IsNullOrEmpty(address.Phone))
+                                                        {
+                                                            <span>الهاتف: @address.Phone</span>
+                                                        }
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div class="flex space-x-2 space-x-reverse">
+                                                <button @onclick:stopPropagation="true" @onclick="() => EditAddress(address)" 
+                                                        class="text-blue-600 hover:text-blue-800 text-sm p-1">
+                                                    <i class="fa-solid fa-pen-to-square text-lg"></i>
+                                                </button>
+                                                <button @onclick:stopPropagation="true" @onclick="() => DeleteAddress(address.Id)" 
+                                                        class="text-red-600 hover:text-red-800 text-sm p-1">
+                                                    <i class="fa-solid fa-trash-can text-lg"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="py-8 text-center">
+                                <i class="fa-solid fa-plus text-lg"></i>
+                                <p class="mb-4 text-gray-500 dark:text-gray-400">لا توجد عناوين محفوظة</p>
+                                <button @onclick="ShowAddressModal" 
+                                        class="rounded-lg bg-green-600 px-4 py-2 text-white transition-colors hover:bg-green-700">
+                                    إضافة عنوان
+                                </button>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- إضافة خيار التحويل المباشر في قسم طرق الدفع -->
+                    <div class="mb-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <h2 class="mb-4 text-xl font-semibold text-gray-900 dark:text-white">طريقة الدفع</h2>
+                        <div class="space-y-3">
+
+                            <label aria-disabled="true" class="flex cursor-pointer items-center rounded-lg border border-gray-200 p-4 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                                <input type="radio" name="paymentMethod" value="AmwalPay" @onchange="OnPaymentMethodChanged" class="text-green-600 focus:ring-green-500" checked />
+                                <div class="ml-3 px-4">
+                                    <div class="font-medium text-gray-900 dark:text-white">الدفع الإلكتروني - AmwalPay</div>
+                                    <div class="text-sm text-gray-500 dark:text-gray-400">ادفع بأمان باستخدام بطاقتك الائتمانية</div>
+                                </div>
+                            </label>
+
+                            <label class="flex cursor-pointer items-center rounded-lg border border-gray-200 p-4 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                                <input type="radio" name="paymentMethod" value="DirectTransfer" @onchange="OnPaymentMethodChanged" class="text-green-600 focus:ring-green-500" />
+                                <div class="ml-3 px-4">
+                                    <div class="font-medium text-gray-900 dark:text-white">التحويل المباشر - المحافظ الإلكترونية</div>
+                                    <div class="text-sm text-gray-500 dark:text-gray-400">حول المبلغ إلى إحدى محافظنا الإلكترونية وأرفق إثبات التحويل</div>
+                                </div>
+                            </label>
+                            
+                        </div>
+
+                        <!-- عرض عناوين المحافظ عند اختيار التحويل المباشر -->
+                        @if (selectedPaymentMethod == "DirectTransfer")
+                        {
+                            <div class="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-600 dark:bg-blue-900/20">
+                                <h3 class="mb-3 font-medium text-gray-900 dark:text-white">عناوين المحافظ الإلكترونية المتاحة:</h3>
+                                
+                                @if (walletAddresses?.Any() == true)
+                                {
+                                    <div class="space-y-3">
+                                        @foreach (var wallet in walletAddresses)
+                                        {
+                                            <div class="rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-600 dark:bg-gray-800">
+                                                <div class="flex items-center justify-between">
+                                                    <div>
+                                                        <div class="font-medium text-gray-900 dark:text-white">@wallet.Name</div>
+                                                        <div class="text-sm text-gray-600 dark:text-gray-400">@wallet.Address</div>
+                                                    </div>
+                                                    <button @onclick="() => CopyToClipboard(wallet.Address)" 
+                                                            class="rounded bg-gray-100 px-2 py-1 text-xs text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+                                                        نسخ
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                    
+                                    <div class="mt-4 rounded-lg border border-yellow-200 bg-yellow-50 p-3 dark:border-yellow-600 dark:bg-yellow-900/20">
+                                        <div class="flex items-start">
+                                            <svg class="mt-0.5 h-5 w-5 text-yellow-600 dark:text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            <div class="mr-3">
+                                                <h4 class="text-sm font-medium text-yellow-800 dark:text-yellow-200">تعليمات مهمة:</h4>
+                                                <div class="mt-1 text-sm text-yellow-700 dark:text-yellow-300">
+                                                    <ul class="list-disc space-y-1 pr-5">
+                                                        <li>قم بتحويل المبلغ الكامل (@cart.TotalAmount.ToString("C", new CultureInfo("ar-EG"))) إلى إحدى المحافظ المذكورة أعلاه</li>
+                                                        <li>احتفظ بصورة واضحة لإثبات التحويل</li>
+                                                        <li>ستحتاج لرفع صورة إثبات التحويل بعد تأكيد الطلب</li>
+                                                        <li>سيتم مراجعة الطلب خلال 24 ساعة من رفع الإثبات</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="text-center text-gray-500 dark:text-gray-400">
+                                        لا توجد محافظ إلكترونية متاحة حالياً
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                </div>
+
+                <!-- ملخص الطلب -->
+                <div class="lg:col-span-1">
+                    <div class="sticky top-8 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <h2 class="mb-6 text-xl font-semibold text-gray-900 dark:text-white">ملخص الطلب</h2>
+                        
+                        <div class="mb-6 space-y-4">
+                            @foreach (var item in cart.Items)
+                            {
+                                <div class="flex items-center space-x-3 space-x-reverse">
+                                    <img src="@AppHelper.GetImageUrl(item.ProductImage)" alt="@item.ProductName" 
+                                         class="h-16 w-16 rounded-lg border border-gray-200 object-cover dark:border-gray-600">
+                                    <div class="min-w-0 flex-1">
+                                        <h3 class="line-clamp-2 text-sm font-medium text-gray-900 dark:text-white">@item.ProductName</h3>
+                                        <p class="text-sm text-gray-500 dark:text-gray-400">الكمية: @item.Quantity</p>
+                                        <p class="text-sm font-medium text-green-600 dark:text-green-400">@item.Subtotal.ToString("C", new CultureInfo("ar-EG"))</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        
+                        <div class="space-y-2 border-t border-gray-200 pt-4 dark:border-gray-600">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-600 dark:text-gray-400">المجموع الفرعي:</span>
+                                <span class="text-gray-900 dark:text-white">@cart.TotalAmount.ToString("C", new CultureInfo("ar-EG"))</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-600 dark:text-gray-400">الشحن:</span>
+                                <span class="text-gray-900 dark:text-white">200 ج.م</span>
+                            </div>
+                            <div class="flex justify-between border-t border-gray-200 pt-2 text-lg font-semibold dark:border-gray-600">
+                                <span class="text-gray-900 dark:text-white">المجموع الكلي:</span>
+                                <span class="text-green-600 dark:text-green-400">@cart.TotalAmount.ToString("C", new CultureInfo("ar-EG"))</span>
+                            </div>
+                        </div>
+                        
+                        <button @onclick="PlaceOrder" 
+                                disabled="@(isProcessing || selectedAddressId == Guid.Empty)"
+                                class="mt-6 w-full rounded-lg bg-green-600 px-6 py-3 font-medium text-white transition-colors hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-400">
+                            @if (isProcessing)
+                            {
+                                <div class="flex items-center justify-center space-x-2 space-x-reverse">
+                                    <div class="h-4 w-4 animate-spin rounded-full border-b-2 border-white"></div>
+                                    <span>جاري المعالجة...</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <span>تأكيد الطلب</span>
+                            }
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="rounded-lg border border-gray-200 bg-white p-12 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div class="text-center">
+                    <h3 class="mb-2 text-xl font-medium text-gray-900 dark:text-white">العربة فارغة</h3>
+                    <p class="mb-6 text-gray-600 dark:text-gray-400">لا يمكن إتمام الشراء بعربة فارغة</p>
+                    <button @onclick='() => Navigation.NavigateTo("/store")' 
+                            class="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-medium transition-colors">
+                        تصفح المنتجات
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Address Management Modal -->
+@if (showAddressModal)
+{
+    <AddressForm ShowModal="@showAddressModal"
+                    EditingAddress="@editingAddress"
+                    OnAddressUpdated="@CloseAddressModal"
+                    User="@user"
+                    />
+}
+
+
+@if (showSuccessModal)
+{
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+        <div class="mx-4 max-w-md rounded-lg bg-white p-8 shadow-xl dark:bg-gray-800">
+            <div class="text-center">
+                <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900">
+                    <svg class="h-6 w-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <h3 class="mb-2 text-lg font-medium text-gray-900 dark:text-white">تم إنشاء الطلب بنجاح!</h3>
+                <p class="mb-6 text-gray-600 dark:text-gray-400">رقم الطلب: @createdOrderNumber</p>
+                <div class="flex space-x-3 space-x-reverse">
+                    <button @onclick="GoToOrders" 
+                            class="flex-1 rounded-lg bg-green-600 px-4 py-2 text-white transition-colors hover:bg-green-700">
+                        عرض الطلبات
+                    </button>
+                    <button @onclick="ContinueShopping" 
+                            class="flex-1 rounded-lg bg-gray-200 px-4 py-2 text-gray-800 transition-colors hover:bg-gray-300 dark:bg-gray-600 dark:text-white dark:hover:bg-gray-500">
+                        متابعة التسوق
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private CartDto? cart;
+    private UserDto? user;
+    private Guid selectedAddressId = Guid.Empty;
+    private bool isProcessing = false;
+    private bool showSuccessModal = false;
+    private string createdOrderNumber = string.Empty;
+
+    // Address management variables
+    private bool showAddressModal = false;
+    private AddressDto addressModel = new();
+    private AddressDto? editingAddress = null;
+    private bool isAddressSubmitting = false;
+    private string addressMessage = string.Empty;
+    private bool isAddressSuccess = false;
+
+    private List<WalletAddressDto> walletAddresses = new();
+    private string selectedPaymentMethod = "AmwalPay";
+
+    protected override async Task OnInitializedAsync()
+    {
+        CartStateService.OnCartChanged += OnCartChanged;
+        cart = CartStateService.CurrentCart;
+
+        if (cart == null)
+        {
+            await CartStateService.LoadCartAsync();
+            cart = CartStateService.CurrentCart;
+        }
+
+        // تحميل بيانات المستخدم والعناوين
+        await LoadUserData();
+
+        // تحميل عناوين المحافظ الإلكترونية
+        await LoadWalletAddresses();
+
+        // إعادة توجيه إذا كانت العربة فارغة
+        if (cart?.Items?.Any() != true)
+        {
+            Navigation.NavigateTo("/cart");
+        }
+    }
+
+    private async Task LoadUserData()
+    {
+        // التحقق من تسجيل الدخول
+        var currentUserId = await AppHelper.GetCurrentUserIdFromToken();
+        if (currentUserId == null || currentUserId == Guid.Empty)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
+        if (currentUserId == null || currentUserId == Guid.Empty)
+            return;
+
+        var userResult = await UserService.GetByIdAsync(currentUserId);
+        if (userResult.Success && userResult.Data != null)
+        {
+            user = userResult.Data;
+
+            // تحديد العنوان الافتراضي
+            var defaultAddress = user.Addresses?.FirstOrDefault(a => a.IsDefault);
+            if (defaultAddress != null)
+            {
+                selectedAddressId = defaultAddress.Id;
+            }
+            else if (user.Addresses?.Any() == true)
+            {
+                selectedAddressId = user.Addresses.First().Id;
+            }
+        }
+    }
+
+    private void OnCartChanged(CartDto? updatedCart)
+    {
+        cart = updatedCart;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void SelectAddress(Guid addressId)
+    {
+        selectedAddressId = addressId;
+        StateHasChanged();
+    }
+
+    // Address management methods
+    private void ShowAddressModal()
+    {
+        showAddressModal = true;
+        editingAddress = null;
+        addressModel = new AddressDto();
+        addressMessage = string.Empty;
+        StateHasChanged();
+    }
+
+    private void EditAddress(AddressDto address)
+    {
+        editingAddress = address;
+        addressModel = new AddressDto
+        {
+            Street = address.Street,
+            City = address.City,
+            Governorate = address.Governorate,            
+            Country = address.Country,
+            PostalCode = address.PostalCode,
+            IsDefault = address.IsDefault,
+            Phone = address.Phone,
+            Description = address.Description
+        };
+        showAddressModal = true;
+        addressMessage = string.Empty;
+        StateHasChanged();
+    }
+
+    private async Task CloseAddressModal()
+    {
+        showAddressModal = false;
+        editingAddress = null;
+        addressModel = new AddressDto();
+        addressMessage = string.Empty;
+        await LoadUserData();
+        StateHasChanged();
+    }
+
+    private async Task DeleteAddress(Guid addressId)
+    {
+        if (user == null) return;
+
+        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", "هل أنت متأكد من حذف هذا العنوان؟");
+        if (!confirmed) return;
+
+        try
+        {
+            var result = await UserService.RemoveAddressAsync(user.Id, addressId);
+
+            if (result.Success)
+            {
+                // Reload user data
+                await LoadUserData();
+
+                // Reset selected address if it was deleted
+                if (selectedAddressId == addressId)
+                {
+                    var defaultAddress = user?.Addresses?.FirstOrDefault(a => a.IsDefault);
+                    selectedAddressId = defaultAddress?.Id ?? (user?.Addresses?.FirstOrDefault()?.Id ?? Guid.Empty);
+                }
+            }
+            else
+            {
+                await JSRuntime.InvokeVoidAsync("alert", result.Message ?? "فشل في حذف العنوان.");
+            }
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", $"خطأ: {ex.Message}");
+        }
+    }
+
+    private async Task LoadWalletAddresses()
+    {
+        try
+        {
+            var result = await DirectTransferService.GetActiveWalletAddressesAsync();
+            if (result.Success && result.Data != null)
+            {
+                walletAddresses = result.Data.ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            // Handle error silently or log it
+            Console.WriteLine($"Error loading wallet addresses: {ex.Message}");
+        }
+    }
+
+    private void OnPaymentMethodChanged(ChangeEventArgs e)
+    {
+        selectedPaymentMethod = e.Value?.ToString() ?? "DirectTransfer";
+        StateHasChanged();
+    }
+
+    private async Task CopyToClipboard(string text)
+    {
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", text);
+            await JSRuntime.InvokeVoidAsync("showToast", "تم نسخ العنوان بنجاح", "success");
+        }
+        catch (Exception)
+        {
+            // Fallback for older browsers
+            await JSRuntime.InvokeVoidAsync("prompt", "انسخ العنوان التالي:", text);
+        }
+    }
+
+    private async Task PlaceOrder()
+    {
+        if (isProcessing || cart?.Items?.Any() != true || selectedAddressId == Guid.Empty || user == null)
+        {
+            await JSRuntime.InvokeVoidAsync("showToast", "يرجى التأكد من وجود منتجات في العربة واختيار عنوان الشحن", "error");
+            return;
+        }
+
+        isProcessing = true;
+        StateHasChanged();
+
+        try
+        {
+            var createOrderDto = new CreateOrderDto
+            {
+                UserId = user.Id,
+                ShippingAddressId = selectedAddressId,
+                OrderItems = cart.Items.Select(item => new OrderItemDto
+                {
+                    ProductId = item.ProductId,
+                    Quantity = item.Quantity,
+                    UnitPrice = item.UnitPrice
+                }).ToList(),
+                PaymentMethod = Enum.Parse<PaymentMethod>(selectedPaymentMethod)
+            };
+
+            var result = await OrderService.CreateOrderAsync(createOrderDto);
+
+            if (result.Success && result.Data != null)
+            {
+                createdOrderNumber = result.Data.OrderNumber;
+                
+                if (selectedPaymentMethod == "AmwalPay")
+                {
+                    var paymentResult = await PaymentClientService.CreatePaymentAsync(result.Data);
+
+                    if (paymentResult.Success && !string.IsNullOrWhiteSpace(paymentResult.Data))
+                    {
+                        Navigation.NavigateTo(paymentResult.Data);
+                    }
+                    else
+                    {
+                        await JSRuntime.InvokeVoidAsync("showToast", "تعذر بدء الدفع الإلكتروني الآن، يمكنك إعادة المحاولة من صفحة الطلب", "warning");
+                        Navigation.NavigateTo($"/pay-order/{result.Data.Id}");
+                    }
+                }
+                else if (selectedPaymentMethod == "DirectTransfer")
+                {
+                    Navigation.NavigateTo($"/orders/upload-transfer-proof/{result.Data.Id}");
+                }
+                else
+                {
+                    showSuccessModal = true;
+                }
+
+                // مسح العربة
+                await CartService.ClearCartAsync();
+                await CartStateService.RefreshCartAsync();
+            }
+            else
+            {
+                await JSRuntime.InvokeVoidAsync("alert", result.Message ?? "فشل في إنشاء الطلب");
+            }
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", $"خطأ: {ex.Message}");
+        }
+        finally
+        {
+            isProcessing = false;
+            StateHasChanged();
+        }
+    }
+
+    private void GoToOrders()
+    {
+        Navigation.NavigateTo("/orders");
+    }
+
+    private void ContinueShopping()
+    {
+        Navigation.NavigateTo("/store");
+    }
+
+    public void Dispose()
+    {
+        CartStateService.OnCartChanged -= OnCartChanged;
+    }
+}

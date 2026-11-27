@@ -1,0 +1,493 @@
+@using ECommerceApp.Application.Dtos
+@using ECommerceApp.Application.Settings
+@using ECommerceApp.Application.Interfaces
+@using ECommerceApp.WebSite.Helpers
+@using System.Globalization
+@inject IDirectTransferClientService DirectTransferService
+@inject IJSRuntime JSRuntime
+
+<div class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white">إدارة المدفوعات والتحويل المباشر</h2>
+        <div class="flex space-x-3 rtl:space-x-reverse">
+            <button @onclick="LoadPendingProofs" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">
+                <i class="fas fa-sync-alt ml-2"></i>
+                تحديث القائمة
+            </button>
+            <button @onclick="ToggleWalletSettings" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">
+                <i class="fas fa-wallet ml-2"></i>
+                إعدادات المحافظ
+            </button>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="@(isSuccess ? "bg-green-100 dark:bg-green-900 border-green-400 dark:border-green-600 text-green-700 dark:text-green-300" : "bg-red-100 dark:bg-red-900 border-red-400 dark:border-red-600 text-red-700 dark:text-red-300") mb-4 rounded-lg border px-4 py-3 flex items-center">
+            <i class="@(isSuccess ? "fas fa-check-circle" : "fas fa-exclamation-triangle") ml-2"></i>
+            @message
+            <button @onclick="() => message = string.Empty" class="mr-auto text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    }
+
+    <!-- إعدادات المحافظ المحدثة -->
+    @if (showWalletSettings)
+    {
+        <div class="mb-6 rounded-xl border border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100 p-6 dark:border-gray-600 dark:from-gray-700 dark:to-gray-800 shadow-lg">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white flex items-center">
+                    <i class="fas fa-cogs ml-3 text-blue-600"></i>
+                    إعدادات عناوين المحافظ الإلكترونية
+                </h3>
+                <button @onclick="AddNewWallet" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-all duration-200 flex items-center shadow-md hover:shadow-lg">
+                    <i class="fas fa-plus ml-2"></i>
+                    إضافة محفظة جديدة
+                </button>
+            </div>
+            
+            @if (walletAddresses?.Any() == true)
+            {
+                <div class="grid gap-4">
+                    @foreach (var wallet in walletAddresses)
+                    {
+                        <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-600 p-4 shadow-sm hover:shadow-md transition-shadow duration-200">
+                            <div class="flex items-center gap-4">
+                                <!-- اسم المحفظة -->
+                                <div class="flex-1 min-w-0">
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 flex items-center">
+                                        <i class="fas fa-tag ml-2 text-blue-500"></i>
+                                        اسم المحفظة
+                                    </label>
+                                    <input @bind="wallet.Name" 
+                                           placeholder="مثال: فودافون كاش"
+                                           class="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:border-gray-600 dark:bg-gray-700 dark:text-white transition-all duration-200" />
+                                </div>
+                                
+                                <!-- رقم/عنوان المحفظة -->
+                                <div class="flex-1 min-w-0">
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 flex items-center">
+                                        <i class="fas fa-credit-card ml-2 text-green-500"></i>
+                                        رقم/عنوان المحفظة
+                                    </label>
+                                    <input @bind="wallet.Address" 
+                                           placeholder="مثال: 01234567890"
+                                           class="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:border-gray-600 dark:bg-gray-700 dark:text-white transition-all duration-200" />
+                                </div>
+                                
+                                <!-- حالة النشاط -->
+                                <div class="flex flex-col items-center min-w-[120px]">
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 text-center">
+                                        الحالة
+                                    </label>
+                                    <div class="flex items-center space-x-3 rtl:space-x-reverse">
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" @bind="wallet.IsActive" class="sr-only peer" />
+                                            <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                                        </label>
+                                        <span class="text-sm font-medium text-gray-900 dark:text-white flex items-center">
+                                            <i class="@(wallet.IsActive ? "fas fa-check-circle text-green-500" : "fas fa-times-circle text-gray-400") ml-2"></i>
+                                            @(wallet.IsActive ? "نشط" : "غير نشط")
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <!-- زر الحذف -->
+                                <div class="flex flex-col items-center">
+                                    <div class="h-6 mb-2"></div> <!-- spacer للمحاذاة مع العناصر الأخرى -->
+                                    <button @onclick="() => DeleteWallet(wallet.Id)" 
+                                            @onclick:preventDefault="true"
+                                            class="bg-red-500 hover:bg-red-600 text-white p-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg group">
+                                        <i class="fas fa-trash-alt group-hover:scale-110 transition-transform"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-12">
+                    <i class="fas fa-wallet text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
+                    <p class="text-gray-500 dark:text-gray-400 text-lg">لا توجد محافظ مضافة حاليًا</p>
+                    <p class="text-gray-400 dark:text-gray-500 text-sm mt-2">اضغط على "إضافة محفظة جديدة" لبدء إضافة المحافظ</p>
+                </div>
+            }
+            
+            @if (walletAddresses?.Any() == true)
+            {
+                <div class="mt-6 flex justify-center">
+                    <button @onclick="SaveWalletSettings" 
+                            disabled="@isSaving"
+                            class="@(isSaving ? "bg-gray-400 cursor-not-allowed" : "bg-green-600 hover:bg-green-700") text-white px-8 py-3 rounded-lg transition-all duration-200 flex items-center shadow-md hover:shadow-lg">
+                        @if (isSaving)
+                        {
+                            <i class="fas fa-spinner fa-spin ml-2"></i>
+                            <span>جاري الحفظ...</span>
+                        }
+                        else
+                        {
+                            <i class="fas fa-save ml-2"></i>
+                            <span>حفظ جميع التغييرات</span>
+                        }
+                    </button>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- قائمة إثباتات التحويل المعلقة -->
+    <div class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 shadow-lg overflow-hidden">
+        <div class="border-b border-gray-200 px-6 py-4 dark:border-gray-700 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-700 dark:to-gray-800">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+                <i class="fas fa-clock ml-3 text-orange-500"></i>
+                إثباتات التحويل المعلقة
+                @if (pendingProofs?.Any() == true)
+                {
+                    <span class="mr-2 bg-orange-100 text-orange-800 text-xs font-medium px-2.5 py-0.5 rounded-full dark:bg-orange-900 dark:text-orange-300">
+                        @pendingProofs.Count
+                    </span>
+                }
+            </h3>
+        </div>
+        
+        @if (pendingProofs?.Any() == true)
+        {
+            <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                @foreach (var proof in pendingProofs)
+                {
+                    <div class="p-6 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200">
+                        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                            <div class="space-y-3">
+                                <div class="flex items-center">
+                                    <i class="fas fa-receipt ml-3 text-blue-500"></i>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white">طلب رقم: @proof.OrderNumber</h4>
+                                </div>
+                                <div class="space-y-2 mr-6">
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center">
+                                        <i class="fas fa-user ml-2 text-yellow-500 w-4"></i>
+                                        <span class="font-medium ml-2">العميل: @proof.UserName</span>
+                                    </p>                                    
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center">
+                                        <i class="fas fa-phone ml-2 text-yellow-500 w-4"></i>
+                                        هاتف العميل: @proof.UserPhone
+                                    </p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center">
+                                        <i class="fas fa-envelope ml-2 text-yellow-500 w-4"></i>
+                                        بريد إلكتروني للعميل: @proof.UserEmail
+                                    </p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center">
+                                        <i class="fas fa-wallet ml-2 text-green-500 w-4"></i>
+                                        <span class="font-medium ml-2">المحفظة:</span> @proof.WalletName
+                                    </p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center">
+                                        <i class="fas fa-map-marker-alt ml-2 text-red-500 w-4"></i>
+                                        <span class="font-medium ml-2">العنوان:</span> @proof.WalletAddress
+                                    </p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center">
+                                        <i class="fas fa-money-bill-wave ml-2 text-yellow-500 w-4"></i>
+                                        <span class="font-medium ml-2">المبلغ:</span>
+                                        <span class="font-bold text-green-600">@proof.Amount.ToString("C", new CultureInfo("ar-EG"))</span>
+                                    </p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 flex items-center">
+                                        <i class="fas fa-calendar-alt ml-2 text-purple-500 w-4"></i>
+                                        <span class="font-medium ml-2">تاريخ الإرسال:</span> @proof.SubmittedAt.ToString("dd/MM/yyyy HH:mm")
+                                    </p>
+                                    @if (!string.IsNullOrWhiteSpace(proof.CustomerNotes))
+                                    {
+                                        <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg mt-3">
+                                            <p class="text-sm text-blue-800 dark:text-blue-300 flex items-start">
+                                                <i class="fas fa-comment ml-2 text-blue-500 mt-0.5 w-4"></i>
+                                                <span class="font-medium ml-2">ملاحظات العميل:</span>
+                                            </p>
+                                            <p class="text-sm text-blue-700 dark:text-blue-400 mr-6 mt-1">@proof.CustomerNotes</p>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="mb-3 block text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center">
+                                        <i class="fas fa-image ml-2 text-indigo-500"></i>
+                                        صورة إثبات التحويل
+                                    </label>
+                                    <div class="cursor-pointer relative group" @onclick="() => ShowImageModal(proof.ProofImagePath)">
+                                        <img src="@AppHelper.GetImageUrl(proof.ProofImagePath)" 
+                                             alt="إثبات التحويل" 
+                                             class="h-40 w-full rounded-lg border border-gray-200 object-cover dark:border-gray-600 transition-transform duration-200 group-hover:scale-105" 
+                                              />
+                                        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 rounded-lg transition-all duration-200 flex items-center justify-center">
+                                            <i class="fas fa-search-plus text-white opacity-0 group-hover:opacity-100 text-2xl transition-opacity duration-200"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-3 rtl:space-x-reverse">
+                                    <button @onclick="() => VerifyProof(proof.Id, true)" 
+                                            class="flex-1 bg-green-600 text-white px-4 py-3 rounded-lg hover:bg-green-700 text-sm font-medium transition-all duration-200 flex items-center justify-center shadow-md hover:shadow-lg">
+                                        <i class="fas fa-check ml-2"></i>
+                                        قبول
+                                    </button>
+                                    <button @onclick="() => VerifyProof(proof.Id, false)" 
+                                            class="flex-1 bg-red-600 text-white px-4 py-3 rounded-lg hover:bg-red-700 text-sm font-medium transition-all duration-200 flex items-center justify-center shadow-md hover:shadow-lg">
+                                        <i class="fas fa-times ml-2"></i>
+                                        رفض
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="p-12 text-center">
+                <i class="fas fa-inbox text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
+                <p class="text-gray-500 dark:text-gray-400 text-lg font-medium">لا توجد إثباتات تحويل معلقة</p>
+                <p class="text-gray-400 dark:text-gray-500 text-sm mt-2">سيتم عرض الإثباتات الجديدة هنا عند وصولها</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modal لعرض الصورة -->
+@if (showImageModal)
+{
+    <div class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50" @onclick="CloseImageModal">
+        <div class="relative max-w-4xl max-h-full p-4">
+            <img src="@selectedImageUrl" alt="إثبات التحويل" class="max-w-full max-h-full rounded-lg" />
+            <button @onclick="CloseImageModal" class="absolute top-2 left-2 bg-white text-gray-800 rounded-full p-2 hover:bg-gray-100">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    private List<DirectTransferProofDto> pendingProofs = new();
+    private List<WalletAddressDto> walletAddresses = new();
+    private bool showWalletSettings = false;
+    private string message = string.Empty;
+    private bool isSuccess = false;
+    private bool isSaving = false;
+    private bool showImageModal = false;
+    private string selectedImageUrl = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPendingProofs();
+        await LoadWalletAddresses();
+    }
+
+    private async Task LoadPendingProofs()
+    {
+        try
+        {
+            var result = await DirectTransferService.GetPendingProofsAsync();
+            if (result.Success)
+            {
+                pendingProofs = result.Data ?? new List<DirectTransferProofDto>();
+            }
+            else
+            {
+                ShowMessage(result.Message ?? "حدث خطأ أثناء تحميل إثباتات التحويل", false);
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowMessage("حدث خطأ أثناء تحميل إثباتات التحويل", false);
+        }
+    }
+
+    private async Task LoadWalletAddresses()
+    {
+        try
+        {
+            var result = await DirectTransferService.GetAllWalletAddressesAsync();
+            if (result.Success)
+            {
+                walletAddresses = result.Data ?? new List<WalletAddressDto>();
+            }
+            else
+            {
+                ShowMessage(result.Message ?? "حدث خطأ أثناء تحميل عناوين المحافظ", false);
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowMessage("حدث خطأ أثناء تحميل عناوين المحافظ", false);
+        }
+    }
+
+    private async Task VerifyProof(Guid proofId, bool isApproved)
+    {
+        try
+        {
+            var result = await DirectTransferService.VerifyProofAsync(proofId, isApproved);
+            if (result.Success)
+            {
+                ShowMessage(isApproved ? "تم قبول إثبات التحويل بنجاح" : "تم رفض إثبات التحويل", true);
+                await LoadPendingProofs();
+            }
+            else
+            {
+                ShowMessage(result.Message ?? "حدث خطأ أثناء معالجة إثبات التحويل", false);
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowMessage("حدث خطأ أثناء معالجة إثبات التحويل", false);
+        }
+    }
+
+    private void ToggleWalletSettings()
+    {
+        showWalletSettings = !showWalletSettings;
+    }
+
+    private async Task SaveWalletSettings()
+    {
+        if (isSaving) return;
+        
+        isSaving = true;
+        try
+        {
+            var hasErrors = false;
+            
+            // التحقق من صحة البيانات
+            foreach (var wallet in walletAddresses)
+            {
+                if (string.IsNullOrWhiteSpace(wallet.Name) || string.IsNullOrWhiteSpace(wallet.Address))
+                {
+                    ShowMessage("يرجى ملء جميع الحقول المطلوبة", false);
+                    return;
+                }
+            }
+            
+            foreach (var wallet in walletAddresses)
+            {
+                if (wallet.Id == Guid.Empty)
+                {
+                    var walletDto = new CreateWalletAddressDto
+                    {
+                        Name = wallet.Name,
+                        Address = wallet.Address,
+                        IsActive = wallet.IsActive
+                    };
+                    
+                    var result = await DirectTransferService.CreateWalletAddressAsync(walletDto);
+                    if (!result.Success)
+                    {
+                        ShowMessage(result.Message ?? "حدث خطأ أثناء حفظ إعدادات المحفظة", false);
+                        hasErrors = true;
+                        break;
+                    }
+                    else
+                    {
+                        // تحديث الـ ID للمحفظة المضافة حديثاً
+                        wallet.Id = result.Data?.Id ?? Guid.NewGuid();
+                    }
+                }
+                else
+                {
+                    var walletDto = new UpdateWalletAddressDto
+                    {
+                        Id = wallet.Id,
+                        Name = wallet.Name,
+                        Address = wallet.Address,
+                        IsActive = wallet.IsActive
+                    };
+
+                    var result = await DirectTransferService.UpdateWalletAddressAsync(walletDto);
+                    if (!result.Success)
+                    {
+                        ShowMessage(result.Message ?? "حدث خطأ أثناء حفظ إعدادات المحفظة", false);
+                        hasErrors = true;
+                        break;
+                    }
+                }
+            }
+            
+            if (!hasErrors)
+            {
+                ShowMessage("تم حفظ إعدادات المحافظ بنجاح", true);
+                await LoadWalletAddresses(); // إعادة تحميل البيانات
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowMessage($"حدث خطأ أثناء حفظ إعدادات المحفظة: {ex.Message}", false);
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void AddNewWallet()
+    {
+        walletAddresses.Add(new WalletAddressDto { Id = Guid.Empty, Name = "", Address = "", IsActive = true });
+    }
+
+    private async Task DeleteWallet(Guid walletId)
+    {
+        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", "هل أنت متأكد من حذف هذه المحفظة؟");
+        if (!confirmed) return;
+        
+        try
+        {
+            if (walletId == Guid.Empty)
+            {
+                // محفظة جديدة لم يتم حفظها بعد
+                walletAddresses.RemoveAll(w => w.Id == walletId);
+                ShowMessage("تم حذف المحفظة", true);
+            }
+            else
+            {
+                var result = await DirectTransferService.DeleteWalletAddressAsync(walletId);
+                if (result.Success)
+                {
+                    walletAddresses.RemoveAll(w => w.Id == walletId);
+                    ShowMessage("تم حذف المحفظة بنجاح", true);
+                }
+                else
+                {
+                    ShowMessage(result.Message ?? "حدث خطأ أثناء حذف المحفظة", false);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowMessage("حدث خطأ أثناء حذف المحفظة", false);
+        }
+    }
+
+    private void ShowMessage(string msg, bool success)
+    {
+        message = msg;
+        isSuccess = success;
+        StateHasChanged();
+        
+        // إخفاء الرسالة تلقائياً بعد 5 ثوان
+        _ = Task.Delay(5000).ContinueWith(_ => 
+        {
+            message = string.Empty;
+            InvokeAsync(StateHasChanged);
+        });
+    }
+
+    private void ShowImageModal(string imageUrl)
+    {
+        selectedImageUrl = AppHelper.GetImageUrl(imageUrl);
+        showImageModal = true;
+    }
+
+    private void CloseImageModal()
+    {
+        showImageModal = false;
+        selectedImageUrl = string.Empty;
+    }
+
+}

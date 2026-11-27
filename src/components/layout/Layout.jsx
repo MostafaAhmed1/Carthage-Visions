@@ -8,6 +8,7 @@ import StickyMobileBar from '../cta/StickyMobileBar'
 import FloatingWhatsApp from '../cta/FloatingWhatsApp'
 import QuoteBuilder from '../cta/QuoteBuilder'
 import CookieBanner from './CookieBanner'
+import ToastContainer from '../ui/Toast'
 import { useLenis } from '../../hooks/useLenis'
 import { scrollToId, scrollToTop } from '../../lib/scroll'
 
@@ -76,6 +77,7 @@ export default function Layout({ children }) {
       <FloatingWhatsApp />
       <QuoteBuilder />
       <CookieBanner />
+      <ToastContainer />
     </>
   )
 }

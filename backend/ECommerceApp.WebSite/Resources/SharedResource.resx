@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Home" xml:space="preserve">
+    <value>الرئيسية</value>
+  </data>
+  <data name="SecurityCameras" xml:space="preserve">
+    <value>كاميرات المراقبة</value>
+  </data>
+  <data name="Recorders" xml:space="preserve">
+    <value>أجهزة التسجيل NVR/DVR</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>اتصل بنا</value>
+  </data>
+  <data name="MyAccount" xml:space="preserve">
+    <value>حسابي</value>
+  </data>
+  <data name="Cart" xml:space="preserve">
+    <value>السلة</value>
+  </data>
+  <data name="SecureYourSite" xml:space="preserve">
+    <value>أمّن موقعك.</value>
+  </data>
+  <data name="PlanYourSetup" xml:space="preserve">
+    <value>خطّط نظام المراقبة.</value>
+  </data>
+</root>

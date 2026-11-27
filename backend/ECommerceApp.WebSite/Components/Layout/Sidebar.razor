@@ -1,0 +1,255 @@
+@using ECommerceApp.Domain.Enums
+@inject IAuthClientService AuthService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager Navigation
+
+<div class="@GetSidebarClasses()" id="sidebar">
+    <!-- Header -->
+    <div class="flex items-center justify-between border-b border-gray-200 p-4 dark:border-gray-700">
+        <div class="flex items-center space-x-3 space-x-reverse">
+            @if (isExpanded)
+            {
+                <span class="text-lg font-semibold text-gray-900 dark:text-white">قرطاج فيجن - أنظمة المراقبة</span>
+            }
+        </div>
+
+        <button @onclick="ToggleSidebar" class="hidden rounded-lg p-1 lg:block hover:bg-gray-100 dark:hover:bg-gray-700">
+            <svg class="h-5 w-5 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                @if (isExpanded)
+                {
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path>
+                }
+                else
+                {
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path>
+                }
+            </svg>
+        </button>
+    </div>
+
+    <!-- Navigation Items -->
+    <nav class="flex-1 space-y-2 p-4">
+        @foreach (var item in GetNavigationItems())
+        {
+            <button @onclick="() => SetActiveItem(item.Key)"
+                    class="@GetNavItemClasses(item.IsActive) w-full text-right">
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <div class="@GetIconClasses(item.IsActive)">
+                        @((MarkupString)item.Icon)
+                    </div>
+                    @if (isExpanded)
+                    {
+                        <span class="@GetTextClasses(item.IsActive)">@item.Title</span>
+                    }
+                </div>
+            </button>
+        }
+    </nav>
+
+    <!-- User Profile -->
+    <div class="border-t border-gray-200 p-4 dark:border-gray-700">
+        <div class="flex items-center space-x-3 space-x-reverse">
+            <div class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-300 dark:bg-gray-600">
+                
+                <i class="fa-solid fa-user text-gray-600 dark:text-gray-300"></i>
+            </div>
+            @if (isExpanded)
+            {
+                <div class="flex-1 text-right">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white">@UserName</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">@UserRole</p>
+                </div>
+            }
+        </div>        
+    </div>
+    
+    <!-- Logout Button -->
+    <div class="border-t border-gray-200 p-4 dark:border-gray-700">
+        <button @onclick="HandleLogout" class="flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <i class="fa-solid fa-power-off text-red-600 text-2xl"></i>
+                @if (isExpanded)
+                {
+                    <span class="text-red-600">تسجيل الخروج</span>
+                }
+            </div>
+        </button>
+    </div>
+        
+</div>
+
+<!-- Mobile Overlay -->
+@if (isMobileMenuOpen)
+{
+    <div class="fixed inset-0 z-30 bg-black bg-opacity-50 lg:hidden" @onclick="CloseMobileMenu"></div>
+}
+
+@code {
+    [Parameter] public UserRole UserRole { get; set; } = UserRole.Customer;
+    [Parameter] public string UserName { get; set; } = "المستخدم";
+    [Parameter] public string ActivePage { get; set; } = "profile";
+    [Parameter] public EventCallback<string> OnTabChanged { get; set; }
+    
+    private bool isExpanded = true;
+    private bool isDarkMode = false;
+    private bool isMobileMenuOpen = false;
+    private string activeItem = "profile";
+
+    protected override async Task OnInitializedAsync()
+    {        
+        activeItem = ActivePage;
+    }
+
+    public void ToggleMobileMenu()
+    {
+        isMobileMenuOpen = !isMobileMenuOpen;
+        
+        // عند فتح الـ sidebar في وضع الهاتف، تأكد من أنها موسعة
+        if (isMobileMenuOpen)
+        {
+            isExpanded = true;
+        }
+        
+        StateHasChanged();
+    }
+
+    private async Task SetActiveItem(string key)
+    {
+        activeItem = key;
+        await OnTabChanged.InvokeAsync(key);
+        
+        // إغلاق الـ sidebar تلقائياً في وضع الهاتف بعد اختيار عنصر
+        if (isMobileMenuOpen)
+        {
+            isMobileMenuOpen = false;
+            StateHasChanged();
+        }
+    }
+
+    private void ToggleSidebar()
+    {
+        isExpanded = !isExpanded;
+        StateHasChanged();
+    }
+
+    private async Task HandleLogout()
+    {
+        try
+        {
+            await AuthService.LogoutAsync();
+            Navigation.NavigateTo("/");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error during logout: {ex.Message}");
+            Navigation.NavigateTo("/");
+        }
+    }
+
+    private void CloseMobileMenu()
+    {
+        isMobileMenuOpen = false;
+    }
+
+    private string GetSidebarClasses()
+    {
+        var baseClasses = "relative h-full transition-all duration-300 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col";
+        var widthClass = isExpanded ? "w-64" : "w-16";
+        var mobileClass = "";
+        
+        if (isMobileMenuOpen)
+        {
+            mobileClass = "fixed top-0 right-0 h-full z-40 lg:relative lg:top-auto lg:right-auto lg:z-auto";
+        }
+        else
+        {
+            mobileClass = "hidden lg:block";
+        }
+        
+        return $"{baseClasses} {widthClass} {mobileClass}";
+    }
+
+    private string GetNavItemClasses(bool isActive)
+    {
+        var baseClasses = "flex items-center px-3 py-2 rounded-lg transition-colors duration-200 hover:bg-gray-100 dark:hover:bg-gray-700";
+        var activeClasses = isActive ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400" : "text-gray-700 dark:text-gray-300";
+        
+        return $"{baseClasses} {activeClasses}";
+    }
+
+    private string GetIconClasses(bool isActive)
+    {
+        var baseClasses = "w-6 h-6 flex items-center justify-center";
+        var colorClasses = isActive ? "text-blue-600 dark:text-blue-400" : "text-gray-500 dark:text-gray-400";
+        
+        return $"{baseClasses} {colorClasses}";
+    }
+
+    private string GetTextClasses(bool isActive)
+    {
+        return isActive ? "text-blue-600 dark:text-blue-400 font-medium" : "text-gray-700 dark:text-gray-300";
+    }
+
+    private string GetDarkModeButtonClasses()
+    {
+        var baseClasses = "flex items-center w-full px-3 py-2 rounded-lg transition-colors duration-200 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300";
+        return baseClasses;
+    }
+
+    private List<NavigationItem> GetNavigationItems()
+    {
+        if (UserRole == UserRole.Admin)
+        {
+            return new List<NavigationItem>
+            {
+                new NavigationItem { Key = "reports", Title = "التقارير", Icon = GetReportsIcon(), IsActive = activeItem == "reports" },
+                new NavigationItem { Key = "orders", Title = "إدارة الطلبات", Icon = GetOrdersIcon(), IsActive = activeItem == "orders" },
+                new NavigationItem { Key = "payments", Title = "إدارة الدفع المباشر", Icon = GetDirectPaymentsIcon(), IsActive = activeItem == "payments" },
+                new NavigationItem { Key = "payments2", Title = "إدارة المدفوعات", Icon = GetPaymentsIcon(), IsActive = activeItem == "payments2" },
+                new NavigationItem { Key = "ownerSettings", Title = "system Owner — إعدادات المالك", Icon = GetOwnerSettingsIcon(), IsActive = activeItem == "ownerSettings" },
+                new NavigationItem { Key = "categories", Title = "إدارة الفئات", Icon = GetCategoriesIcon(), IsActive = activeItem == "categories" },
+                new NavigationItem { Key = "categorySpecs", Title = "مواصفات المنتجات", Icon = GetCategoriesSpecsIcon(), IsActive = activeItem == "categorySpecs" },
+                new NavigationItem { Key = "products", Title = "إدارة المنتجات", Icon = GetProductsIcon(), IsActive = activeItem == "products" },
+                new NavigationItem { Key = "users", Title = "إدارة المستخدمين", Icon = GetCustomersIcon(), IsActive = activeItem == "users" },
+                new NavigationItem { Key = "image-cleanup", Title = "تنظيف الصور", Icon = GetImageCleanupIcon(), IsActive = activeItem == "image-cleanup" },
+                new NavigationItem { Key = "profile", Title = "الملف الشخصي", Icon = GetProfileIcon(), IsActive = activeItem == "profile" },
+            };
+        }
+        else
+        {
+            return new List<NavigationItem>
+            {
+                new NavigationItem { Key = "wishlist", Title = "المفضلة", Icon = GetWishlistIcon(), IsActive = activeItem == "wishlist" },
+                new NavigationItem { Key = "cart", Title = "السلة", Icon = GetCartIcon(), IsActive = activeItem == "cart" },
+                new NavigationItem { Key = "orders", Title = "طلباتي", Icon = GetOrdersIcon(), IsActive = activeItem == "orders" },
+                new NavigationItem { Key = "payments", Title = "تاريخ المدفوعات", Icon = GetPaymentsIcon(), IsActive = activeItem == "payments" },
+                new NavigationItem { Key = "addresses", Title = "عناوين الشحن", Icon = GetAddressIcon(), IsActive = activeItem == "addresses" },
+                new NavigationItem { Key = "profile", Title = "المعلومات الشخصية", Icon = GetProfileIcon(), IsActive = activeItem == "profile" },
+            };
+        }
+    }
+
+    private string GetProfileIcon() => "<i class=\"fa-solid fa-user\"></i>";
+    private string GetCustomersIcon() => "<i class=\"fa-solid fa-users\"></i>";
+    private string GetCategoriesIcon() => "<i class=\"fa-solid fa-layer-group\"></i>";
+    private string GetCategoriesSpecsIcon() => "<i class=\"fa-solid fa-list-check\"></i>";
+    private string GetProductsIcon() => "<i class=\"fa-solid fa-boxes-stacked\"></i>";
+    private string GetOrdersIcon() => "<i class=\"fa-solid fa-file-invoice\"></i>";
+    private string GetPaymentsIcon() => "<i class=\"fa-solid fa-credit-card\"></i>";
+    private string GetDirectPaymentsIcon() => "<i class=\"fa-solid fa-money-bill-wave\"></i>";
+    private string GetReportsIcon() => "<i class=\"fa-solid fa-chart-line\"></i>";
+    private string GetWishlistIcon() => "<svg class='h-5 w-5' fill='currentColor' viewBox='0 0 20 20'><path fill-rule='evenodd' d='M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z' clip-rule='evenodd'></path></svg>";
+    private string GetCartIcon() => "<i class=\"fa-solid fa-cart-shopping\"></i>";
+    private string GetAddressIcon() => "<i class=\"fa-solid fa-map-location-dot\"></i>";
+    private string GetImageCleanupIcon() => "<i class=\"fa-solid fa-images\"></i>";
+    private string GetOwnerSettingsIcon() => "<i class=\"fa-solid fa-sliders\"></i>";
+
+    public class NavigationItem
+    {
+        public string Key { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string Icon { get; set; } = string.Empty;
+        public bool IsActive { get; set; }
+    }
+
+}

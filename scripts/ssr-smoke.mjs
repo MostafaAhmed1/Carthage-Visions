@@ -14,7 +14,21 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { I18nextProvider } from 'react-i18next'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { HelmetProvider } from './helmet-stub.js'
+
+// React Router calls useLayoutEffect on the server. The smoke harness renders
+// to a string only, so map it to useEffect instead of emitting SSR warnings.
+React.useLayoutEffect = React.useEffect
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    // Render smoke must stay offline and deterministic: no live API calls from
+    // React Query, and therefore no open sockets keeping Node alive after the
+    // assertions finish (N7 is enforced separately by the contract gates).
+    queries: { retry: false, enabled: false },
+  },
+})
 
 const vite = await createServer({
   server: { middlewareMode: true },
@@ -26,6 +40,7 @@ const vite = await createServer({
 const load = (path) => vite.ssrLoadModule(path)
 
 const i18n = (await load('/src/i18n/index.js')).default
+const { buildWhatsAppLink } = await load('/src/lib/whatsapp.js')
 const { QuoteProvider } = await load('/src/lib/quoteContext.jsx')
 const Layout = (await load('/src/components/layout/Layout.jsx')).default
 
@@ -51,6 +66,19 @@ const pages = {
   detail: (await load('/src/pages/ProductDetail.jsx')).default,
   packages: (await load('/src/pages/Packages.jsx')).default,
   brands: (await load('/src/pages/Brands.jsx')).default,
+  cart: (await load('/src/pages/Cart.jsx')).default,
+  checkout: (await load('/src/pages/Checkout.jsx')).default,
+  login: (await load('/src/pages/auth/Login.jsx')).default,
+  register: (await load('/src/pages/auth/Register.jsx')).default,
+  forgotPassword: (await load('/src/pages/auth/ForgotPassword.jsx')).default,
+  resetPassword: (await load('/src/pages/auth/ResetPassword.jsx')).default,
+  account: (await load('/src/pages/account/AccountLayout.jsx')).default,
+  profile: (await load('/src/pages/account/Profile.jsx')).default,
+  addresses: (await load('/src/pages/account/Addresses.jsx')).default,
+  orders: (await load('/src/pages/account/Orders.jsx')).default,
+  order: (await load('/src/pages/account/OrderDetail.jsx')).default,
+  wishlist: (await load('/src/pages/account/Wishlist.jsx')).default,
+  paymentResult: (await load('/src/pages/PaymentResult.jsx')).default,
 }
 
 const cases = [
@@ -59,23 +87,23 @@ const cases = [
     name: 'products',
     Page: pages.products,
     path: '/products',
-    expect: ['role="radiogroup"', '/products/cctv', '/products/access-control'],
+    expect: ['role="radiogroup"', 'animate-pulse'],
   },
   {
     name: 'category',
     Page: pages.category,
     path: '/products/cctv',
-    route: '/products/:category',
-    params: { category: 'cctv' },
-    expect: ['dome-indoor-4mp', 'bullet-outdoor-5mp', 'turret-4mp'],
+    route: '/products/:legacyParam',
+    params: { legacyParam: 'cctv' },
+    expect: ['animate-pulse'],
   },
   {
     name: 'detail',
     Page: pages.detail,
     path: '/products/cctv/dome-indoor-4mp',
-    route: '/products/:category/:slug',
-    params: { category: 'cctv', slug: 'dome-indoor-4mp' },
-    expect: ['dome-indoor-4mp', '2560', 'wa.me', 'bottom-0'],
+    route: '/products/:categorySlug/:productSlug',
+    params: { categorySlug: 'cctv', productSlug: 'dome-indoor-4mp' },
+    expect: ['animate-pulse'],
   },
   {
     name: 'packages',
@@ -181,11 +209,97 @@ const cases = [
     name: 'detail-404',
     Page: pages.detail,
     path: '/products/cctv/does-not-exist',
-    route: '/products/:category/:slug',
-    params: { category: 'cctv', slug: 'does-not-exist' },
-    expect: ['wa.me'],
-    expectFor: { ar: 'هذا المنتج تغيّر مكانه', en: 'This product has moved' },
+    route: '/products/:categorySlug/:productSlug',
+    params: { categorySlug: 'cctv', productSlug: 'does-not-exist' },
+    expect: ['animate-pulse'],
     noThrow: true,
+  },
+  {
+    name: 'cart',
+    Page: pages.cart,
+    path: '/cart',
+    expect: ['aria-live'],
+    expectFor: { ar: 'سلتك فارغة', en: 'Your cart is empty' },
+  },
+  {
+    name: 'checkout',
+    Page: pages.checkout,
+    path: '/checkout',
+    expect: ['animate-pulse'],
+  },
+  {
+    name: 'auth-login',
+    Page: pages.login,
+    path: '/auth/login',
+    expect: ['<form'],
+    expectFor: { ar: 'تسجيل الدخول', en: 'Sign In' },
+  },
+  {
+    name: 'auth-register',
+    Page: pages.register,
+    path: '/auth/register',
+    expect: ['<form'],
+    expectFor: { ar: 'إنشاء حساب جديد', en: 'Create an Account' },
+  },
+  {
+    name: 'auth-forgot-password',
+    Page: pages.forgotPassword,
+    path: '/auth/forgot-password',
+    expect: ['<form'],
+    expectFor: { ar: 'استعادة كلمة المرور', en: 'Reset Password' },
+  },
+  {
+    name: 'auth-reset-password',
+    Page: pages.resetPassword,
+    path: '/auth/reset-password?token=smoke&email=test@example.test',
+    expect: ['<form'],
+    expectFor: { ar: 'تعيين كلمة مرور جديدة', en: 'Set New Password' },
+  },
+  {
+    name: 'account',
+    Page: pages.account,
+    path: '/account',
+    expect: ['/account/profile', '/account/orders'],
+    expectFor: { ar: 'الملف الشخصي والأمان', en: 'Profile &amp; Security' },
+  },
+  {
+    name: 'account-profile',
+    Page: pages.profile,
+    path: '/account/profile',
+    expect: ['<form'],
+  },
+  {
+    name: 'account-addresses',
+    Page: pages.addresses,
+    path: '/account/addresses',
+    expect: ['animate-pulse'],
+  },
+  {
+    name: 'account-orders',
+    Page: pages.orders,
+    path: '/account/orders',
+    expect: ['animate-pulse'],
+  },
+  {
+    name: 'account-order',
+    Page: pages.order,
+    path: '/account/orders/11111111-1111-1111-1111-111111111111',
+    route: '/account/orders/:orderId',
+    params: { orderId: '11111111-1111-1111-1111-111111111111' },
+    expect: ['animate-pulse'],
+  },
+  {
+    name: 'account-wishlist',
+    Page: pages.wishlist,
+    path: '/account/wishlist',
+    expect: ['animate-pulse'],
+  },
+  {
+    name: 'payment-result',
+    Page: pages.paymentResult,
+    path: '/payment-result?tran_ref=smoke-ref',
+    expect: ['animate-pulse'],
+    expectFor: { ar: 'جارٍ تأكيد الدفع', en: 'Confirming your payment' },
   },
 ]
 
@@ -203,24 +317,28 @@ for (const lang of languages) {
           HelmetProvider,
           null,
           React.createElement(
-            I18nextProvider,
-            { i18n },
+            QueryClientProvider,
+            { client: queryClient },
             React.createElement(
-              QuoteProvider,
-              null,
+              I18nextProvider,
+              { i18n },
               React.createElement(
-                MemoryRouter,
-                { initialEntries: [test.path] },
+                QuoteProvider,
+                null,
                 React.createElement(
-                  Layout,
-                  null,
+                  MemoryRouter,
+                  { initialEntries: [test.path] },
                   React.createElement(
-                    Routes,
+                    Layout,
                     null,
-                    React.createElement(Route, {
-                      path: test.route ?? '*',
-                      element: React.createElement(test.Page),
-                    }),
+                    React.createElement(
+                      Routes,
+                      null,
+                      React.createElement(Route, {
+                        path: test.route ?? '*',
+                        element: React.createElement(test.Page),
+                      }),
+                    ),
                   ),
                 ),
               ),
@@ -239,16 +357,69 @@ for (const lang of languages) {
     console.log(`${ok ? '✓' : '✗'} [${lang}] ${test.name}`)
     if (error) console.log('   threw:', error.message)
     for (const [needle, pass] of checks) if (!pass) console.log(`   missing: ${needle}`)
-    if (test.name === 'detail' && html) {
-      // Confirm the detail WhatsApp link carries the product URL.
-      const hasUrl = html.includes(encodeURIComponent('cctv/dome-indoor-4mp'))
-      console.log(`   ${hasUrl ? '✓' : '✗'} whatsapp prefilled with product URL`)
-      if (!hasUrl) failures += 1
-    }
     await writeFile(path.join(os.tmpdir(), `cv-${lang}-${test.name}.html`), html)
   }
+
+  // The detail page needs live product data, so assert the WhatsApp prefill
+  // deterministically instead of depending on an unavailable backend.
+  const decoded = (link) => decodeURIComponent(link.split('?text=')[1] || '')
+  const fmt = (value) => new Intl.NumberFormat(lang === 'ar' ? 'ar-OM' : 'en-OM').format(value)
+  const productUrl = 'https://example.test/products/cctv/dome-indoor-4mp'
+
+  const waLink = buildWhatsAppLink({ rawText: productUrl, lang, page: 'smoke' })
+  const hasProductUrl = waLink.includes(encodeURIComponent(productUrl))
+  console.log(`${hasProductUrl ? '✓' : '✗'} [${lang}] whatsapp prefilled with product URL`)
+  if (!hasProductUrl) failures += 1
+
+  // Structured payloads must carry model + live price + category + URL, and a
+  // two-item cart must carry exact quantities and the server-derived total.
+  const productText = decoded(
+    buildWhatsAppLink({
+      product: {
+        name: lang === 'ar' ? 'كاميرا قبّة 4 ميجابكسل' : '4MP dome camera',
+        price: 42,
+        category: lang === 'ar' ? 'الكاميرات' : 'Cameras',
+        url: productUrl,
+      },
+      lang,
+      page: 'smoke',
+    })
+  )
+  const productOk =
+    productText.includes(fmt(42)) &&
+    productText.includes(productUrl) &&
+    (lang === 'ar'
+      ? productText.includes('السعر') && productText.includes('التصنيف')
+      : productText.includes('Price') && productText.includes('Category'))
+  console.log(`${productOk ? '✓' : '✗'} [${lang}] whatsapp product inquiry is complete`)
+  if (!productOk) {
+    console.log('    ', productText.replace(/\n/g, ' | '))
+    failures += 1
+  }
+
+  const cartText = decoded(
+    buildWhatsAppLink({
+      cart: {
+        items: [
+          { name: lang === 'ar' ? 'كاميرا قبّة' : 'Dome camera', quantity: 4, price: 20 },
+          { name: lang === 'ar' ? 'جهاز تسجيل' : 'Recorder', quantity: 1, price: 200 },
+        ],
+        total: 220,
+      },
+      lang,
+      page: 'smoke',
+    })
+  )
+  const cartOk =
+    cartText.includes(fmt(220)) &&
+    cartText.includes(lang === 'ar' ? 'عدد 4' : 'x4') &&
+    cartText.includes(lang === 'ar' ? 'محتويات سلتي' : 'my cart')
+  console.log(`${cartOk ? '✓' : '✗'} [${lang}] whatsapp cart inquiry is complete`)
+  if (!cartOk) failures += 1
 }
 
 await vite.close()
 console.log(failures ? `\n${failures} check(s) failed.` : '\nAll routes rendered cleanly.')
-process.exitCode = failures ? 1 : 0
+// Explicit exit: Vite's dev server watchers can keep the event loop alive even
+// after close(), which would hang CI despite a successful render pass.
+process.exit(failures ? 1 : 0)

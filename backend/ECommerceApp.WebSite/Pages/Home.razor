@@ -1,0 +1,257 @@
+@page "/"
+@inject NavigationManager Navigation
+@namespace ECommerceApp.WebSite.Pages
+
+<PageTitle>قرطاج فيجن - كاميرات مراقبة وأنظمة أمن في عُمان | Carthage Visions</PageTitle>
+
+<!-- Hero Section المحسن -->
+<section class="relative h-screen min-h-[700px] flex items-center justify-center overflow-hidden">
+    <!-- Background Images Carousel -->
+    <div class="absolute inset-0 z-0">
+        @for (int i = 0; i < HeroImages.Count; i++)
+        {
+            var image = HeroImages[i];
+            <img class="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 @(CurrentImageIndex == i ? "opacity-100" : "opacity-0")"
+                 alt="@image.Alt"
+                 src="@image.Url" />
+        }
+        <div class="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent"></div>
+    </div>
+    
+    <!-- Hero Content -->
+    <div class="relative z-10 container mx-auto px-4 text-right">
+        <div class="max-w-4xl">
+            <!-- Badge -->
+            <div class="inline-flex items-center px-4 py-2 mb-6 bg-green-600/20 border border-green-500/30 rounded-full backdrop-blur-sm">
+                <span class="text-green-400 text-sm font-medium">📷 أنظمة كاميرات مراقبة في سلطنة عُمان</span>
+            </div>
+            
+            <!-- Main Heading -->
+            <h1 class="text-6xl md:text-8xl font-black text-white mb-6 leading-tight">
+                <span class="block mb-2">قرطاج فيجن</span>
+                <span class="block text-4xl md:text-5xl text-green-400 font-bold">Carthage Visions</span>
+            </h1>
+            
+            <!-- Subheading -->
+            <h2 class="text-2xl md:text-3xl text-gray-200 mb-6 font-semibold">
+                كاميرات مراقبة وأنظمة أمن للمنازل والمحلات والمزارع في عُمان
+            </h2>
+            
+            <!-- Description -->
+            <p class="text-xl text-gray-300 mb-8 max-w-2xl leading-relaxed">
+                نوفّر كاميرات IP وPTZ وأجهزة تسجيل NVR/DVR، ونصمّم التغطية ونركّبها ونتابع المراقبة بعد التثبيت
+            </p>
+            
+            <!-- CTA Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 mb-8">
+                <button @onclick='() => Navigation.NavigateTo("/store")' class="group relative px-8 py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-bold text-lg rounded-lg shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300">
+                    <span class="relative z-10 flex items-center justify-center gap-2">
+                        🛒 تسوق الآن
+                        <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                        </svg>
+                    </span>
+                </button>
+                <button @onclick='() => Navigation.NavigateTo("/#contact")' class="px-8 py-4 border-2 border-white/30 text-white font-bold text-lg rounded-lg backdrop-blur-sm hover:bg-white/10 transition-all duration-300">
+
+                    📞 اتصل بنا
+                </button>
+            </div>
+            
+            <!-- Trust Indicators -->
+            <div class="flex flex-wrap gap-6 text-sm text-gray-300">
+                <div class="flex items-center gap-2">
+                    <span class="text-green-400">✓</span>
+                    <span>توصيل داخل سلطنة عُمان</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-green-400">✓</span>
+                    <span>ضمان الجودة والأصالة</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-green-400">✓</span>
+                    <span>خدمة عملاء 24/7</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce hidden lg:block md:block">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+        </svg>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="py-20 bg-white dark:bg-gray-800">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+                تسوق حسب الفئة
+            </h2>
+            <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                اكتشف مجموعتنا من كاميرات المراقبة وأجهزة التسجيل وملحقات التركيب، المصممة للمنازل والمحلات والمواقع في عُمان
+            </p>
+        </div>
+
+        @* <CategoryCarousel /> *@
+        <ManualCategoryCarousel />
+
+    </div>
+</section>
+
+
+<!-- Products Carousel -->
+<ManualProductsCarousel Title="المنتجات المميزة"
+                        Description="اكتشف أحدث وأفضل منتجاتنا المختارة بعناية من أشهر العلامات التجارية العالمية" />
+
+@* 
+<ProductsCarousel 
+                  Direction="CarouselDirection.RightToLeft" /> *@
+
+<!-- Features Section -->
+<section class="py-20 bg-gray-50 dark:bg-gray-900">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+                لماذا قرطاج فيجن؟
+            </h2>
+            <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                نحن نفهم احتياجات الأمن في عُمان ونوفر المعدات والتركيب والمتابعة
+            </p>
+        </div>
+        
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="text-center p-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
+                <div class="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-3xl">📷</span>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">وضوح عالٍ</h3>
+                <p class="text-gray-600 dark:text-gray-300">كاميرات وأجهزة تسجيل مختارة لتغطية واضحة ليلاً ونهاراً</p>
+            </div>
+            
+            <div class="text-center p-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
+                <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-3xl">🚚</span>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">توصيل سريع</h3>
+                <p class="text-gray-600 dark:text-gray-300">توصيل وتركيب في جميع أنحاء سلطنة عُمان</p>
+            </div>
+            
+            <div class="text-center p-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
+                <div class="w-16 h-16 bg-yellow-100 dark:bg-yellow-900 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-3xl">🛡️</span>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">ضمان شامل</h3>
+                <p class="text-gray-600 dark:text-gray-300">ضمان على جميع المنتجات مع خدمة ما بعد البيع</p>
+            </div>
+            
+            <div class="text-center p-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
+                <div class="w-16 h-16 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-3xl">👨‍🔧</span>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">خبرة تركيب</h3>
+                <p class="text-gray-600 dark:text-gray-300">فريق يساعدك في تصميم نظام المراقبة المناسب لموقعك</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-20 bg-gradient-to-r from-green-600 to-emerald-600 text-white">
+    <div class="container mx-auto px-4">
+        <div class="grid md:grid-cols-4 gap-8 text-center">
+            <div>
+                <div class="text-4xl md:text-5xl font-bold mb-2">2,000+</div>
+                <div class="text-xl opacity-90">عميل دائم</div>
+            </div>
+            <div>
+                <div class="text-4xl md:text-5xl font-bold mb-2">500+</div>
+                <div class="text-xl opacity-90">منتج متوفر</div>
+            </div>
+            <div>
+                <div class="text-4xl md:text-5xl font-bold mb-2">12+</div>
+                <div class="text-xl opacity-90">سنة خبرة</div>
+            </div>
+            <div>
+                <div class="text-4xl md:text-5xl font-bold mb-2">10+</div>
+                <div class="text-xl opacity-90">علامات تجارية عالمية</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="py-20 bg-gray-50 dark:bg-gray-900">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+                آراء عملائنا
+            </h2>
+            <p class="text-xl text-gray-600 dark:text-gray-300">
+                ما يقوله عملاؤنا عن تجربتهم معنا
+            </p>
+        </div>
+        
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg">
+                <div class="flex items-center mb-4">
+                    <div class="flex text-yellow-400">
+                        <span>⭐⭐⭐⭐⭐</span>
+                    </div>
+                </div>
+                <p class="text-gray-600 dark:text-gray-300 mb-6">
+                    "ركّبوا كاميرات لمحلي وشرحوا لي كيف أتابع التسجيل من هاتفي. المنتجات أصلية والخدمة ممتازة."
+                </p>
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gray-300 rounded-full mr-4"></div>
+                    <div>
+                        <div class="font-bold text-gray-900 dark:text-white">أحمد محمد</div>
+                        <div class="text-gray-500 dark:text-gray-400">صاحب محل في بركاء</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg">
+                <div class="flex items-center mb-4">
+                    <div class="flex text-yellow-400">
+                        <span>⭐⭐⭐⭐⭐</span>
+                    </div>
+                </div>
+                <p class="text-gray-600 dark:text-gray-300 mb-6">
+                    "التركيب سريع والكاميرات واضحة ليلاً. فريق خدمة العملاء متعاون جداً ويساعد في اختيار النظام المناسب."
+                </p>
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gray-300 rounded-full mr-4"></div>
+                    <div>
+                        <div class="font-bold text-gray-900 dark:text-white">محمد علي</div>
+                        <div class="text-gray-500 dark:text-gray-400">مالك منزل في مسقط</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg">
+                <div class="flex items-center mb-4">
+                    <div class="flex text-yellow-400">
+                        <span>⭐⭐⭐⭐⭐</span>
+                    </div>
+                </div>
+                <p class="text-gray-600 dark:text-gray-300 mb-6">
+                    "أسعار منافسة ومنتجات متنوعة. ركّبوا نظام NVR مع أربع كاميرات لمزرعتي وكانت التجربة رائعة."
+                </p>
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gray-300 rounded-full mr-4"></div>
+                    <div>
+                        <div class="font-bold text-gray-900 dark:text-white">سعد إبراهيم</div>
+                        <div class="text-gray-500 dark:text-gray-400">صاحب مزرعة</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Form -->
+<ContactForm />

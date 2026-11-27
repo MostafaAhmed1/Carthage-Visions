@@ -1,0 +1,70 @@
+# Hostinger VPS deployment for Carthage Visions.
+# Install with Hostinger VPS Docker Manager: project name `carthage-visions`.
+# Docker Manager places each compose project under /var/www/<project-name>.
+# All real values live in the Hostinger secret store (never in this file).
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set in Hostinger secrets}
+      MSSQL_PID: Express
+    volumes:
+      - ./data/mssql:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: ${API_IMAGE:-carthage-visions-api:latest}
+    depends_on:
+      db:
+        condition: service_healthy
+    # All owner/secrets are supplied by the uploaded .env.production file.
+    env_file:
+      - ${ENV_FILE:-../.env.production}
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: ${ConnectionStrings__DefaultConnection:?set in Hostinger secrets}
+    volumes:
+      - ./data/uploads:/app/wwwroot/uploads
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+        VITE_CURRENCY: ${VITE_CURRENCY:-OMR}
+        VITE_DEFAULT_LOCALE: ${VITE_DEFAULT_LOCALE:-ar}
+        VITE_DEFAULT_COUNTRY: ${VITE_DEFAULT_COUNTRY:-Oman}
+        VITE_WHATSAPP_NUMBER: ${VITE_WHATSAPP_NUMBER:-96898765432}
+    image: ${WEB_IMAGE:-carthage-visions-web:latest}
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  edge:
+    image: caddy:2-alpine
+    depends_on:
+      - web
+    ports:
+      # The Hostinger VPS already has a system nginx bound to host 80/443.
+      # Override these host ports in .env.production when a dedicated front proxy is available.
+      - "${CV_EDGE_HTTP_PORT:-8088}:80"
+      - "${CV_EDGE_HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/caddy:/data
+      - ./data/caddy-config:/config
+    restart: unless-stopped

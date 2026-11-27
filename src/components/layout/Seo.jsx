@@ -1,7 +1,12 @@
-import { Helmet } from 'react-helmet-async'
+import * as helmetAsync from 'react-helmet-async'
 import { useTranslation } from 'react-i18next'
 import shop, { isPlaceholder } from '../../config/shop'
 import media from '../../config/media'
+
+// react-helmet-async exposes named exports in the browser build but only a
+// default object under Node's CJS interop (used by the SSR smoke harness).
+const cjsKey = 'default'
+const Helmet = helmetAsync.Helmet ?? helmetAsync[cjsKey]?.Helmet
 
 /**
  * Per-page SEO + Open Graph + hreflang + LocalBusiness JSON-LD.
@@ -18,10 +23,20 @@ export default function Seo({
 }) {
   const { i18n } = useTranslation()
   const lang = i18n.language === 'en' ? 'en' : 'ar'
-  const url = `${shop.siteUrl}${path}`
+  const site = shop.siteUrl.replace(/\/$/, '')
+  const cleanPath = path.startsWith('/') ? path : `/${path}`
+  const url = `${site}${cleanPath}`
   const fullTitle = title ?? `${shop.brand.name[lang]} — ${shop.brand.tagline[lang]}`
   const desc = description ?? shop.brand.shortDescription[lang]
-  const image = imageOverride ? `${shop.siteUrl}${imageOverride}` : `${shop.siteUrl}${media.og.src}`
+
+  // Product images can be absolute (CDN / backend upload) or site-relative.
+  // Never concatenate the site URL onto an already-absolute asset.
+  const withSite = (value) => {
+    if (!value) return ''
+    if (/^(https?:)?\/\//i.test(value) || value.startsWith('data:')) return value
+    return `${site}${value.startsWith('/') ? value : `/${value}`}`
+  }
+  const image = withSite(imageOverride) || withSite(media.og.src)
 
   const DAY_NAMES = {
     sun: 'Sunday',
@@ -86,14 +101,12 @@ export default function Seo({
       <title>{fullTitle}</title>
       <meta name="description" content={desc} />
       <link rel="canonical" href={url} />
-      {!noindex ? (
-        <>
-          <link rel="alternate" hrefLang="ar" href={url} />
-          <link rel="alternate" hrefLang="en" href={`${url}?lang=en`} />
-          <link rel="alternate" hrefLang="x-default" href={url} />
-          <meta name="robots" content="index, follow, max-image-preview:large" />
-        </>
-      ) : (
+      {!noindex ? [
+        <link key="alternate-ar" rel="alternate" hrefLang="ar" href={url} />,
+        <link key="alternate-en" rel="alternate" hrefLang="en" href={`${url}?lang=en`} />,
+        <link key="alternate-x" rel="alternate" hrefLang="x-default" href={url} />,
+        <meta key="robots" name="robots" content="index, follow, max-image-preview:large" />,
+      ] : (
         <meta name="robots" content="noindex, follow" />
       )}
 

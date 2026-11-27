@@ -2,8 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { applyLang, SUPPORTED } from '../../i18n'
 
-const LABELS = { ar: 'العربية', en: 'English' }
-
 export default function LanguageSwitch({ tone = 'light', className = '' }) {
   const { i18n, t } = useTranslation()
   const current = i18n.language === 'en' ? 'en' : 'ar'
@@ -50,7 +48,9 @@ export default function LanguageSwitch({ tone = 'light', className = '' }) {
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               />
             ) : null}
-            <span className="relative">{LABELS[lang]}</span>
+            <span className="relative">
+              {t(active ? 'meta.langName' : 'meta.otherLangName')}
+            </span>
           </button>
         )
       })}

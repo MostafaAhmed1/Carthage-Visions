@@ -22,13 +22,26 @@ pnpm-debug.log*
 *.suo
 *.ntvs*
 *.njsproj
-*.sln
 *.sw?
+*.user
+
+# Backend build output (the solution and sources are tracked)
+backend/**/bin/
+backend/**/obj/
+!backend/ECommerceApp.sln
 
 # Env
 .env
 .env.*
 !.env.example
+!deploy/.env.hostinger.example
+
+# Local Docker data and generated secrets
+data/
+docker-data/
+*.pfx
+*.key
+secrets/
 
 # Large local 3D sources (keep the production .glb, skip raw exports)
 public/models/*.blend
@@ -38,3 +51,4 @@ public/models/source/**
 
 # Local export artifacts (never commit)
 export/
+artifacts/

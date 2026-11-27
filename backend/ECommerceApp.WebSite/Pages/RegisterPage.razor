@@ -1,0 +1,123 @@
+﻿@page "/register"
+@inject IAuthClientService AuthService
+@inject NavigationManager NavigationManager
+
+<div class="flex min-h-screen flex-col justify-center bg-gradient-to-br from-white to-green-100 dark:from-gray-900 dark:to-gray-800 py-12 sm:px-6 lg:px-8">
+    <div class="sm:mx-auto sm:w-full sm:max-w-md">
+        <h2 class="mt-1 text-center text-3xl font-extrabold text-green-800 dark:text-green-400">إنشاء حساب جديد</h2>
+    </div>
+
+    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+        <div class="border border-green-100 dark:border-gray-700 bg-white/90 dark:bg-gray-800/90 px-4 py-8 shadow-lg backdrop-blur-sm sm:rounded-xl sm:px-10">
+            <EditForm Model="@registerModel" OnValidSubmit="HandleRegistration">
+                <DataAnnotationsValidator />
+                @if (!string.IsNullOrWhiteSpace(error))
+                {
+                    <div class="mt-4 text-center font-semibold text-red-600 dark:text-red-400">
+                        @error
+                    </div>
+                }
+
+                @* <ValidationSummary class="mt-4 text-red-600 dark:text-red-400" /> *@
+
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-green-700 dark:text-green-300">الاســـم</label>
+                        <div class="mt-1">
+                            <InputText @bind-Value="registerModel.FirstName" class="block w-full appearance-none rounded-lg border border-green-200 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-300 shadow-sm transition duration-200 sm:text-sm focus:border-green-400 dark:focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-400 dark:focus:ring-green-500" />
+                            <ValidationMessage class="mt-4 text-red-600 dark:text-red-400" For="@(() => registerModel.FirstName)" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-green-700 dark:text-green-300">البريد الإلكتروني</label>
+                        <div class="mt-1">
+                            <InputText @bind-Value="registerModel.Email" class="block w-full appearance-none rounded-lg border border-green-200 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-300 shadow-sm transition duration-200 sm:text-sm focus:border-green-400 dark:focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-400 dark:focus:ring-green-500" />
+                            <ValidationMessage class="mt-4 text-red-600 dark:text-red-400" For="@(() => registerModel.Email)" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-green-700 dark:text-green-300">رقم الهاتف</label>
+                        <div class="mt-1">
+                            <InputText @bind-Value="registerModel.PhoneNumber" class="block w-full appearance-none rounded-lg border border-green-200 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-300 shadow-sm transition duration-200 sm:text-sm focus:border-green-400 dark:focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-400 dark:focus:ring-green-500" />
+                            <ValidationMessage class="mt-4 text-red-600 dark:text-red-400" For="@(() => registerModel.PhoneNumber)" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-green-700 dark:text-green-300">كلمة المرور</label>
+                        <div class="mt-1">
+                            <InputText type="password" @bind-Value="registerModel.Password" class="block w-full appearance-none rounded-lg border border-green-200 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-300 shadow-sm transition duration-200 sm:text-sm focus:border-green-400 dark:focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-400 dark:focus:ring-green-500" />
+                            <ValidationMessage class="mt-4 text-red-600 dark:text-red-400" For="@(() => registerModel.Password)" />
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-green-700 dark:text-green-300">تأكيد كلمة المرور</label>
+                        <div class="mt-1">
+                            <InputText type="password" @bind-Value="registerModel.ConfirmPassword" class="block w-full appearance-none rounded-lg border border-green-200 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-300 shadow-sm transition duration-200 sm:text-sm focus:border-green-400 dark:focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-400 dark:focus:ring-green-500" />
+                            <ValidationMessage class="mt-4 text-red-600 dark:text-red-400" For="@(() => registerModel.ConfirmPassword)" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="flex w-full transform items-center justify-center gap-2 rounded-lg border border-transparent bg-green-600 dark:bg-green-700 px-4 py-2 text-sm font-medium text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:bg-green-700 dark:hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800" disabled="@isSubmitting">
+                            @if (isSubmitting)
+                            {
+                                <span class="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                                <span>جاري التسجيل...</span>
+                            }
+                            else
+                            {
+                                <span>إنشاء حساب</span>
+                            }
+                        </button>
+                    </div>
+                </div>
+            </EditForm>
+
+            <div class="mt-6">
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-green-200 dark:border-gray-600"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="bg-white dark:bg-gray-800 px-2 text-green-600 dark:text-green-400">لديك حساب بالفعل؟</span>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <a href="/login" class="flex w-full transform justify-center rounded-lg border border-green-300 dark:border-green-600 bg-white dark:bg-gray-700 px-4 py-2 text-sm font-medium text-green-700 dark:text-green-300 shadow-sm transition-all duration-200 hover:scale-[1.02] hover:bg-green-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800">
+                        تسجيل الدخول
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code 
+{
+    private CreateUserDto registerModel = new CreateUserDto();
+    private string error;
+    private bool isSubmitting = false;
+
+    private async Task HandleRegistration()
+    {
+        isSubmitting = true;
+
+        var response = await AuthService.RegisterAsync(registerModel);
+        
+        if (response.Success)
+        {
+            NavigationManager.NavigateTo("/login");
+        }
+        else
+        {
+        error = response.Message;
+        }
+        
+        isSubmitting = false;
+    }
+}

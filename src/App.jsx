@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { HelmetProvider } from 'react-helmet-async'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import Layout from './components/layout/Layout'
+import ErrorBoundary from './components/layout/ErrorBoundary'
 import PageTransition from './components/layout/PageTransition'
 import { PageSkeleton, DetailSkeleton } from './components/ui/Skeleton'
 import { QuoteProvider } from './lib/quoteContext'
@@ -34,6 +36,51 @@ const Privacy = lazy(() => import('./pages/Privacy'))
 const Terms = lazy(() => import('./pages/Terms'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
+const Login = lazy(() => import('./pages/auth/Login'))
+const Register = lazy(() => import('./pages/auth/Register'))
+const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'))
+const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'))
+
+const AccountLayout = lazy(() => import('./pages/account/AccountLayout'))
+const Profile = lazy(() => import('./pages/account/Profile'))
+const Addresses = lazy(() => import('./pages/account/Addresses'))
+const OrdersPlaceholder = lazy(() => import('./pages/account/Orders'))
+const OrderDetail = lazy(() => import('./pages/account/OrderDetail'))
+const WishlistPlaceholder = lazy(() => import('./pages/account/Wishlist'))
+
+const Cart = lazy(() => import('./pages/Cart'))
+const Checkout = lazy(() => import('./pages/Checkout'))
+const PaymentResult = lazy(() => import('./pages/PaymentResult'))
+const DirectTransfer = lazy(() => import('./pages/DirectTransfer'))
+
+import ProtectedRoute from './components/auth/ProtectedRoute'
+import CartDrawer from './components/cart/CartDrawer'
+import { useProductDetailQuery } from './hooks/useProductDetailQuery'
+import { paths } from './lib/paths'
+
+function LegacyProductRedirect({ identifier }) {
+  const { data: product, isLoading, isError } = useProductDetailQuery(identifier)
+
+  if (isLoading) return <DetailSkeleton />
+  if (isError || !product?.slug || !product?.categorySlug) {
+    return <Navigate to={paths.products} replace />
+  }
+  return <Navigate to={paths.product(product.categorySlug, product.slug)} replace />
+}
+
+function LegacyCatalogRoute() {
+  const { legacyParam = '' } = useParams()
+  if (legacyParam.includes('--')) {
+    return page(<LegacyProductRedirect identifier={legacyParam.split('--').pop()} />, <DetailSkeleton />)
+  }
+  return page(<ProductCategory />)
+}
+
+function LegacyProductRoute() {
+  const { slug = '' } = useParams()
+  return page(<LegacyProductRedirect identifier={slug} />, <DetailSkeleton />)
+}
+
 function RouteChangeTracker() {
   const location = useLocation()
   const { i18n } = useTranslation()
@@ -50,6 +97,20 @@ const page = (element, fallback = <PageSkeleton />) => (
     <Suspense fallback={fallback}>{element}</Suspense>
   </PageTransition>
 )
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      gcTime: 15 * 60 * 1000, // 15 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+    mutations: {
+      retry: 0,
+    },
+  },
+})
 
 export default function App() {
   const location = useLocation()
@@ -76,18 +137,25 @@ export default function App() {
 
   return (
     <HelmetProvider>
-      <MotionConfig reducedMotion="user">
-        <QuoteProvider>
+      <QueryClientProvider client={queryClient}>
+        <MotionConfig reducedMotion="user">
+          <QuoteProvider>
           <RouteChangeTracker />
           <Layout>
+            <CartDrawer />
+            <ErrorBoundary source="route" resetKeys={[location.pathname]}>
             <AnimatePresence mode="wait" initial={false}>
               <Routes location={location} key={location.pathname}>
                 <Route path="/" element={page(<Home />)} />
                 <Route path="/products" element={page(<Products />)} />
-                <Route path="/products/:category" element={page(<ProductCategory />)} />
+                <Route path="/products/:legacyParam" element={<LegacyCatalogRoute />} />
                 <Route
-                  path="/products/:category/:slug"
+                  path="/products/:categorySlug/:productSlug"
                   element={page(<ProductDetail />, <DetailSkeleton />)}
+                />
+                <Route
+                  path="/product/:slug"
+                  element={<LegacyProductRoute />}
                 />
                 <Route path="/solutions" element={page(<Solutions />)} />
                 <Route path="/solutions/:slug" element={page(<SolutionDetail />, <DetailSkeleton />)} />
@@ -105,12 +173,65 @@ export default function App() {
                 <Route path="/contact" element={page(<Contact />)} />
                 <Route path="/privacy" element={page(<Privacy />)} />
                 <Route path="/terms" element={page(<Terms />)} />
+
+                {/* Authentication Routes */}
+                <Route path="/auth/login" element={page(<Login />)} />
+                <Route path="/auth/register" element={page(<Register />)} />
+                <Route path="/auth/forgot-password" element={page(<ForgotPassword />)} />
+                <Route path="/auth/reset-password" element={page(<ResetPassword />)} />
+
+                {/* Cart & Checkout */}
+                <Route path="/cart" element={page(<Cart />)} />
+                <Route
+                  path="/checkout"
+                  element={
+                    <ProtectedRoute>
+                      {page(<Checkout />)}
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/checkout/direct-transfer/:orderId"
+                  element={
+                    <ProtectedRoute>
+                      {page(<DirectTransfer />, <DetailSkeleton />)}
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/payment-result"
+                  element={
+                    <ProtectedRoute>
+                      {page(<PaymentResult />)}
+                    </ProtectedRoute>
+                  }
+                />
+
+                {/* Protected Customer Account Portal */}
+                <Route
+                  path="/account"
+                  element={
+                    <ProtectedRoute>
+                      {page(<AccountLayout />)}
+                    </ProtectedRoute>
+                  }
+                >
+                  <Route index element={<Profile />} />
+                  <Route path="profile" element={<Profile />} />
+                  <Route path="addresses" element={<Addresses />} />
+                  <Route path="orders" element={<OrdersPlaceholder />} />
+                  <Route path="orders/:orderId" element={page(<OrderDetail />, <DetailSkeleton />)} />
+                  <Route path="wishlist" element={<WishlistPlaceholder />} />
+                </Route>
+
                 <Route path="*" element={page(<NotFound />)} />
               </Routes>
             </AnimatePresence>
+            </ErrorBoundary>
           </Layout>
         </QuoteProvider>
       </MotionConfig>
-    </HelmetProvider>
+    </QueryClientProvider>
+  </HelmetProvider>
   )
 }

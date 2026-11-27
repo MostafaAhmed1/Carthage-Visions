@@ -1,7 +1,43 @@
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { WhatsAppIcon } from '../ui/Icons'
 import { buildWhatsAppLink } from '../../lib/whatsapp'
 import { track } from '../../lib/analytics'
+
+const EXACT_PAGES = {
+  '/': 'home',
+  '/solutions': 'solutions',
+  '/packages': 'packages',
+  '/services': 'services',
+  '/site-survey': 'survey',
+  '/support': 'support',
+  '/projects': 'projects',
+  '/brands': 'brands',
+  '/about': 'about',
+  '/blog': 'blog',
+  '/faq': 'faq',
+  '/contact': 'contact',
+  '/products': 'products',
+  '/cart': 'cart',
+  '/checkout': 'checkout',
+}
+
+/** Route-aware context so the floating chat opens on the visitor's subject. */
+function routeContext(pathname) {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  if (path.startsWith('/products/')) {
+    return path.split('/').filter(Boolean).length > 2
+      ? { page: 'product', context: 'consultation' }
+      : { page: 'products', context: 'general' }
+  }
+  if (path.startsWith('/solutions/')) return { page: 'solutions', context: 'general' }
+  if (path.startsWith('/projects/')) return { page: 'project', context: 'project' }
+  if (path.startsWith('/blog/')) return { page: 'post', context: 'general' }
+  if (path.startsWith('/account')) return { page: 'account', context: 'support' }
+  if (path.startsWith('/checkout')) return { page: 'checkout', context: 'consultation' }
+  if (path.startsWith('/payment-result')) return { page: 'checkout', context: 'support' }
+  return { page: EXACT_PAGES[path] || 'home', context: 'general' }
+}
 
 /**
  * Desktop only. A single floating button with a very slow pulse ring and a
@@ -9,8 +45,12 @@ import { track } from '../../lib/analytics'
  */
 export default function FloatingWhatsApp() {
   const { t, i18n } = useTranslation()
+  const { pathname } = useLocation()
   const lang = i18n.language === 'en' ? 'en' : 'ar'
-  const href = buildWhatsAppLink({ context: t('wa.contexts.general'), lang, page: t('wa.pages.home') })
+  const route = routeContext(pathname)
+  const context = t(`wa.contexts.${route.context}`)
+  const page = t(`wa.pages.${route.page}`)
+  const href = buildWhatsAppLink({ context, lang, page })
 
   return (
     <div
@@ -26,7 +66,7 @@ export default function FloatingWhatsApp() {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => track('whatsapp_click', { source: 'floating_button', lang })}
+          onClick={() => track('whatsapp_click', { source: 'floating_button', lang, context, page })}
           aria-label={`${t('common.chatWithUs')} — ${t('common.whatsapp')}`}
           className="relative grid h-14 w-14 place-items-center rounded-full bg-green text-ivory shadow-[0_20px_45px_-20px_rgb(20_17_14_/_0.65)] transition-transform duration-300 ease-calm hover:scale-[1.04]"
         >

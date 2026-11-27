@@ -16,7 +16,13 @@ import { buildWhatsAppLink, buildTelLink, displayPhone } from '../../lib/whatsap
 import { track } from '../../lib/analytics'
 import { setScrollLocked } from '../../hooks/useLenis'
 import MoreMenu from './MoreMenu'
+import UserMenu from './UserMenu'
 import { primaryNav, allNav } from '../../config/nav'
+import { useCartStore } from '../../stores/cartStore'
+import { useCartController } from '../../hooks/useCartController'
+import { useCategoriesQuery } from '../../hooks/useCategoriesQuery'
+import { localizedName } from '../../utils/localized'
+import { paths } from '../../lib/paths'
 
 export default function Header() {
   const { t, i18n } = useTranslation()
@@ -26,6 +32,9 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { openQuote } = useQuote()
   const isXl = useMediaQuery('(min-width: 1280px)')
+  const { toggleDrawer } = useCartStore()
+  const { totalCount: cartCount } = useCartController()
+  const { data: categories = [] } = useCategoriesQuery()
 
   const onHome = location.pathname === '/'
   const transparent = onHome && !scrolled
@@ -86,6 +95,27 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            {/* Cart Icon Button */}
+            <button
+              type="button"
+              onClick={toggleDrawer}
+              className={`relative p-2 rounded-full transition-colors ${
+                transparent ? 'text-ivory/80 hover:text-ivory' : 'text-ink/70 hover:text-ink'
+              }`}
+              aria-label={t('a11y.openCart')}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              {cartCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[1.1rem] h-[1.1rem] bg-indigo-600 text-white text-[0.6rem] font-bold rounded-full flex items-center justify-center px-0.5 leading-none">
+                  {cartCount > 99 ? '99+' : cartCount}
+                </span>
+              )}
+            </button>
+
+            <UserMenu transparent={transparent} />
+
             <div className="hidden md:block">
               <LanguageSwitch tone={transparent ? 'dark' : 'light'} />
             </div>
@@ -188,6 +218,24 @@ export default function Header() {
                   )}
                 </motion.div>
               ))}
+
+              {categories.length > 0 && (
+                <div className="mt-4 border-t border-ink/10 pt-4">
+                  <span className="eyebrow block text-ink/50">{t('nav.products')}</span>
+                  <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+                    {categories.map((category) => (
+                      <NavLink
+                        key={category.id || category.slug}
+                        to={category.slug ? paths.category(category.slug) : paths.products}
+                        onClick={() => setMenuOpen(false)}
+                        className="py-1 text-sm text-ink/75 transition hover:text-ink"
+                      >
+                        {localizedName(category, lang)}
+                      </NavLink>
+                    ))}
+                  </div>
+                </div>
+              )}
             </nav>
 
             <div className="border-t border-ink/10 px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5">
