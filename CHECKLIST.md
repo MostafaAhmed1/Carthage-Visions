@@ -9,11 +9,10 @@ Legend: **⛔ blocking** · **⚠️ needs confirmation** · **🎨 asset**
 
 ## Global (affects every page)
 
-- [ ] ⛔ **Phone number** — `shop.contact.phones[]` still reads `+968 9XXX XXXX` / `+96890000000`.
-- [ ] ⛔ **WhatsApp number** — `shop.contact.whatsapp` (digits only, no `+`).
+- [x] ⛔ **Phone number** — `shop.contact.phones[]` now uses `+968 7179 3503` / `+96871793503`.
+- [x] ⛔ **WhatsApp number** — `shop.contact.whatsapp` is `96872500802` (digits only, no `+`).
 - [ ] ⛔ **Email** — `hello@carthagevisions.om` is a placeholder domain.
-- [ ] ⛔ **Domain** — `shop.siteUrl` is `https://carthagevisions.om`; also update
-      `public/sitemap.xml` and `public/robots.txt`.
+- [x] ⛔ **Domain** — `shop.siteUrl`, `public/sitemap.xml` and `public/robots.txt` use the temporary live host `https://carthage-visions.ithbat.cloud`; switch them to `https://carthage-visions.moustafahmed.com` at final cutover.
 - [ ] ⛔ **Street address** — `shop.address.street` still `[TODO: street / building]`.
 - [ ] ⚠️ **Map location** — `shop.address.geo` is the approximate centre of Barka; replace with
       the exact coordinates and paste the real `mapsUrl` / `directionsUrl`.

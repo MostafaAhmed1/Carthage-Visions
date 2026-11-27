@@ -32,10 +32,12 @@ try {
   const { productSchema, productBreadcrumbSchema, collectionSchema } = await load('/src/lib/seoSchema.js')
   const Seo = (await load('/src/components/layout/Seo.jsx')).default
   const i18n = (await load('/src/i18n/index.js')).default
+  const shop = (await load('/src/config/shop.js')).default
+  const site = shop.siteUrl.replace(/\/$/, '')
   await i18n.changeLanguage('ar')
 
   const id = '11111111-1111-1111-1111-111111111111'
-  const productUrl = 'https://carthagevisions.om/products/cctv/dome-indoor-4mp'
+  const productUrl = `${site}/products/cctv/dome-indoor-4mp`
   const product = productSchema({
     id,
     name: 'كاميرا قبّة 4 ميجابكسل',
@@ -58,7 +60,7 @@ try {
   )
   check(
     'Product images are absolute without double-prefixing the site URL',
-    product.image[0] === 'https://carthagevisions.om/uploads/dome-1.jpg' &&
+    product.image[0] === `${site}/uploads/dome-1.jpg` &&
       product.image[1] === 'https://cdn.example.test/dome-2.jpg',
   )
 
@@ -85,7 +87,7 @@ try {
   const collection = collectionSchema({
     name: 'الكاميرات',
     description: 'كاميرات مراقبة أصلية',
-    url: 'https://carthagevisions.om/products/cctv',
+    url: `${site}/products/cctv`,
     items: [
       { name: 'Dome', slug: 'dome-indoor-4mp', categorySlug: 'cctv', localizedName: 'كاميرا قبّة' },
       { name: 'Missing category', slug: 'orphan' },
@@ -126,7 +128,7 @@ try {
   check('Open Graph title, description and canonical URL are emitted', meta.includes('og:title') && meta.includes('og:description') && links.includes('rel="canonical"'))
   check(
     'Open Graph image uses the real asset URL, not a duplicated site prefix',
-    meta.includes('https://cdn.example.test/dome-2.jpg') && !meta.includes('carthagevisions.omhttps'),
+    meta.includes('https://cdn.example.test/dome-2.jpg') && !meta.includes(`${site}https`),
   )
   check('JSON-LD scripts contain Product, BreadcrumbList and CollectionPage', ['Product', 'BreadcrumbList', 'CollectionPage'].every((type) => scripts.includes(type)))
   const hasHreflang = /hreflang="?ar"?/i.test(links) && /hreflang="?en"?/i.test(links)

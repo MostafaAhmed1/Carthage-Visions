@@ -1,5 +1,6 @@
-# Public site. DNS A/AAAA must point to this VPS before Caddy can issue a
-# production certificate; until then Caddy keeps retrying ACME in the background.
+# Final hostname is reserved for the later moustafahmed.com cutover.
+# The temporary public hostname is terminated by the host nginx and reaches
+# this catch-all listener on 127.0.0.1:8088, so Caddy does not run ACME here.
 carthage-visions.moustafahmed.com {
     encode zstd gzip
     reverse_proxy web:80

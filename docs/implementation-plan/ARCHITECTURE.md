@@ -307,7 +307,7 @@ VITE_DEFAULT_LOCALE=ar
 VITE_DEFAULT_COUNTRY=Oman
 
 # Contact & Communications
-VITE_WHATSAPP_NUMBER=96898765432
+VITE_WHATSAPP_NUMBER=96872500802
 
 # Optional: AmwalPay client-side key (if any client SDK is used)
 # VITE_AMWALPAY_CLIENT_KEY=

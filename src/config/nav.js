@@ -8,12 +8,12 @@
 export const primaryNav = [
   { to: '/solutions', key: 'nav.solutions' },
   { to: '/products', key: 'nav.products' },
-  { to: '/packages', key: 'nav.packages' },
-  { to: '/projects', key: 'nav.projects' },
   { to: '/services', key: 'nav.services' },
 ]
 
 export const moreNav = [
+  { to: '/packages', key: 'nav.packages' },
+  { to: '/projects', key: 'nav.projects' },
   { to: '/about', key: 'nav.about' },
   { to: '/blog', key: 'nav.blog' },
   { to: '/faq', key: 'nav.faq' },

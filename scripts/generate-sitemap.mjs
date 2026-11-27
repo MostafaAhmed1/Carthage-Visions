@@ -7,7 +7,7 @@
  *   SITEMAP_API_URL=https://api.example.test SITEMAP_SITE_URL=https://example.test npm run sitemap:generate
  */
 const api = (process.env.SITEMAP_API_URL || process.env.VITE_API_PROXY_TARGET || 'http://localhost:5080').replace(/\/$/, '')
-const site = (process.env.SITEMAP_SITE_URL || 'https://carthagevisions.om').replace(/\/$/, '')
+const site = (process.env.SITEMAP_SITE_URL || 'https://carthage-visions.ithbat.cloud').replace(/\/$/, '')
 const outFile = new URL('../public/sitemap.xml', import.meta.url)
 
 const get = async (path) => {

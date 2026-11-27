@@ -209,6 +209,18 @@ If the model is absent, nothing breaks: `useHeroModel` reports `missing` and the
 | FAQ (`/faq`) | `src/data/faqPage.js` |
 | Privacy / Terms | `src/data/legal.js` |
 | About | `src/data/about.js` |
+| Admin-managed catalogue and commerce rows | Blazor dashboard at `https://admin-cv.ithbat.cloud/admin` |
+
+### Dashboard vs. source files
+
+The Blazor dashboard is the editable source of truth for categories, products, specification
+templates, orders, direct-transfer approvals, payments, users, uploaded images, reports,
+profile and the system-owner AmwalPay settings (including test/production environment and
+secrets). It does **not** edit packages, solutions, services, projects, guides, FAQ, about,
+brands, legal copy, navigation labels, contact numbers or footer text; those are versioned
+source files in `src/data/`, `src/i18n/locales/`, `src/config/shop.js`, `src/config/nav.js`
+and `backend/ECommerceApp.WebSite/` (see the table above). Changing them requires a normal
+frontend/admin rebuild and deploy.
 
 Semantics worth knowing:
 
@@ -257,8 +269,11 @@ Semantics worth knowing:
 ## 8. Deploying
 
 The production target is the full Docker stack in `deploy/`: SQL Server, .NET API, the Vite
-SPA behind nginx, and Caddy for TLS. `deploy/README.md` documents the Hostinger VPS SSH flow and
-the DNS prerequisite for `carthage-visions.moustafahmed.com`. Real values stay in an untracked
+SPA behind nginx, a separate Blazor admin container, and Caddy for TLS. `deploy/README.md`
+documents the Hostinger VPS SSH flow, the final `carthage-visions.moustafahmed.com` cutover,
+and the temporary public hostnames currently in use:
+`https://carthage-visions.ithbat.cloud` (store) and
+`https://admin-cv.ithbat.cloud/admin` (dashboard). Real values stay in an untracked
 `.env.production` on the VPS; `.env.hostinger.example` contains placeholders only. Local
 secrets always live in the ignored `.env.local`.
 

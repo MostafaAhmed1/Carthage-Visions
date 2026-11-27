@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import Button from '../ui/Button'
 import { ArrowIcon, WhatsAppIcon } from '../ui/Icons'
 import { buildWhatsAppLink } from '../../lib/whatsapp'
 import { track } from '../../lib/analytics'
@@ -40,27 +41,32 @@ export default function ServiceBlock({ service, index = 0 }) {
         <p className="max-w-reading text-[0.9375rem] leading-relaxed text-ink/65">{service.body[lang]}</p>
       </div>
 
-      <div className="flex items-start gap-4 md:col-span-2 md:justify-end">
+      <div className="flex flex-col items-stretch gap-2 md:col-span-2">
         {service.link ? (
-          <Link
+          <Button
+            as={Link}
             to={service.link}
-            className="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-ink/70 transition-colors hover:text-ink"
+            variant="ink"
+            size="sm"
+            className="w-full justify-center"
+            iconEnd={<ArrowIcon className="h-3.5 w-3.5 rtl:-scale-x-100" />}
           >
             {t('services.ask')}
-            <ArrowIcon className="h-3.5 w-3.5 rtl:-scale-x-100" />
-          </Link>
+          </Button>
         ) : null}
-        <a
+        <Button
+          as="a"
           href={href}
-          target="_blank"
-          rel="noopener noreferrer"
+          external
+          variant="whatsapp"
+          size="sm"
+          className="w-full justify-center"
+          iconStart={<WhatsAppIcon className="h-3.5 w-3.5" />}
           onClick={() => track('whatsapp_click', { source: `service_${service.slug}`, context: name, lang })}
           aria-label={`${service.cta[lang]} — ${t('common.whatsapp')}`}
-          className="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-green transition-opacity hover:opacity-80"
         >
-          <WhatsAppIcon className="h-3.5 w-3.5" />
           {service.cta[lang]}
-        </a>
+        </Button>
       </div>
     </motion.article>
   )

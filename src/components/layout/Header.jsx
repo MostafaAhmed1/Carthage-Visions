@@ -17,7 +17,7 @@ import { track } from '../../lib/analytics'
 import { setScrollLocked } from '../../hooks/useLenis'
 import MoreMenu from './MoreMenu'
 import UserMenu from './UserMenu'
-import { primaryNav, allNav } from '../../config/nav'
+import { primaryNav, moreNav } from '../../config/nav'
 import { useCartStore } from '../../stores/cartStore'
 import { useCartController } from '../../hooks/useCartController'
 import { useCategoriesQuery } from '../../hooks/useCategoriesQuery'
@@ -51,6 +51,10 @@ export default function Header() {
   }, [location.pathname])
 
   useEffect(() => {
+    if (isXl) setMenuOpen(false)
+  }, [isXl])
+
+  useEffect(() => {
     setScrollLocked(menuOpen)
     return () => setScrollLocked(false)
   }, [menuOpen])
@@ -68,7 +72,9 @@ export default function Header() {
         <Container className="flex h-full items-center justify-between gap-4">
           <Logo tone={transparent ? 'dark' : 'light'} compact />
 
-          <nav className="hidden items-center gap-5 lg:flex xl:gap-6" aria-label={t('common.menu')}>
+          {/* A short primary list plus a single "More" control keeps Arabic
+              labels readable; secondary links live in the sheet below xl. */}
+          <nav className="hidden items-center gap-4 xl:flex" aria-label={t('common.menu')}>
             {primaryNav.map((item) => {
               const className = `link-underline text-[0.8125rem] font-medium transition-colors duration-300 ${
                 transparent ? 'text-ivory/80 hover:text-ivory' : 'text-ink/70 hover:text-ink'
@@ -94,7 +100,7 @@ export default function Header() {
             <MoreMenu transparent={transparent} />
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 xl:gap-2.5">
             {/* Cart Icon Button */}
             <button
               type="button"
@@ -116,17 +122,21 @@ export default function Header() {
 
             <UserMenu transparent={transparent} />
 
+            <span
+              className={`mx-0.5 hidden h-5 w-px md:block ${transparent ? 'bg-ivory/25' : 'bg-ink/10'}`}
+              aria-hidden="true"
+            />
+
             <div className="hidden md:block">
               <LanguageSwitch tone={transparent ? 'dark' : 'light'} />
             </div>
 
-            <div className="hidden md:block">
+            <div className="hidden xl:block">
               <CallButton
                 source="header"
                 variant={transparent ? 'outlineLight' : 'outline'}
                 size="sm"
-                label={isXl ? displayPhone() : ''}
-                className={isXl ? '' : 'px-3.5'}
+                label={displayPhone()}
                 copyOnClick
               />
             </div>
@@ -137,6 +147,7 @@ export default function Header() {
                 context={t('wa.contexts.general')}
                 label={t('common.whatsapp')}
                 size="sm"
+                iconOnly={!isXl}
               />
             </div>
 
@@ -152,7 +163,7 @@ export default function Header() {
 
             <button
               type="button"
-              className={`grid h-11 w-11 place-items-center rounded-full border transition-colors lg:hidden ${
+              className={`grid h-11 w-11 place-items-center rounded-full border transition-colors xl:hidden ${
                 transparent ? 'border-ivory/25 text-ivory' : 'border-ink/15 text-ink'
               }`}
               onClick={() => setMenuOpen(true)}
@@ -170,7 +181,7 @@ export default function Header() {
         {menuOpen ? (
           <motion.div
             id="mobile-menu"
-            className="fixed inset-0 z-[60] flex flex-col bg-ivory lg:hidden"
+            className="fixed inset-0 z-[60] flex flex-col bg-ivory xl:hidden"
             initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
             animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
             exit={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
@@ -189,35 +200,65 @@ export default function Header() {
             </div>
 
             <nav
-              className="flex flex-1 flex-col justify-start gap-0.5 overflow-y-auto px-6 py-6"
+              className="flex flex-1 flex-col justify-start overflow-y-auto px-6 py-5"
               aria-label={t('common.menu')}
             >
-              {allNav.map((item, index) => (
-                <motion.div
-                  key={item.key}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.12 + index * 0.05, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {item.to ? (
-                    <NavLink
-                      to={item.to}
-                      onClick={() => setMenuOpen(false)}
-                      className="block py-2 font-display text-[1.5rem] leading-tight text-ink"
-                    >
-                      {t(item.key)}
-                    </NavLink>
-                  ) : (
-                    <SectionLink
-                      id={item.id}
-                      onClick={() => setMenuOpen(false)}
-                      className="block py-2 font-display text-[1.5rem] leading-tight text-ink"
-                    >
-                      {t(item.key)}
-                    </SectionLink>
+              <span className="eyebrow block text-ink/50">{t('nav.quick')}</span>
+              <div className="mt-1 grid gap-0.5">
+                {primaryNav.map((item, index) => (
+                  <motion.div
+                    key={item.key}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.12 + index * 0.05, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    {item.to ? (
+                      <NavLink
+                        to={item.to}
+                        onClick={() => setMenuOpen(false)}
+                        className="block py-2 font-display text-[1.5rem] leading-tight text-ink"
+                      >
+                        {t(item.key)}
+                      </NavLink>
+                    ) : (
+                      <SectionLink
+                        id={item.id}
+                        onClick={() => setMenuOpen(false)}
+                        className="block py-2 font-display text-[1.5rem] leading-tight text-ink"
+                      >
+                        {t(item.key)}
+                      </SectionLink>
+                    )}
+                  </motion.div>
+                ))}
+              </div>
+
+              <div className="mt-5 border-t border-ink/10 pt-4">
+                <span className="eyebrow block text-ink/50">{t('nav.explore')}</span>
+                <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
+                  {moreNav.map((item) =>
+                    item.to ? (
+                      <NavLink
+                        key={item.key}
+                        to={item.to}
+                        onClick={() => setMenuOpen(false)}
+                        className="py-1.5 text-[0.9375rem] text-ink/75 transition hover:text-ink"
+                      >
+                        {t(item.key)}
+                      </NavLink>
+                    ) : (
+                      <SectionLink
+                        key={item.key}
+                        id={item.id}
+                        onClick={() => setMenuOpen(false)}
+                        className="py-1.5 text-[0.9375rem] text-ink/75 transition hover:text-ink"
+                      >
+                        {t(item.key)}
+                      </SectionLink>
+                    )
                   )}
-                </motion.div>
-              ))}
+                </div>
+              </div>
 
               {categories.length > 0 && (
                 <div className="mt-4 border-t border-ink/10 pt-4">

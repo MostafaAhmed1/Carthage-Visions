@@ -26,16 +26,22 @@ foreach ($line in Get-Content (Join-Path $Repo '.env.local')) {
 $values['COMPOSE_PROJECT_NAME'] = 'carthage-visions'
 $values['CV_EDGE_HTTP_PORT'] = '8088'
 $values['CV_EDGE_HTTPS_PORT'] = '8443'
+$values['CV_ADMIN_HOST_PORT'] = '8090'
+$values['ADMIN_BASE_URL'] = 'https://admin-cv.ithbat.cloud/'
+$values['AdminBootstrap__Emails__0'] = 'owner@carthage-visions.ithbat.cloud'
 $values['ConnectionStrings__DefaultConnection'] = 'Server=db,1433;Database=CarthageVisions;User Id=sa;Password=' + $values['MSSQL_SA_PASSWORD'] + ';TrustServerCertificate=True;MultipleActiveResultSets=True'
 $values['AmwalPay__UseTestEnvironment'] = 'true'
-$values['APIBaseUrl'] = 'https://carthage-visions.moustafahmed.com/'
-$values['WebsiteBaseUrl'] = 'https://carthage-visions.moustafahmed.com/'
-$values['Cors__AllowedOrigins__0'] = 'https://carthage-visions.moustafahmed.com'
+$values['APIBaseUrl'] = 'https://carthage-visions.ithbat.cloud/'
+$values['WebsiteBaseUrl'] = 'https://carthage-visions.ithbat.cloud/'
+$values.Remove('Cors__AllowedOrigins__0')
 $values.Remove('Cors__AllowedOrigins__1')
 $values.Remove('Cors__AllowedOrigins__2')
+$values.Remove('Cors__AllowedOrigins__3')
+$values['Cors__AllowedOrigins__0'] = 'https://carthage-visions.ithbat.cloud'
 $values['Cors__AllowedOrigins__1'] = 'http://72.62.252.2:8088'
-$values['AmwalPay__ReturnUrl'] = 'https://carthage-visions.moustafahmed.com/payment-result'
-$values['AmwalPay__CancelUrl'] = 'https://carthage-visions.moustafahmed.com/checkout'
+$values['Cors__AllowedOrigins__2'] = 'https://admin-cv.ithbat.cloud'
+$values['AmwalPay__ReturnUrl'] = 'https://carthage-visions.ithbat.cloud/payment-result'
+$values['AmwalPay__CancelUrl'] = 'https://carthage-visions.ithbat.cloud/checkout'
 $values['VITE_API_BASE_URL'] = '/api'
 $lines = @()
 foreach ($k in ($values.Keys | Sort-Object)) {

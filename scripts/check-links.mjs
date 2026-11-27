@@ -151,7 +151,7 @@ for (const lang of ['ar', 'en']) {
         name: lang === 'ar' ? 'كاميرا قبّة 4 ميجابكسل' : '4MP dome camera',
         price: productPrice,
         category: lang === 'ar' ? 'الكاميرات' : 'Cameras',
-        url: `https://carthagevisions.om${canonical}`,
+        url: `https://carthage-visions.ithbat.cloud${canonical}`,
       },
     }),
   )

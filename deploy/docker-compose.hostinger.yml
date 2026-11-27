@@ -48,10 +48,24 @@ services:
         VITE_CURRENCY: ${VITE_CURRENCY:-OMR}
         VITE_DEFAULT_LOCALE: ${VITE_DEFAULT_LOCALE:-ar}
         VITE_DEFAULT_COUNTRY: ${VITE_DEFAULT_COUNTRY:-Oman}
-        VITE_WHATSAPP_NUMBER: ${VITE_WHATSAPP_NUMBER:-96898765432}
+        VITE_WHATSAPP_NUMBER: ${VITE_WHATSAPP_NUMBER:-96872500802}
     image: ${WEB_IMAGE:-carthage-visions-web:latest}
     depends_on:
       - api
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.admin
+      args:
+        ADMIN_BASE_URL: ${ADMIN_BASE_URL:-https://admin-cv.ithbat.cloud/}
+    image: ${ADMIN_IMAGE:-carthage-visions-admin:latest}
+    depends_on:
+      - api
+    ports:
+      # Reached through the system nginx front proxy on the admin subdomain.
+      - "127.0.0.1:${CV_ADMIN_HOST_PORT:-8090}:80"
     restart: unless-stopped
 
   edge:

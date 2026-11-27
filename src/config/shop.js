@@ -26,18 +26,17 @@ export const shop = {
   },
 
   /**
-   * Contact details.
-   * TODO: replace both numbers. `e164` must be digits only, starting with 968.
+   * Contact details. `tel:` links need a leading +; WhatsApp needs digits only.
    */
   contact: {
     phones: [
       {
         label: { en: 'Sales & support', ar: 'المبيعات والدعم' },
-        display: '+968 9XXX XXXX',
-        e164: '+96890000000',
+        display: '+968 7179 3503',
+        e164: '+96871793503',
       },
     ],
-    whatsapp: { display: '+968 9XXX XXXX', digits: '96890000000' },
+    whatsapp: { display: '+968 7250 0802', digits: '96872500802' },
     email: 'hello@carthagevisions.om', // TODO: confirm email (placeholder domain)
   },
 
@@ -152,7 +151,7 @@ export const shop = {
    */
   formatting: { numerals: 'western' },
 
-  siteUrl: 'https://carthagevisions.om', // TODO: production domain
+  siteUrl: 'https://carthage-visions.ithbat.cloud', // temporary public domain until final launch
 }
 
 export const isPlaceholder = (value) => typeof value === 'string' && value.includes('TODO')

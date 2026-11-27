@@ -88,6 +88,7 @@ export default function ClosingBand({
               context={context}
               page={page}
               label={primaryLabel ?? t('cta.primary')}
+              variant="brass"
               size="lg"
             />
             <CallButton

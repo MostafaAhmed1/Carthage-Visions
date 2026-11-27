@@ -25,7 +25,7 @@ Establish the foundational HTTP communication layer by implementing a robust Axi
      VITE_CURRENCY=OMR
      VITE_DEFAULT_LOCALE=ar
      VITE_DEFAULT_COUNTRY=Oman
-     VITE_WHATSAPP_NUMBER=96898765432
+     VITE_WHATSAPP_NUMBER=96872500802
      ```
    - Update `vite.config.js` to configure a local development proxy forwarding `/api` and `/uploads` to `http://localhost:5080` (or `http://localhost:5080`) with `changeOrigin: true` and `secure: false` (to accept local self-signed SSL certificates).
 3. **Core Axios Instance (`src/api/client.js`):**

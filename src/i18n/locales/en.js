@@ -22,6 +22,8 @@ export default {
     blog: 'Guides',
     contact: 'Contact',
     more: 'More',
+    quick: 'Quick links',
+    explore: 'Explore more',
     privacy: 'Privacy',
     terms: 'Terms',
   },
@@ -169,7 +171,7 @@ export default {
 
   projects: {
     eyebrow: 'Recent work',
-    title: 'Quietly watching over Oman.',
+    title: 'Reliable coverage across every site in Oman.',
     lede: 'A few of the places we look after.',
     viewAll: 'All projects',
     items: {
@@ -306,7 +308,7 @@ export default {
     products: {
       eyebrow: 'The catalogue',
       title: 'A shorter list, chosen carefully.',
-      lede: 'Seven kinds of equipment, and only the models we would install in our own homes. Every question ends in a conversation.',
+      lede: 'A curated set of systems we install ourselves; we only offer equipment we trust in our own projects. Every enquiry starts with a conversation and ends with a clear decision, not a checkout cart.',
       filterLabel: 'Filter by family',
       families: {
         all: 'Everything',
@@ -724,7 +726,7 @@ export default {
     all: 'All solutions',
     introLabel: 'The approach',
     risksTitle: 'What usually goes wrong',
-    risksNote: 'Ordinary, practical things — not worst-case stories.',
+    risksNote: 'Practical, everyday scenarios — no exaggeration or unrealistic promises.',
     setupTitle: 'What we would normally fit',
     setup: {
       cameras: 'Cameras',

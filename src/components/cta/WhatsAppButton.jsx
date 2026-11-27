@@ -21,6 +21,7 @@ export default function WhatsAppButton({
   className = '',
   iconEnd,
   showIcon = true,
+  iconOnly = false,
   ...rest
 }) {
   const { t, i18n } = useTranslation()
@@ -44,7 +45,7 @@ export default function WhatsAppButton({
       external
       variant={variant}
       size={size}
-      className={className}
+      className={`${iconOnly ? 'px-3.5' : ''} ${className}`}
       iconStart={
         showIcon ? <WhatsAppIcon className={size === 'lg' ? 'h-[1.35rem] w-[1.35rem]' : 'h-5 w-5'} /> : null
       }
@@ -53,7 +54,7 @@ export default function WhatsAppButton({
       onClick={() => track('whatsapp_click', { source, context: resolvedContext, lang, page: resolvedPage })}
       {...rest}
     >
-      {label ?? t('common.whatsappUs')}
+      {iconOnly ? null : (label ?? t('common.whatsappUs'))}
     </Button>
   )
 }
