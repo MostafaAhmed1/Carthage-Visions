@@ -3,17 +3,21 @@ import i18n from '../i18n'
 import { toast } from '../stores/toastStore'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api'
+const SESSION_ROUTE = '/Auth/session'
+const SESSION_CACHE_KEY = 'cv_auth_session'
+const CURRENT_REQUEST_ID_KEY = '__cvRequestId'
 
 const client = axios.create({
   baseURL: BASE_URL,
   timeout: 15000,
+  withCredentials: true,
   headers: {
     Accept: 'application/json',
     'Content-Type': 'application/json',
   },
 })
 
-/** Error object that keeps the HTTP status so callers can react to 401/429. */
+/** Error object that keeps the HTTP status so callers can react to 401/429/409. */
 export class ApiError extends Error {
   constructor(message, status, data, response) {
     super(message)
@@ -30,8 +34,17 @@ export function newIdempotencyKey() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`
 }
 
+/** One id per logical request, propagated to /api/auth/events in phase B. */
+export function newRequestId() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID()
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
+
 let isRefreshing = false
 let failedQueue = []
+let sessionSnapshot = null
+let sessionInflight = null
+let lastSessionRequestId = ''
 
 const processQueue = (error, token = null) => {
   failedQueue.forEach((prom) => {
@@ -41,9 +54,10 @@ const processQueue = (error, token = null) => {
   failedQueue = []
 }
 
+/** Secondary cache. Tokens live here for API calls; identity does not. */
 const readSession = () => {
   try {
-    const raw = localStorage.getItem('cv_auth_session')
+    const raw = localStorage.getItem(SESSION_CACHE_KEY)
     if (!raw) return null
     const session = JSON.parse(raw)
     if (session?.state) return { ...session.state, ...session }
@@ -55,9 +69,17 @@ const readSession = () => {
 
 const writeSession = (session) => {
   try {
-    localStorage.setItem('cv_auth_session', JSON.stringify(session))
+    localStorage.setItem(SESSION_CACHE_KEY, JSON.stringify(session))
   } catch {
     // Storage may be unavailable in private mode; in-memory state still works.
+  }
+}
+
+const removeSession = () => {
+  try {
+    localStorage.removeItem(SESSION_CACHE_KEY)
+  } catch {
+    // ignore
   }
 }
 
@@ -69,9 +91,187 @@ const localized = (key, fallback) => {
   }
 }
 
-// Attach JWT access token
+/** Last server-signed snapshot; null until /api/auth/session answers. */
+export const getSessionSnapshot = () => sessionSnapshot
+
+/** Raw axios read: never enters the refresh interceptor, never sends a bearer. */
+const requestSession = async ({ skipIfMatch = false } = {}) => {
+  const requestId = newRequestId()
+  lastSessionRequestId = requestId
+  const headers = { 'X-Request-Id': requestId }
+  if (!skipIfMatch) {
+    const cached = readSession()
+    if (cached?.revision) headers['If-Match'] = `"${cached.revision}"`
+  }
+
+  const options = { headers, withCredentials: true }
+  let response
+  try {
+    response = await axios.get(`${BASE_URL}${SESSION_ROUTE}`, options)
+  } catch (error) {
+    const status = error.response?.status
+    if (status === 401 || status === 404) {
+      // The anonymous payload still carries the lang chosen from the request.
+      const snapshot = error.response?.data?.data ?? error.response?.data ?? {}
+      return {
+        snapshot,
+        revision: '',
+        requestId: responseHeaderId(error.response, requestId),
+        anonymous: true,
+      }
+    }
+    throw error
+  }
+
+  const snapshot = response.data?.data ?? response.data
+  const etag = String(response.headers?.etag ?? '').replace(/^W\//, '').replace(/"/g, '')
+  return {
+    snapshot,
+    revision: etag || snapshot?.revision || '',
+    requestId: responseHeaderId(response, requestId),
+    anonymous: Boolean(snapshot?.anonymous),
+  }
+}
+
+const responseHeaderId = (response, fallback) =>
+  String(response?.headers?.['x-request-id'] ?? response?.headers?.['X-Request-Id'] ?? fallback)
+
+/**
+ * The only way identity enters the client. A stale If-Match produces 409;
+ * the stale cache is dropped and the authoritative row is read again.
+ */
+export async function fetchSession({ force = false } = {}) {
+  if (!force && sessionSnapshot) return sessionSnapshot
+  if (sessionInflight) return sessionInflight
+
+  sessionInflight = (async () => {
+    try {
+      let result
+      try {
+        result = await requestSession()
+      } catch (error) {
+        if (error.response?.status !== 409) throw error
+        removeSession()
+        result = await requestSession({ skipIfMatch: true })
+      }
+
+      if (!result.snapshot) {
+        throw new ApiError(localized('auth.sessionExpired', 'Session unavailable'), 401, null, null)
+      }
+
+      const previous = sessionSnapshot
+      const revisionChanged =
+        Boolean(previous?.revision) &&
+        previous.revision !== result.revision
+
+      if (revisionChanged) {
+        // Drop the stale frame's trust before any new UI is painted.
+        clearSession({ emit: false })
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(
+            new window.CustomEvent('cv_session_untrusted', {
+              detail: { previous, nextRevision: result.revision },
+            })
+          )
+        }
+      }
+
+      const trusted = Boolean(!result.anonymous && result.revision && result.snapshot.userId)
+      const snapshot = {
+        ...result.snapshot,
+        revision: result.revision || '',
+        requestId: result.requestId || lastSessionRequestId,
+        trusted,
+        anonymous: !trusted,
+      }
+      sessionSnapshot = snapshot
+      if (trusted) writeSession({ ...(readSession() || {}), ...snapshot })
+      else removeSession()
+
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new window.CustomEvent('cv_session_verified', { detail: snapshot }))
+      }
+      return snapshot
+    } finally {
+      sessionInflight = null
+    }
+  })()
+
+  return sessionInflight
+}
+
+/** Drop every local claim; no cache value is ever shown as live identity. */
+export function clearSession({ emit = true } = {}) {
+  sessionSnapshot = null
+  removeSession()
+  if (emit && typeof window !== 'undefined') {
+    window.dispatchEvent(new window.CustomEvent('cv_auth_logout'))
+  }
+}
+
+/** Language is a signed session property, never a local UI decision. */
+export async function setSessionLanguage(lang) {
+  const current = getSessionSnapshot()
+  const revision = current?.revision || readSession()?.revision || ''
+  const requestId = newRequestId()
+  const headers = {
+    'Content-Type': 'application/json',
+    'X-Request-Id': requestId,
+  }
+  if (revision) headers['If-Match'] = `"${revision}"`
+
+  let response
+  try {
+    response = await axios.post(
+      `${BASE_URL}${SESSION_ROUTE}/lang`,
+      { lang },
+      { headers, withCredentials: true }
+    )
+  } catch (error) {
+    if (error.response?.status !== 409) throw error
+    // Stale revision: re-read the row, then let the caller retry with it.
+    removeSession()
+    return fetchSession({ force: true })
+  }
+
+  const snapshot = response.data?.data ?? response.data
+  const etag = String(response.headers?.etag ?? '').replace(/^W\//, '').replace(/"/g, '')
+  const verified = {
+    ...snapshot,
+    revision: etag || snapshot?.revision || '',
+    requestId: responseHeaderId(response, requestId),
+    trusted: Boolean(snapshot?.userId),
+    anonymous: !snapshot?.userId,
+  }
+  sessionSnapshot = verified
+  if (verified.trusted) writeSession({ ...(readSession() || {}), ...verified })
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new window.CustomEvent('cv_session_verified', { detail: verified }))
+  }
+  return verified
+}
+
+/** Diagnostic read correlated to the X-Request-Id sent on the session call. */
+export async function fetchTrustEvent(requestId) {
+  if (!requestId) return null
+  try {
+    const response = await axios.get(`${BASE_URL}/Auth/events`, {
+      params: { requestId },
+      withCredentials: true,
+    })
+    return response.data?.data ?? response.data
+  } catch {
+    return null
+  }
+}
+
+// Attach a request id and the cached bearer (never an identity decision).
 client.interceptors.request.use(
   (config) => {
+    if (!config.headers['X-Request-Id']) {
+      config.headers['X-Request-Id'] = newRequestId()
+    }
+    config[CURRENT_REQUEST_ID_KEY] = config.headers['X-Request-Id']
     const session = readSession()
     if (session?.token && !config.headers.Authorization) {
       config.headers.Authorization = `Bearer ${session.token}`
@@ -134,7 +334,7 @@ client.interceptors.response.use(
         if (!refreshToken) throw new Error('No refresh token')
 
         const refreshResponse = await axios.post(`${BASE_URL}/Auth/refresh-token`, refreshToken, {
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-Request-Id': newRequestId() },
         })
         const refreshed = refreshResponse.data?.data ?? refreshResponse.data
         const newToken = refreshed?.token
@@ -155,14 +355,7 @@ client.interceptors.response.use(
         return client(originalRequest)
       } catch (refreshError) {
         processQueue(refreshError, null)
-        try {
-          localStorage.removeItem('cv_auth_session')
-        } catch {
-          // ignore
-        }
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new window.CustomEvent('cv_auth_logout'))
-        }
+        clearSession()
         const expired = localized('auth.sessionExpired', backendMessage || message)
         return Promise.reject(new ApiError(expired, 401, data, error.response))
       } finally {

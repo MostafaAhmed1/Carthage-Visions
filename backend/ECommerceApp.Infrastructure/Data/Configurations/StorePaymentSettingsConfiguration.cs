@@ -19,6 +19,11 @@ public class StorePaymentSettingsConfiguration : IEntityTypeConfiguration<StoreP
         builder.Property(s => s.PrimaryColor).IsRequired().HasMaxLength(32);
         builder.Property(s => s.ReturnUrl).IsRequired().HasMaxLength(2048);
         builder.Property(s => s.CancelUrl).IsRequired().HasMaxLength(2048);
+        builder.Property(s => s.NotificationEmail).IsRequired().HasMaxLength(320)
+            .HasDefaultValue("carthage.consult9@gmail.com");
+        builder.Property(s => s.OrderNotificationsEnabled).HasDefaultValue(true);
+        builder.Property(s => s.PaymentNotificationsEnabled).HasDefaultValue(true);
+        builder.Property(s => s.LowStockNotificationsEnabled).HasDefaultValue(true);
         builder.Property(s => s.UpdatedBy).HasMaxLength(256);
     }
 }

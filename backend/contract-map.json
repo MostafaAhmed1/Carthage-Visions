@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-27T19:40:58.616Z",
+  "generatedAt": "2026-11-28T06:19:19.847Z",
   "source": "backend/ECommerceApp.API/Controllers + backend/ECommerceApp.Application/DTOs",
   "routes": [
     {
@@ -31,11 +31,39 @@
       "authorize": false
     },
     {
+      "method": "GET",
+      "route": "/api/auth/session",
+      "rawRoute": "/api/Auth/session",
+      "controller": "AuthController",
+      "authorize": true
+    },
+    {
+      "method": "POST",
+      "route": "/api/auth/session/renew",
+      "rawRoute": "/api/Auth/session/renew",
+      "controller": "AuthController",
+      "authorize": false
+    },
+    {
+      "method": "POST",
+      "route": "/api/auth/session/lang",
+      "rawRoute": "/api/Auth/session/lang",
+      "controller": "AuthController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/auth/events",
+      "rawRoute": "/api/Auth/events",
+      "controller": "AuthController",
+      "authorize": false
+    },
+    {
       "method": "POST",
       "route": "/api/auth/forgot-password",
       "rawRoute": "/api/Auth/forgot-password",
       "controller": "AuthController",
-      "authorize": true
+      "authorize": false
     },
     {
       "method": "POST",
@@ -988,6 +1016,82 @@
         }
       ],
       "file": "backend/ECommerceApp.Application/DTOs/Auth/ResetPasswordWithTokenDto.cs"
+    },
+    {
+      "name": "SessionSnapshotDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "UserId"
+        },
+        {
+          "type": "string",
+          "name": "Role"
+        },
+        {
+          "type": "string",
+          "name": "Lang"
+        },
+        {
+          "type": "string",
+          "name": "Revision"
+        },
+        {
+          "type": "DateTime",
+          "name": "ExpiresAt"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Auth/SessionSnapshotDto.cs"
+    },
+    {
+      "name": "SessionTicketDto",
+      "inherits": "SessionSnapshotDto",
+      "properties": [
+        {
+          "type": "string",
+          "name": "Sid"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Auth/SessionSnapshotDto.cs"
+    },
+    {
+      "name": "SessionLanguageDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "Lang"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Auth/SessionSnapshotDto.cs"
+    },
+    {
+      "name": "TrustBreakEventDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "RequestId"
+        },
+        {
+          "type": "string",
+          "name": "Reason"
+        },
+        {
+          "type": "string",
+          "name": "Revision"
+        },
+        {
+          "type": "DateTime",
+          "name": "OccurredAtUtc"
+        },
+        {
+          "type": "bool",
+          "name": "Trusted"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Auth/TrustBreakEventDto.cs"
     },
     {
       "name": "VerifyResetCodeDto",

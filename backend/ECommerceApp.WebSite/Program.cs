@@ -62,6 +62,9 @@ builder.Services.AddSingleton(new JsonSerializerOptions
 });
 
 // Add services to the container.
+// The session row is authoritative; token storage is only a cache of it.
+builder.Services.AddScoped<ISessionStateService, SessionStateService>();
+builder.Services.AddScoped<IAdminLanguageService, AdminLanguageService>();
 builder.Services.AddScoped<ITokenStorageService, TokenStorageService>();
 
 // Register User Services

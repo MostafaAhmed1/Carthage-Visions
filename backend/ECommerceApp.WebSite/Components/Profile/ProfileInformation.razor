@@ -2,11 +2,12 @@
 @using ECommerceApp.WebSite.Services.Users
 @inject IUserClientService UserService
 @inject IJSRuntime JSRuntime
+@inject IAdminLanguageService Lang
 
 <div class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm">
     
     <div class="flex justify-between items-center mb-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white">المعلومات الشخصية</h3>
+        <h3 class="text-lg font-medium text-gray-900 dark:text-white">@Lang.T("المعلومات الشخصية")</h3>
     </div>
 
     <EditForm Model="@updateModel" OnValidSubmit="HandleSubmit">
@@ -21,26 +22,26 @@
         
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">الاسم الأول</label>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">@Lang.T("الاسم الأول")</label>
                 <InputText @bind-Value="updateModel.FirstName" 
                           class="w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors duration-200 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400" 
-                          placeholder="أدخل الاسم الأول" />
+                          placeholder="@Lang.T("أدخل الاسم الأول")" />
                 <ValidationMessage For="@(() => updateModel.FirstName)" class="text-red-600 dark:text-red-400 text-sm mt-1" />
             </div>
             
             <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">رقم الهاتف</label>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">@Lang.T("رقم الهاتف")</label>
                 <InputText @bind-Value="updateModel.PhoneNumber" 
                           class="w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors duration-200 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400" 
-                          placeholder="أدخل رقم الهاتف" />
+                          placeholder="@Lang.T("أدخل رقم الهاتف")" />
                 <ValidationMessage For="@(() => updateModel.PhoneNumber)" class="text-red-600 dark:text-red-400 text-sm mt-1" />
             </div>
             
             <div class="sm:col-span-2">
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">البريد الإلكتروني</label>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">@Lang.T("البريد الإلكتروني")</label>
                 <input type="email" value="@User?.Email" disabled 
                        class="w-full px-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg shadow-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 cursor-not-allowed" />
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">لا يمكن تغيير البريد الإلكتروني</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">@Lang.T("لا يمكن تغيير البريد الإلكتروني")</p>
             </div>
         </div>
         
@@ -54,12 +55,12 @@
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                         </svg>
-                        جاري التحديث...
+                        @Lang.T("جاري التحديث...")
                     </span>
                 }
                 else
                 {
-                    <span>تحديث المعلومات</span>
+                    <span>@Lang.T("تحديث المعلومات")</span>
                 }
             </button>
         </div>
@@ -102,19 +103,19 @@
             
             if (result.Success)
             {
-                message = "تم تحديث المعلومات بنجاح!";
+                message = Lang.T("تم تحديث المعلومات بنجاح!");
                 isSuccess = true;
                 await OnUserUpdated.InvokeAsync();
             }
             else
             {
-                message = result.Message ?? "فشل في تحديث المعلومات. حاول مرة أخرى.";
+                message = Lang.Display(result.Message ?? Lang.T("فشل في تحديث المعلومات. حاول مرة أخرى."));
                 isSuccess = false;
             }
         }
         catch (Exception ex)
         {
-            message = $"خطأ: {ex.Message}";
+            message = Lang.T("خطأ: {ex.Message}").Replace("{ex.Message}", ex.Message);
             isSuccess = false;
         }
         finally

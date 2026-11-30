@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import authApi from '../api/auth'
+import authApi, { fetchSession, clearSession } from '../api/client'
 
 const AUTH_STORAGE_KEY = 'cv_auth_session'
 
@@ -13,29 +13,82 @@ const getStoredSession = () => {
   }
 }
 
+const putStoredSession = (session) => {
+  try {
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session))
+  } catch {
+    // Ignore storage write errors in restricted contexts
+  }
+}
+
 const initialSession = getStoredSession()
 
-export const useAuthStore = create((set) => ({
+const snapshotPatch = (snapshot) => ({
+  session: snapshot,
+  userId: snapshot.userId ?? null,
+  role: snapshot.role ?? null,
+  lang: snapshot.lang ?? null,
+  revision: snapshot.revision ?? null,
+  isAuthenticated: Boolean(snapshot.trusted),
+  isHydrating: false,
+  isLoading: false,
+})
+
+export const useAuthStore = create((set, get) => {
+  return {
+  // Tokens are a cache. Only GET /api/auth/session may set isAuthenticated.
   user: initialSession?.user ?? null,
   token: initialSession?.token ?? null,
   refreshToken: initialSession?.refreshToken ?? null,
-  isAuthenticated: Boolean(initialSession?.token),
+  session: null,
+  userId: null,
+  role: null,
+  lang: null,
+  revision: null,
+  isAuthenticated: false,
+  isHydrating: true,
   isLoading: false,
 
-  setAuth: ({ token, refreshToken, user }) => {
-    const session = { token, refreshToken, user }
-    try {
-      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session))
-    } catch {
-      // Ignore storage write errors in restricted contexts
+  setAuth: async ({ token, refreshToken, user }) => {
+    putStoredSession({ token, refreshToken, user })
+    set({ token, refreshToken, user, isHydrating: false })
+
+    const snapshot = await fetchSession({ force: true }).catch(() => null)
+    if (!snapshot?.trusted) {
+      clearSession({ emit: false })
+      set({
+        user: null,
+        token: null,
+        refreshToken: null,
+        session: null,
+        userId: null,
+        role: null,
+        lang: null,
+        revision: null,
+        isAuthenticated: false,
+        isHydrating: false,
+        isLoading: false,
+      })
+      return false
     }
+
     set({
-      token,
-      refreshToken,
-      user,
-      isAuthenticated: Boolean(token),
-      isLoading: false,
+      user: user
+        ? { ...user, id: snapshot.userId ?? user.id, role: snapshot.role ?? user.role }
+        : user,
     })
+    set(snapshotPatch(snapshot))
+    return true
+  },
+
+  hydrateSession: async () => {
+    const snapshot = await fetchSession().catch(() => null)
+    if (!snapshot) {
+      set({ isAuthenticated: false, isHydrating: false, session: null, revision: null })
+      return null
+    }
+    set(snapshotPatch(snapshot))
+    return snapshot
   },
 
   updateUser: (partialUser) => {
@@ -46,17 +99,13 @@ export const useAuthStore = create((set) => ({
         refreshToken: state.refreshToken,
         user: updatedUser,
       }
-      try {
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(updatedSession))
-      } catch {
-        // Storage write fail safe
-      }
+      putStoredSession(updatedSession)
       return { user: updatedUser }
     })
   },
 
   logout: async () => {
-    const { refreshToken } = useAuthStore.getState()
+    const { refreshToken } = get()
     if (refreshToken) {
       try {
         await authApi.revokeToken(refreshToken)
@@ -65,38 +114,56 @@ export const useAuthStore = create((set) => ({
       }
     }
 
-    try {
-      localStorage.removeItem(AUTH_STORAGE_KEY)
-    } catch {
-      // Storage access fail safe
-    }
+    clearSession({ emit: false })
     set({
       user: null,
       token: null,
       refreshToken: null,
+      session: null,
+      userId: null,
+      role: null,
+      lang: null,
+      revision: null,
       isAuthenticated: false,
+      isHydrating: false,
       isLoading: false,
     })
   },
 
   setLoading: (isLoading) => set({ isLoading }),
-}))
+  }
+})
 
-// Listen to custom logout event emitted by API refresh expiration
+// One authoritative event feeds the store; bootstrap and every re-query
+// converge on the same server-signed snapshot.
 if (typeof window !== 'undefined') {
+  window.addEventListener('cv_session_verified', (event) => {
+    if (event.detail) useAuthStore.setState(snapshotPatch(event.detail))
+  })
+
+  window.addEventListener('cv_session_untrusted', () => {
+    useAuthStore.setState({
+      isAuthenticated: false,
+      isHydrating: true,
+      session: null,
+      userId: null,
+      role: null,
+      revision: null,
+    })
+  })
+
   window.addEventListener('cv_auth_logout', () => {
     useAuthStore.getState().logout()
   })
 
-  // The API client keeps a single refresh queue; mirror its result into the store.
   window.addEventListener('cv_auth_refreshed', (event) => {
     const session = event.detail
     if (!session?.token) return
+    putStoredSession(session)
     useAuthStore.setState({
       token: session.token,
       refreshToken: session.refreshToken ?? null,
       user: session.user ?? useAuthStore.getState().user,
-      isAuthenticated: true,
     })
   })
 }

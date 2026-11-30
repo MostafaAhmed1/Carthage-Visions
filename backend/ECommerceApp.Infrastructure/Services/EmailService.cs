@@ -1,10 +1,14 @@
 ﻿using ECommerceApp.Application.Common;
 using ECommerceApp.Application.DTOs;
 using ECommerceApp.Application.Interfaces;
+using ECommerceApp.Domain.Entities;
 using ECommerceApp.Domain.Enums;
+using ECommerceApp.Infrastructure.Data;
 using FluentEmail.Core;
 using FluentEmail.Core.Models;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System.Net;
 using System.Net.Sockets;
@@ -16,19 +20,67 @@ namespace ECommerceApp.Infrastructure.Services
         private readonly IFluentEmail _fluentEmail;
         private readonly ILogger<EmailService> _logger;
         private readonly IConfiguration _configuration;
+        private readonly IServiceScopeFactory _scopeFactory;
         private readonly string _fromEmail;
         private readonly string _fromName;
 
         public EmailService(
             IFluentEmail fluentEmail,
             ILogger<EmailService> logger,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IServiceScopeFactory scopeFactory)
         {
             _fluentEmail = fluentEmail;
             _logger = logger;
             _configuration = configuration;
+            _scopeFactory = scopeFactory;
             _fromEmail = _configuration["EmailSettings:FromEmail"] ?? "contact@example.com";
             _fromName = _configuration["EmailSettings:FromName"] ?? "Carthage Visions";
+        }
+
+        private async Task<(string Email, bool Enabled)> GetOwnerRecipientAsync(
+            OwnerNotificationKind kind,
+            CancellationToken cancellationToken = default)
+        {
+            var email = _configuration["EmailSettings:AdminEmail"];
+            if (string.IsNullOrWhiteSpace(email)) email = "carthage.consult9@gmail.com";
+            var enabled = true;
+
+            try
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                var settings = await db.StorePaymentSettings
+                    .AsNoTracking()
+                    .OrderByDescending(s => s.UpdatedAt)
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                if (settings == null) return (email.Trim(), enabled);
+
+                if (!string.IsNullOrWhiteSpace(settings.NotificationEmail))
+                    email = settings.NotificationEmail.Trim();
+
+                enabled = kind switch
+                {
+                    OwnerNotificationKind.Order => settings.OrderNotificationsEnabled,
+                    OwnerNotificationKind.Payment => settings.PaymentNotificationsEnabled,
+                    OwnerNotificationKind.Stock => settings.LowStockNotificationsEnabled,
+                    _ => true,
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not read owner notification settings; using configured recipient.");
+            }
+
+            return (email.Trim(), enabled);
+        }
+
+        private enum OwnerNotificationKind
+        {
+            Order,
+            Payment,
+            Stock,
         }
 
         public async Task<Result<bool>> SendEmailAsync(EmailDto emailDto)
@@ -104,8 +156,9 @@ namespace ECommerceApp.Infrastructure.Services
         {
             try
             {
-                var adminEmail = _configuration["EmailSettings:AdminEmail"] ?? "contact@example.com";
-                
+                var owner = await GetOwnerRecipientAsync(OwnerNotificationKind.Order);
+                if (!owner.Enabled) return Result<bool>.SuccessResult(true);
+
                 var emailBody = $@"
                 <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8f9fa;'>
                     <div style='background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);'>
@@ -131,7 +184,7 @@ namespace ECommerceApp.Infrastructure.Services
 
                 var emailDto = new EmailDto
                 {
-                    To = adminEmail,
+                    To = owner.Email,
                     Subject = $"رسالة جديدة من {contactDto.Name} - قرطاج فيجن",
                     Body = emailBody,
                     IsHtml = true
@@ -720,8 +773,9 @@ namespace ECommerceApp.Infrastructure.Services
         {
             try
             {
-                var adminEmail = _configuration["EmailSettings:AdminEmail"] ?? "contact@example.com";
-                
+                var owner = await GetOwnerRecipientAsync(OwnerNotificationKind.Stock);
+                if (!owner.Enabled) return Result<bool>.SuccessResult(true);
+
                 var emailBody = $@"
                 <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8f9fa;'>
                     <div style='background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);'>
@@ -753,7 +807,7 @@ namespace ECommerceApp.Infrastructure.Services
 
                 var emailDto = new EmailDto
                 {
-                    To = adminEmail,
+                    To = owner.Email,
                     Subject = $"تنبيه نفاد المخزون - {productName}",
                     Body = emailBody,
                     IsHtml = true
@@ -772,8 +826,9 @@ namespace ECommerceApp.Infrastructure.Services
         {
             try
             {
-                var adminEmail = _configuration["EmailSettings:AdminEmail"] ?? "contact@example.com";
-                
+                var owner = await GetOwnerRecipientAsync(OwnerNotificationKind.Order);
+                if (!owner.Enabled) return Result<bool>.SuccessResult(true);
+
                 var emailBody = $@"
                 <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8f9fa;'>
                     <div style='background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);'>
@@ -805,7 +860,7 @@ namespace ECommerceApp.Infrastructure.Services
 
                 var emailDto = new EmailDto
                 {
-                    To = adminEmail,
+                    To = owner.Email,
                     Subject = $"طلب جديد #{orderNumber} - {customerName}",
                     Body = emailBody,
                     IsHtml = true
@@ -817,6 +872,127 @@ namespace ECommerceApp.Infrastructure.Services
             {
                 _logger.LogError(ex, "Exception occurred while sending new order notification to admin");
                 return Result<bool>.FailureResult("حدث خطأ أثناء إرسال إشعار الطلب الجديد للمدير");
+            }
+        }
+
+        public async Task<Result<bool>> SendPaymentNotificationToAdminAsync(
+            string orderNumber,
+            string customerName,
+            decimal amount,
+            PaymentMethod method,
+            string reference)
+        {
+            try
+            {
+                var owner = await GetOwnerRecipientAsync(OwnerNotificationKind.Payment);
+                if (!owner.Enabled) return Result<bool>.SuccessResult(true);
+
+                var safeReference = WebUtility.HtmlEncode(reference ?? string.Empty);
+                var emailBody = $@"
+                <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8f9fa;'>
+                    <div style='background-color: white; padding: 30px; border-radius: 10px;'>
+                        <h1 style='color: #7F22FF; text-align: center;'>دفع ناجح</h1>
+                        <div style='background-color: #f8fafc; padding: 20px; border-radius: 8px;'>
+                            <p><strong>رقم الطلب:</strong> <bdi dir='ltr'>{orderNumber}</bdi></p>
+                            <p><strong>العميل:</strong> {customerName}</p>
+                            <p><strong>المبلغ:</strong> {amount:C}</p>
+                            <p><strong>طريقة الدفع:</strong> {GetPaymentMethodText(method)}</p>
+                            <p><strong>المرجع:</strong> <bdi dir='ltr'>{safeReference}</bdi></p>
+                            <p><strong>الوقت:</strong> {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC</p>
+                        </div>
+                    </div>
+                </div>";
+
+                return await SendEmailAsync(new EmailDto
+                {
+                    To = owner.Email,
+                    Subject = $"دفع ناجح للطلب #{orderNumber} - قرطاج فيجن",
+                    Body = emailBody,
+                    IsHtml = true
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Exception occurred while sending payment notification to owner for {OrderNumber}", orderNumber);
+                return Result<bool>.FailureResult("حدث خطأ أثناء إرسال إشعار الدفع للمالك");
+            }
+        }
+
+        public async Task<Result<bool>> SendPaymentFailureNotificationToAdminAsync(
+            string orderNumber,
+            string customerName,
+            string errorMessage)
+        {
+            try
+            {
+                var owner = await GetOwnerRecipientAsync(OwnerNotificationKind.Payment);
+                if (!owner.Enabled) return Result<bool>.SuccessResult(true);
+
+                var safeError = WebUtility.HtmlEncode(errorMessage ?? string.Empty);
+                var emailBody = $@"
+                <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8f9fa;'>
+                    <div style='background-color: white; padding: 30px; border-radius: 10px;'>
+                        <h1 style='color: #b91c1c; text-align: center;'>فشل في الدفع</h1>
+                        <div style='background-color: #fef2f2; padding: 20px; border-radius: 8px;'>
+                            <p><strong>رقم الطلب:</strong> <bdi dir='ltr'>{orderNumber}</bdi></p>
+                            <p><strong>العميل:</strong> {customerName}</p>
+                            <p><strong>السبب:</strong> {safeError}</p>
+                            <p><strong>الوقت:</strong> {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC</p>
+                        </div>
+                    </div>
+                </div>";
+
+                return await SendEmailAsync(new EmailDto
+                {
+                    To = owner.Email,
+                    Subject = $"فشل دفع الطلب #{orderNumber} - قرطاج فيجن",
+                    Body = emailBody,
+                    IsHtml = true
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Exception occurred while sending payment failure notification to owner for {OrderNumber}", orderNumber);
+                return Result<bool>.FailureResult("حدث خطأ أثناء إرسال إشعار فشل الدفع للمالك");
+            }
+        }
+
+        public async Task<Result<bool>> SendDirectTransferProofNotificationToAdminAsync(
+            string orderNumber,
+            string customerName,
+            decimal amount)
+        {
+            try
+            {
+                var owner = await GetOwnerRecipientAsync(OwnerNotificationKind.Payment);
+                if (!owner.Enabled) return Result<bool>.SuccessResult(true);
+
+                var emailBody = $@"
+                <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8f9fa;'>
+                    <div style='background-color: white; padding: 30px; border-radius: 10px;'>
+                        <h1 style='color: #7F22FF; text-align: center;'>إثبات تحويل جديد</h1>
+                        <div style='background-color: #f8fafc; padding: 20px; border-radius: 8px;'>
+                            <p><strong>رقم الطلب:</strong> <bdi dir='ltr'>{orderNumber}</bdi></p>
+                            <p><strong>العميل:</strong> {customerName}</p>
+                            <p><strong>المبلغ:</strong> {amount:C}</p>
+                            <p><strong>الوقت:</strong> {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC</p>
+                        </div>
+                        <p>يرجى مراجعة الإثبات من لوحة التحكم.</p>
+                    </div>
+                </div>";
+
+                return await SendEmailAsync(new EmailDto
+                {
+                    To = owner.Email,
+                    Subject = $"إثبات تحويل جديد للطلب #{orderNumber} - قرطاج فيجن",
+                    Body = emailBody,
+                    IsHtml = true
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Exception occurred while sending direct transfer notification to owner for {OrderNumber}", orderNumber);
+                return Result<bool>.FailureResult("حدث خطأ أثناء إرسال إشعار إثبات التحويل للمالك");
             }
         }
 

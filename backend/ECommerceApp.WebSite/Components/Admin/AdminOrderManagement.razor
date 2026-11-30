@@ -6,10 +6,11 @@
 @using System.Globalization
 @inject IOrderClientService OrderService
 @inject IJSRuntime JSRuntime
+@inject IAdminLanguageService Lang
 
 <div class="rounded-lg bg-white p-6 shadow-sm dark:bg-gray-800">
     <div class="mb-6 flex items-center justify-between">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white">إدارة الطلبات</h2>
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white">@Lang.T("إدارة الطلبات")</h2>
         <div class="flex space-x-2 space-x-reverse">
             <button @onclick="RefreshOrders" 
                     class="flex items-center rounded-md bg-green-600 px-4 py-2 text-white transition-colors hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800"
@@ -24,7 +25,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                     </svg>
                 }
-                تحديث القائمة
+                @Lang.T("تحديث القائمة")
             </button>
         </div>
     </div>
@@ -33,9 +34,9 @@
     <div class="mb-6 rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
         <div class="flex flex-wrap items-center gap-4">
             <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">فلترة حسب الحالة</label>
+                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("فلترة حسب الحالة")</label>
                 <select @onchange="OnStatusFilterChanged" class="rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-white">
-                    <option value="">جميع الحالات</option>
+                    <option value="">@Lang.T("جميع الحالات")</option>
                     @foreach (var status in Enum.GetValues<OrderStatus>())
                     {
                         <option value="@status">@GetStatusText(status)</option>
@@ -43,7 +44,7 @@
                 </select>
             </div>
             <div>
-                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">البحث برقم الطلب</label>
+                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("البحث برقم الطلب")</label>
                 <input @bind="searchTerm" @oninput="OnSearchChanged" 
                        class="rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-white" 
                        placeholder="ORD-240101-..." />
@@ -55,7 +56,7 @@
     {
         <div class="flex items-center justify-center py-12">
             <div class="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-500"></div>
-            <span class="ml-2 text-gray-900 dark:text-white">جاري تحميل الطلبات...</span>
+            <span class="ml-2 text-gray-900 dark:text-white">@Lang.T("جاري تحميل الطلبات...")</span>
         </div>
     }
     else if (!string.IsNullOrEmpty(errorMessage))
@@ -76,12 +77,12 @@
             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead class="bg-gray-50 dark:bg-gray-700">
                     <tr>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">رقم الطلب</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">العميل</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">المبلغ الإجمالي</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">الحالة</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">تاريخ الطلب</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">الإجراءات</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("رقم الطلب")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("العميل")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("المبلغ الإجمالي")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("الحالة")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("تاريخ الطلب")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("الإجراءات")</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
@@ -112,13 +113,13 @@
                                 <div class="flex space-x-2 space-x-reverse">
                                     <button @onclick="() => ShowOrderDetails(order)" 
                                             class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">
-                                        عرض التفاصيل
+                                        @Lang.T("عرض التفاصيل")
                                     </button>
                                     @if (order.Status != OrderStatus.Delivered && order.Status != OrderStatus.Cancelled)
                                     {
                                         <select @onchange="(e) => UpdateOrderStatus(order.Id, e)" 
                                                 class="text-sm border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
-                                            <option value="">تغيير الحالة</option>
+                                            <option value="">@Lang.T("تغيير الحالة")</option>
                                             @foreach (var status in GetAvailableStatuses(order.Status))
                                             {
                                                 <option value="@status">@GetStatusText(status)</option>
@@ -127,7 +128,7 @@
                                         <button @onclick="() => CancelOrder(order.Id)" 
                                                 class="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 text-sm px-2 py-1 border border-red-300 dark:border-red-600 rounded hover:bg-red-50 dark:hover:bg-red-900/20"
                                                 @onclick:preventDefault="true">
-                                            إلغاء الطلب
+                                            @Lang.T("إلغاء الطلب")
                                         </button>
                                     }
                                 </div>
@@ -145,17 +146,17 @@
                 <div class="flex flex-1 justify-between sm:hidden">
                     <button @onclick="PreviousPage" disabled="@(!orders.HasPreviousPage)" 
                             class="relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
-                        السابق
+                        @Lang.T("السابق")
                     </button>
                     <button @onclick="NextPage" disabled="@(!orders.HasNextPage)" 
                             class="relative ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
-                        التالي
+                        @Lang.T("التالي")
                     </button>
                 </div>
                 <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
                     <div>
                         <p class="text-sm text-gray-700 dark:text-gray-300">
-                            عرض <span class="font-medium">@((orders.PageIndex - 1) * pageSize + 1)</span> إلى <span class="font-medium">@Math.Min(orders.PageIndex * pageSize, orders.TotalCount)</span> من <span class="font-medium">@orders.TotalCount</span> طلب
+                            @Lang.T("عرض") <span class="font-medium">@((orders.PageIndex - 1) * pageSize + 1)</span> @Lang.T("إلى") <span class="font-medium">@Math.Min(orders.PageIndex * pageSize, orders.TotalCount)</span> @Lang.T("من") <span class="font-medium">@orders.TotalCount</span> @Lang.T("طلب")
                         </p>
                     </div>
                     <div>
@@ -192,8 +193,8 @@
             <svg class="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
             </svg>
-            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">لا توجد طلبات</h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">لم يتم العثور على أي طلبات تطابق المعايير المحددة.</p>
+            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">@Lang.T("لا توجد طلبات")</h3>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">@Lang.T("لم يتم العثور على أي طلبات تطابق المعايير المحددة.")</p>
         </div>
     }
 </div>
@@ -204,7 +205,7 @@
     <div class="fixed inset-0 z-50 h-full w-full overflow-y-auto bg-gray-600 bg-opacity-50" @onclick="CloseOrderDetails">
         <div class="relative top-20 mx-auto w-11/12 rounded-md border bg-white p-5 shadow-lg dark:bg-gray-800 md:w-3/4 lg:w-1/2" @onclick:stopPropagation="true">
             <div class="mb-4 flex items-center justify-between">
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white">تفاصيل الطلب #@selectedOrder.OrderNumber</h3>
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white">@Lang.T("تفاصيل الطلب #")@selectedOrder.OrderNumber</h3>
                 <button @onclick="CloseOrderDetails" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
                     <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -215,17 +216,17 @@
             <div class="space-y-4">
                 <!-- Customer Info -->
                 <div class="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
-                    <h4 class="mb-2 font-medium text-gray-900 dark:text-white">معلومات العميل</h4>
-                    <p class="text-sm text-gray-600 dark:text-gray-300">الاسم: @selectedOrder.User?.FirstName</p>
-                    <p class="text-sm text-gray-600 dark:text-gray-300">البريد الإلكتروني: @selectedOrder.User?.Email</p>
-                    <p class="text-sm text-gray-600 dark:text-gray-300">رقم الهاتف: @selectedOrder.User?.PhoneNumber</p>
+                    <h4 class="mb-2 font-medium text-gray-900 dark:text-white">@Lang.T("معلومات العميل")</h4>
+                    <p class="text-sm text-gray-600 dark:text-gray-300">@Lang.T("الاسم:") @selectedOrder.User?.FirstName</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-300">@Lang.T("البريد الإلكتروني"): @selectedOrder.User?.Email</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-300">@Lang.T("رقم الهاتف"): @selectedOrder.User?.PhoneNumber</p>
                 </div>
                 
                 <!-- Shipping Address -->
                 @if (selectedOrder.ShippingAddress != null)
                 {
                     <div class="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
-                        <h4 class="mb-2 font-medium text-gray-900 dark:text-white">عنوان الشحن</h4>
+                        <h4 class="mb-2 font-medium text-gray-900 dark:text-white">@Lang.T("عنوان الشحن")</h4>
                         <p class="text-sm text-gray-600 dark:text-gray-300">@selectedOrder.ShippingAddress.Street</p>
                         <p class="text-sm text-gray-600 dark:text-gray-300">@selectedOrder.ShippingAddress.City, @selectedOrder.ShippingAddress.Governorate</p>
                         <p class="text-sm text-gray-600 dark:text-gray-300">@selectedOrder.ShippingAddress.Country - @selectedOrder.ShippingAddress.PostalCode</p>
@@ -234,7 +235,7 @@
                 
                 <!-- Order Items -->
                 <div class="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
-                    <h4 class="mb-2 font-medium text-gray-900 dark:text-white">عناصر الطلب</h4>
+                    <h4 class="mb-2 font-medium text-gray-900 dark:text-white">@Lang.T("عناصر الطلب")</h4>
                     <div class="space-y-2">
                         @if (selectedOrder.OrderItems?.Any() == true)
                         {
@@ -248,7 +249,7 @@
                                         }
                                         <div>
                                             <p class="text-sm font-medium text-gray-900 dark:text-white">@item.Product?.Name</p>
-                                            <p class="text-xs text-gray-500 dark:text-gray-400">الكمية: @item.Quantity</p>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">@Lang.T("الكمية:") @item.Quantity</p>
                                         </div>
                                     </div>
                                     <p class="text-sm font-medium text-gray-900 dark:text-white">@((item.UnitPrice * item.Quantity).ToString("C", new CultureInfo("ar-EG")))</p>
@@ -258,7 +259,7 @@
                     </div>
                     <div class="mt-4 border-t border-gray-200 pt-4 dark:border-gray-600">
                         <div class="flex items-center justify-between">
-                            <span class="font-medium text-gray-900 dark:text-white">المجموع الكلي:</span>
+                            <span class="font-medium text-gray-900 dark:text-white">@Lang.T("المجموع الكلي:")</span>
                             <span class="text-lg font-bold text-gray-900 dark:text-white">@selectedOrder.TotalAmount.ToString("C", new CultureInfo("ar-EG"))</span>
                         </div>
                     </div>
@@ -304,12 +305,12 @@
             }
             else
             {
-                errorMessage = result.Message ?? "فشل في تحميل الطلبات";
+                errorMessage = Lang.Display(result.Message ?? Lang.T("فشل في تحميل الطلبات"));
             }
         }
         catch (Exception ex)
         {
-            errorMessage = $"خطأ في تحميل الطلبات: {ex.Message}";
+            errorMessage = Lang.T("خطأ في تحميل الطلبات: {ex.Message}").Replace("{ex.Message}", ex.Message);
         }
         finally
         {
@@ -356,7 +357,7 @@
                 if (result.Success)
                 {
                     await LoadOrders(); // Reload to get updated data
-                    toastComponent!.Message = "تم تحديث حالة الطلب بنجاح";
+                    toastComponent!.Message = Lang.T("تم تحديث حالة الطلب بنجاح");
                     toastComponent!.Type = ToastType.Success;
                     toastComponent?.Show();
                     RefreshOrders();
@@ -364,14 +365,14 @@
                 else
                 {
                     toastComponent?.Show();
-                    toastComponent!.Message = result.Message ?? "فشل في تحديث حالة الطلب";
+                    toastComponent!.Message = Lang.Display(result.Message ?? Lang.T("فشل في تحديث حالة الطلب"));
                     toastComponent!.Type = ToastType.Error;
                 }
             }
             catch (Exception ex)
             {
                 toastComponent?.Show();
-                toastComponent!.Message = $"خطأ: {ex.Message}";
+                toastComponent!.Message = Lang.T("خطأ: {ex.Message}").Replace("{ex.Message}", ex.Message);
                 toastComponent!.Type = ToastType.Error;
             }
         }
@@ -381,8 +382,8 @@
     {
         try
         {
-            // تأكيد الإلغاء من المستخدم
-            var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", "هل أنت متأكد من إلغاء هذا الطلب؟ سيتم استرداد الكمية إلى المخزون.");
+            // تأكيد ال@Lang.T("إلغاء") @Lang.T("من") المستخدم
+            var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", Lang.T("هل أنت متأكد من إلغاء هذا الطلب؟ سيتم استرداد الكمية إلى المخزون."));
             
             if (!confirmed)
                 return;
@@ -391,20 +392,20 @@
             if (result.Success)
             {
                 await LoadOrders(); // إعادة تحميل البيانات
-                toastComponent!.Message = "تم إلغاء الطلب بنجاح وتم استرداد الكمية إلى المخزون";
+                toastComponent!.Message = Lang.T("تم إلغاء الطلب بنجاح وتم استرداد الكمية إلى المخزون");
                 toastComponent!.Type = ToastType.Success;
                 toastComponent?.Show();
             }
             else
             {
-                toastComponent!.Message = result.Message ?? "فشل في إلغاء الطلب";
+                toastComponent!.Message = Lang.Display(result.Message ?? Lang.T("فشل في إلغاء الطلب"));
                 toastComponent!.Type = ToastType.Error;
                 toastComponent?.Show();
             }
         }
         catch (Exception ex)
         {
-            toastComponent!.Message = $"خطأ في إلغاء الطلب: {ex.Message}";
+            toastComponent!.Message = Lang.T("خطأ في إلغاء الطلب: {ex.Message}").Replace("{ex.Message}", ex.Message);
             toastComponent!.Type = ToastType.Error;
             toastComponent?.Show();
         }
@@ -480,13 +481,13 @@
     {
         return status switch
         {
-            OrderStatus.Pending => "في الانتظار",
-            OrderStatus.Processing => "قيد المعالجة",
-            OrderStatus.PaymentFailed => "فشل الدفع",
-            OrderStatus.Shipped => "تم الشحن",
-            OrderStatus.Delivered => "تم التسليم",
-            OrderStatus.Cancelled => "ملغي",
-            _ => "غير معروف"
+            OrderStatus.Pending => Lang.T("في الانتظار"),
+            OrderStatus.Processing => Lang.T("قيد المعالجة"),
+            OrderStatus.PaymentFailed => Lang.T("فشل الدفع"),
+            OrderStatus.Shipped => Lang.T("تم الشحن"),
+            OrderStatus.Delivered => Lang.T("تم التسليم"),
+            OrderStatus.Cancelled => Lang.T("ملغي"),
+            _ => Lang.T("غير معروف")
         };
     }
     

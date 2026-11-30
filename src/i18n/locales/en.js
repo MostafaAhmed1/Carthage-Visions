@@ -26,12 +26,15 @@ export default {
     explore: 'Explore more',
     privacy: 'Privacy',
     terms: 'Terms',
+    store: 'Store',
+    dashboard: 'Dashboard',
   },
 
   common: {
     and: 'and',
     whatsapp: 'WhatsApp',
     call: 'Call',
+    requestSurvey: 'Request a survey',
     callNow: 'Call now',
     whatsappUs: 'WhatsApp us',
     chatWithUs: 'Chat with us',
@@ -549,9 +552,19 @@ export default {
     changeMethod: 'Change payment method',
     missing: 'No transaction reference was found in the link.',
     timeout: 'Verification timed out. Please check your order shortly.',
+    whatHappened: 'What happened',
+    nextStep: 'Next step',
     pending: 'The payment is still being verified.',
     noAutoRetry: 'We never retry a payment automatically; review the order to decide the next step.',
     retry: 'Verify again',
+  },
+
+  receipt: {
+    whatHappened: 'What happened',
+    order: 'Order number',
+    reference: 'Reference',
+    time: 'Time',
+    nextStep: 'Next step',
   },
 
   payments: {

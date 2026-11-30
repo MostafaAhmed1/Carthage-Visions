@@ -20,6 +20,10 @@ public class StorePaymentSettingsDto
     public string PrimaryColor { get; set; } = string.Empty;
     public string ReturnUrl { get; set; } = string.Empty;
     public string CancelUrl { get; set; } = string.Empty;
+    public string NotificationEmail { get; set; } = "carthage.consult9@gmail.com";
+    public bool OrderNotificationsEnabled { get; set; } = true;
+    public bool PaymentNotificationsEnabled { get; set; } = true;
+    public bool LowStockNotificationsEnabled { get; set; } = true;
     public DateTime? UpdatedAt { get; set; }
     public string? UpdatedBy { get; set; }
 }
@@ -42,4 +46,8 @@ public class UpdateStorePaymentSettingsDto
     public string PrimaryColor { get; set; } = "#7F22FF";
     public string ReturnUrl { get; set; } = string.Empty;
     public string CancelUrl { get; set; } = string.Empty;
+    public string NotificationEmail { get; set; } = "carthage.consult9@gmail.com";
+    public bool OrderNotificationsEnabled { get; set; } = true;
+    public bool PaymentNotificationsEnabled { get; set; } = true;
+    public bool LowStockNotificationsEnabled { get; set; } = true;
 }

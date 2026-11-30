@@ -24,6 +24,9 @@ namespace ECommerceApp.Application.Interfaces
         Task<Result<bool>> SendOrderCancelledEmailAsync(string email, string name, string orderNumber, string reason = null);
         Task<Result<bool>> SendLowStockAlertEmailAsync(string productName, int currentStock, int minimumStock);
         Task<Result<bool>> SendNewOrderNotificationToAdminAsync(string orderNumber, string customerName, decimal totalAmount);
+        Task<Result<bool>> SendPaymentNotificationToAdminAsync(string orderNumber, string customerName, decimal amount, PaymentMethod method, string reference);
+        Task<Result<bool>> SendPaymentFailureNotificationToAdminAsync(string orderNumber, string customerName, string errorMessage);
+        Task<Result<bool>> SendDirectTransferProofNotificationToAdminAsync(string orderNumber, string customerName, decimal amount);
         Task<Result<bool>> SendPasswordChangedConfirmationEmailAsync(string email, string name);
         Task<Result<bool>> SendAccountActivationEmailAsync(string email, string name, string activationToken);
     }

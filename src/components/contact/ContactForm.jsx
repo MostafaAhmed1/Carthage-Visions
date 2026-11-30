@@ -91,7 +91,7 @@ export default function ContactForm() {
 
   if (status === 'success') {
     return (
-      <section className="rounded-card border border-green/30 bg-green/5 p-7" aria-live="polite">
+      <section className="rounded-card border border-brass-deep/30 bg-brass-deep/5 p-7" aria-live="polite">
         <h2 className="font-display text-xl text-ink">{t('contact.form.successTitle')}</h2>
         <p className="mt-3 text-sm leading-relaxed text-ink/70">{t('contact.form.successBody')}</p>
         <div className="mt-6 flex flex-wrap gap-2">

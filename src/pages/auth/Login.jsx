@@ -50,7 +50,7 @@ export default function Login() {
       const refreshToken = response.refreshToken || response.data?.refreshToken
       const user = response.user || response.data?.user || { email: email.trim() }
 
-      setAuth({ token, refreshToken, user })
+      await setAuth({ token, refreshToken, user })
       await mergeGuestCart()
       toast.success(t('auth.loginSuccess'))
       navigate(from, { replace: true })

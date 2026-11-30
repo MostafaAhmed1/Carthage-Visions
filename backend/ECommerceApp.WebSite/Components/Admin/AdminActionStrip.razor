@@ -1,0 +1,14 @@
+@* Always-visible admin strip: two explicit destinations, no dual-purpose button. *@
+@inject IAdminLanguageService Lang
+
+<nav class="fixed inset-x-0 bottom-0 z-50 border-t border-brass-deep/40 bg-ink text-ivory" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <div class="flex min-h-[3.25rem] items-stretch justify-around gap-2 px-3 py-2">
+        <a href="https://carthage-visions.ithbat.cloud/" target="_blank" rel="noopener noreferrer"
+           class="flex min-h-[3.25rem] flex-1 items-center justify-center rounded-full border border-brass-deep px-3 text-sm font-medium text-brass-deep">
+            @Lang.T("المتجر")
+        </a>
+        <span class="flex min-h-[3.25rem] flex-1 items-center justify-center rounded-full bg-ink px-3 text-sm font-medium text-brass-deep ring-1 ring-brass-deep">
+            @Lang.T("لوحة التحكم")
+        </span>
+    </div>
+</nav>

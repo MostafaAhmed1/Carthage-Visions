@@ -30,5 +30,13 @@ public class StorePaymentSettings : EntityBase
 
     public string CancelUrl { get; set; } = string.Empty;
 
+    public string NotificationEmail { get; set; } = "carthage.consult9@gmail.com";
+
+    public bool OrderNotificationsEnabled { get; set; } = true;
+
+    public bool PaymentNotificationsEnabled { get; set; } = true;
+
+    public bool LowStockNotificationsEnabled { get; set; } = true;
+
     public string? UpdatedBy { get; set; }
 }

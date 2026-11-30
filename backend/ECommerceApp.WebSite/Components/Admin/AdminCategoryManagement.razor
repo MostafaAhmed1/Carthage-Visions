@@ -5,14 +5,15 @@
 @using Microsoft.AspNetCore.Components.Forms
 @inject ICategoryClientService CategoryService
 @inject IJSRuntime JSRuntime
+@inject IAdminLanguageService Lang
 
 <div class="rounded-lg bg-white p-6 shadow-sm dark:bg-gray-800">
     <div class="mb-6 flex items-center justify-between">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white">إدارة الفئات</h2>
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white">@Lang.T("إدارة الفئات")</h2>
         <div class="flex space-x-3 rtl:space-x-reverse">
             <button @onclick="ToggleAddForm" class="rounded-lg bg-green-600 px-4 py-2 font-medium text-white shadow-sm transition-colors duration-200 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800">
                 <i class="ml-2 fa-solid fa-plus"></i>
-                @(showAddForm ? "إلغاء" : "إضافة فئة جديدة")
+                @(showAddForm ? Lang.T("إلغاء") : Lang.T("إضافة فئة جديدة"))
             </button>
         </div>
     </div>
@@ -27,49 +28,49 @@
     @if (showAddForm)
     {
         <div class="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-6 dark:border-gray-600 dark:bg-gray-700">
-            <h3 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">@(editingCategory != null ? "تعديل الفئة" : "إضافة فئة جديدة")</h3>
+            <h3 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">@(editingCategory != null ? Lang.T("تعديل الفئة") : Lang.T("إضافة فئة جديدة"))</h3>
             <EditForm Model="@(editingCategory != null ? editingCategory : newCategory)" OnValidSubmit="HandleAddCategory">
                 <DataAnnotationsValidator />
                 <div class="grid grid-cols-1 gap-4">
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">اسم الفئة</label>
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("اسم الفئة")</label>
                         @if (editingCategory != null)
                         {
                             <InputText @bind-Value="editingCategory.Name" 
                                       class="w-full rounded-lg border-2 border-gray-300 bg-white px-4 py-3 text-gray-900 shadow-sm transition-colors duration-200 focus:border-green-500 focus:ring-2 focus:ring-green-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white" 
-                                      placeholder="أدخل اسم الفئة" />
+                                      placeholder="@Lang.T("أدخل اسم الفئة")" />
                             <ValidationMessage For="@(() => editingCategory.Name)" class="text-red-600 dark:text-red-400 text-sm mt-1" />
                         }
                         else
                         {
                             <InputText @bind-Value="newCategory.Name" 
                                       class="w-full rounded-lg border-2 border-gray-300 bg-white px-4 py-3 text-gray-900 shadow-sm transition-colors duration-200 focus:border-green-500 focus:ring-2 focus:ring-green-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white" 
-                                      placeholder="أدخل اسم الفئة" />
+                                      placeholder="@Lang.T("أدخل اسم الفئة")" />
                             <ValidationMessage For="@(() => newCategory.Name)" class="text-red-600 dark:text-red-400 text-sm mt-1" />
                         }
                     </div>
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">الوصف</label>
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("الوصف")</label>
                         @if (editingCategory != null)
                         {
                             <InputTextArea @bind-Value="editingCategory.Description" 
                                           class="w-full rounded-lg border-2 border-gray-300 bg-white px-4 py-3 text-gray-900 shadow-sm transition-colors duration-200 focus:border-green-500 focus:ring-2 focus:ring-green-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white" 
-                                          placeholder="أدخل وصف الفئة" rows="3" />
+                                          placeholder="@Lang.T("أدخل وصف الفئة")" rows="3" />
                             <ValidationMessage For="@(() => editingCategory.Description)" class="text-red-600 dark:text-red-400 text-sm mt-1" />
                         }
                         else
                         {
                             <InputTextArea @bind-Value="newCategory.Description" 
                                           class="w-full rounded-lg border-2 border-gray-300 bg-white px-4 py-3 text-gray-900 shadow-sm transition-colors duration-200 focus:border-green-500 focus:ring-2 focus:ring-green-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white" 
-                                          placeholder="أدخل وصف الفئة" rows="3" />
+                                          placeholder="@Lang.T("أدخل وصف الفئة")" rows="3" />
                             <ValidationMessage For="@(() => newCategory.Description)" class="text-red-600 dark:text-red-400 text-sm mt-1" />
                         }
                     </div>
                     
-                    <!-- إضافة حقل رفع الصورة -->
+                    <!-- @Lang.T("إضافة") حقل رفع @Lang.T("الصورة") -->
                     <div>
                         <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                            صورة الفئة
+                            @Lang.T("صورة الفئة")
                             <label for="file-upload"
                                    class="mt-1 block cursor-pointer rounded-lg border-2 border-dashed border-gray-300 px-6 pb-6 pt-5 transition-colors duration-200 hover:border-green-400 dark:border-gray-600 dark:hover:border-green-500">
 
@@ -99,11 +100,11 @@
 
                                     <div class="flex justify-center text-sm text-gray-600 dark:text-gray-400">
                                         <span class="font-medium text-green-600 hover:text-green-500 dark:text-green-400 dark:hover:text-green-300">
-                                            @(string.IsNullOrEmpty(selectedImageDto?.FileName) ? "اختر صورة" : "تغيير الصورة")
+                                            @(string.IsNullOrEmpty(selectedImageDto?.FileName) ? Lang.T("اختر صورة") : Lang.T("تغيير الصورة"))
                                         </span>
                                     </div>
                                     <p class="text-xs text-gray-500 dark:text-gray-400">
-                                        PNG, JPG, GIF حتى 15MB
+                                        @Lang.T("PNG, JPG, GIF حتى 15MB")
                                     </p>
                                 </div>
                             </label>
@@ -116,9 +117,9 @@
                     </div>
                     
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">الفئة الرئيسية (اختياري)</label>
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("الفئة الرئيسية (اختياري)")</label>
 						<select @onchange="OnParentCategoryChanged" class="w-full rounded-lg border-2 border-gray-300 bg-white dark:bg-gray-800 dark:text-white text-gray-900 px-4 py-3 shadow-sm transition-colors duration-200 focus:border-green-500 focus:ring-2 focus:ring-green-500 dark:border-gray-600">
-                            <option value="">-- اختر الفئة الرئيسية --</option>
+                            <option value="">@Lang.T("-- اختر الفئة الرئيسية --")</option>
                             @if (mainCategories?.Any() == true)
                             {
                                 @foreach (var mainCat in mainCategories)
@@ -136,17 +137,17 @@
                             {
                                 <span class="flex items-center">
                                     <i class="fa-solid fa-spinner animate-spin text-white ml-3 mr-3"></i>
-                                    @(editingCategory != null ? "جاري التحديث..." : "جاري الإضافة...")
+                                    @(editingCategory != null ? Lang.T("جاري التحديث...") : Lang.T("جاري الإضافة..."))
                                 </span>
                             }
                             else
                             {
-                                <span>@(editingCategory != null ? "تحديث الفئة" : "إضافة الفئة")</span>
+                                <span>@(editingCategory != null ? Lang.T("تحديث الفئة") : Lang.T("إضافة الفئة"))</span>
                             }
                         </button>
                         <button type="button" @onclick="CancelAddForm" 
                                 class="rounded-lg bg-gray-300 px-6 py-3 font-medium text-gray-700 transition-colors duration-200 hover:bg-gray-400 dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-500">
-                            إلغاء
+                            @Lang.T("إلغاء")
                         </button>
                     </div>
                 </div>
@@ -158,23 +159,23 @@
     {
         <div class="flex items-center justify-center py-8">
             <div class="h-8 w-8 animate-spin rounded-full border-b-2 border-green-500"></div>
-            <span class="ml-2 text-gray-900 dark:text-white">جاري تحميل الفئات...</span>
+            <span class="ml-2 text-gray-900 dark:text-white">@Lang.T("جاري تحميل الفئات...")</span>
         </div>
     }
     else if (categories?.Any() == true)
     {
-        <!-- عرض الفئات في جدول احترافي -->
+        <!-- @Lang.T("عرض") الفئات في جدول احترافي -->
         <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">            
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                     <thead class="bg-gray-50 dark:bg-gray-900">
                         <tr>
                             <th class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">*</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">الصورة</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">اسم الفئة</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">الوصف</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">النوع</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">الإجراءات</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">@Lang.T("الصورة")</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">@Lang.T("اسم الفئة")</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">@Lang.T("الوصف")</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">@Lang.T("النوع")</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">@Lang.T("الإجراءات")</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
@@ -226,7 +227,7 @@
                                 </td>
                                 <td class="whitespace-nowrap px-6 py-4">
                                     <span class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                                        فئة رئيسية
+                                        @Lang.T("فئة رئيسية")
                                     </span>
                                 </td>
                                 <td class="whitespace-nowrap px-6 py-4 text-left text-sm font-medium">
@@ -243,7 +244,7 @@
                                 </td>
                             </tr>
                             
-                            <!-- عرض الفئات الفرعية إذا كانت مفتوحة -->
+                            <!-- @Lang.T("عرض") الفئات الفرعية إذا كانت مفتوحة -->
                             @if (expandedCategories.Contains(category.Id))
                             {
                                 @foreach (var subCategory in GetSubCategories(category.Id))
@@ -278,7 +279,7 @@
                                         </td>
                                         <td class="whitespace-nowrap px-6 py-4">
                                             <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800 dark:bg-gray-700 dark:text-gray-200">
-                                                فئة فرعية
+                                                @Lang.T("فئة فرعية")
                                             </span>
                                         </td>
                                         <td class="whitespace-nowrap px-6 py-4 text-left text-sm font-medium">
@@ -312,8 +313,8 @@
             <svg class="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
             </svg>
-            <p class="text-lg font-medium text-gray-500 dark:text-gray-400">لا توجد فئات متاحة</p>
-            <p class="mt-1 text-gray-400 dark:text-gray-500">أضف فئة جديدة للبدء</p>
+            <p class="text-lg font-medium text-gray-500 dark:text-gray-400">@Lang.T("لا توجد فئات متاحة")</p>
+            <p class="mt-1 text-gray-400 dark:text-gray-500">@Lang.T("أضف فئة جديدة للبدء")</p>
         </div>
     }
 </div>
@@ -361,12 +362,12 @@
                     break;
                 case "sub":
                     // للفئات الفرعية، نحتاج لتحديد parentId محدد
-                    // هنا يمكن إضافة منطق لاختيار الفئة الأب
+                    // هنا يمكن @Lang.T("إضافة") @Lang.T("من")طق لاختيار @Lang.T("الفئة") الأب
                     result = await CategoryService.GetAllAsync();
                     if (result.Success && result.Data != null)
                     {
                         var filteredData = result.Data.Where(c => c.ParentCategoryId != null);
-                        result = Result<IEnumerable<CategoryDto>>.SuccessResult(filteredData, "تم تحميل الفئات الفرعية بنجاح");
+                        result = Result<IEnumerable<CategoryDto>>.SuccessResult(filteredData, Lang.T("تم تحميل الفئات الفرعية بنجاح"));
                     }
                     break;
                 default:
@@ -381,14 +382,14 @@
             else
             {
                 categories = new List<CategoryDto>();
-                message = result.Message ?? "فشل في تحميل الفئات.";
+                message = Lang.Display(result.Message ?? Lang.T("فشل في تحميل الفئات."));
                 isSuccess = false;
             }
         }
         catch (Exception ex)
         {
             categories = new List<CategoryDto>();
-            message = $"خطأ في تحميل الفئات: {ex.Message}";
+            message = Lang.T("خطأ في تحميل الفئات: {ex.Message}").Replace("{ex.Message}", ex.Message);
             isSuccess = false;
         }
         finally
@@ -410,7 +411,7 @@
         }
         catch (Exception ex)
         {
-            // يمكن إضافة معالجة الخطأ هنا إذا لزم الأمر
+            // يمكن @Lang.T("إضافة") معالجة الخطأ هنا إذا لزم الأمر
         }
     }
 
@@ -420,17 +421,17 @@
 
         if (e.File != null)
         {
-            // التحقق من نوع الملف
+            // التحقق @Lang.T("من") نوع الملف
             if (!allowedImageTypes.Contains(e.File.ContentType.ToLower()))
             {
-                imageError = "نوع الملف غير مدعوم. يرجى اختيار صورة (PNG, JPG, GIF)";
+                imageError = Lang.T("نوع الملف غير مدعوم. يرجى اختيار صورة (PNG, JPG, GIF)");
                 return;
             }
 
-            // التحقق من حجم الملف
+            // التحقق @Lang.T("من") حجم الملف
             if (e.File.Size > maxFileSize)
             {
-                imageError = "حجم الملف كبير جداً. الحد الأقصى 15MB";
+                imageError = Lang.T("حجم الملف كبير جداً. الحد الأقصى 15MB");
                 return;
             }
 
@@ -457,7 +458,7 @@
         {
             editingCategory = null;
             newCategory = new CreateCategoryDto();
-            // إعادة تعيين متغيرات الصورة
+            // إعادة تعيين متغيرات @Lang.T("الصورة")
             selectedImageDto = null;
             imageError = string.Empty;
         }
@@ -469,7 +470,7 @@
         showAddForm = false;
         editingCategory = null;
         newCategory = new CreateCategoryDto();
-        // إعادة تعيين متغيرات الصورة
+        // إعادة تعيين متغيرات @Lang.T("الصورة")
         selectedImageDto = null;
         imageError = string.Empty;
         message = string.Empty;
@@ -487,7 +488,7 @@
             ParentCategoryId = category.ParentCategoryId,
             Image = category.Image,
         };
-        // إعادة تعيين متغيرات الصورة
+        // إعادة تعيين متغيرات @Lang.T("الصورة")
         selectedImageDto = null;
         imageError = string.Empty;
         message = string.Empty;
@@ -508,21 +509,21 @@
             {
                 // Update existing category
                 result = await CategoryService.UpdateAsync(editingCategory.Id, editingCategory, selectedImageDto);
-                message = result.Success ? "تم تحديث الفئة بنجاح!" : result.Message ?? "فشل في تحديث الفئة.";
+                message = Lang.Display(result.Success ? Lang.T("تم تحديث الفئة بنجاح!") : result.Message ?? Lang.T("فشل في تحديث الفئة."));
             }
             else
             {
                 // Add new category
-                // معالجة الصورة
+                // معالجة @Lang.T("الصورة")
                 if (selectedImageDto == null)
                 {
-                    imageError = "الصورة مطلوبة.";
+                    imageError = Lang.T("الصورة مطلوبة.");
                     isSuccess = false;
                     return;
                 }
 
                 result = await CategoryService.CreateAsync(newCategory, selectedImageDto);
-                message = result.Success ? "تم إضافة الفئة بنجاح!" : result.Message ?? "فشل في إضافة الفئة.";
+                message = Lang.Display(result.Success ? Lang.T("تم إضافة الفئة بنجاح!") : result.Message ?? Lang.T("فشل في إضافة الفئة."));
             }
 
             if (result.Success)
@@ -531,7 +532,7 @@
                 showAddForm = false;
                 editingCategory = null;
                 newCategory = new CreateCategoryDto();
-                // إعادة تعيين متغيرات الصورة
+                // إعادة تعيين متغيرات @Lang.T("الصورة")
                 selectedImageDto = null;
                 imageError = string.Empty;
 
@@ -546,7 +547,7 @@
         }
         catch (Exception ex)
         {
-            message = $"خطأ: {ex.Message}";
+            message = Lang.T("خطأ: {ex.Message}").Replace("{ex.Message}", ex.Message);
             isSuccess = false;
         }
         finally
@@ -558,7 +559,7 @@
 
     private async Task DeleteCategory(Guid categoryId)
     {
-        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", "هل أنت متأكد من حذف هذه الفئة؟");
+        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", Lang.T("هل أنت متأكد من حذف هذه الفئة؟"));
         if (!confirmed) return;
 
         try
@@ -567,7 +568,7 @@
 
             if (result.Success)
             {
-                message = "تم حذف الفئة بنجاح!";
+                message = Lang.T("تم حذف الفئة بنجاح!");
                 isSuccess = true;
                 await LoadCategories();
                 await LoadMainCategories();
@@ -575,13 +576,13 @@
             }
             else
             {
-                message = result.Message ?? "فشل في حذف الفئة.";
+                message = Lang.Display(result.Message ?? Lang.T("فشل في حذف الفئة."));
                 isSuccess = false;
             }
         }
         catch (Exception ex)
         {
-            message = $"خطأ: {ex.Message}";
+            message = Lang.T("خطأ: {ex.Message}").Replace("{ex.Message}", ex.Message);
             isSuccess = false;
         }
         finally
@@ -634,10 +635,10 @@
     private string GetParentCategoryName(Guid parentId)
     {
         var parent = mainCategories?.FirstOrDefault(c => c.Id == parentId);
-        return parent?.Name ?? "غير محدد";
+        return parent?.Name ?? Lang.T("غير محدد");
     }
     
-    // إضافة دالة ToggleCategory المفقودة
+    // @Lang.T("إضافة") دالة ToggleCategory المفقودة
     private void ToggleCategory(Guid categoryId)
     {
         if (expandedCategories.Contains(categoryId))
@@ -651,13 +652,13 @@
         StateHasChanged();
     }
     
-    // إضافة دالة للحصول على الفئات الفرعية من البيانات المحملة
+    // @Lang.T("إضافة") دالة للحصول على الفئات الفرعية @Lang.T("من") البيانات المحملة
     private List<CategoryDto> GetSubCategories(Guid parentId)
     {
         return categories?.Where(c => c.ParentCategoryId == parentId).ToList() ?? new List<CategoryDto>();
     }
     
-    // دالة للتحقق من وجود فئات فرعية
+    // دالة للتحقق @Lang.T("من") وجود فئات فرعية
     private bool HasSubCategories(Guid categoryId)
     {
         return categories?.Any(c => c.ParentCategoryId == categoryId) ?? false;

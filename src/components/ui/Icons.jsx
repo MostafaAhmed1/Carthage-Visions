@@ -29,6 +29,15 @@ export function PhoneIcon({ className = 'h-5 w-5' }) {
   )
 }
 
+export function CalendarIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M3.5 9.5h17M8 3.5V6M16 3.5V6" />
+    </svg>
+  )
+}
+
 export function ArrowIcon({ className = 'h-4 w-4' }) {
   return (
     <svg viewBox="0 0 24 24" className={className} {...base}>

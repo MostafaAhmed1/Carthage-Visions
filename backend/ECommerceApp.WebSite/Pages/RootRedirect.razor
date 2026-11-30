@@ -1,0 +1,16 @@
+@page "/"
+@inject ISessionStateService Sessions
+@inject NavigationManager Navigation
+@inject IAdminLanguageService Lang
+
+<div class="flex min-h-screen items-center justify-center text-sm text-gray-600 dark:text-gray-300">
+    @Lang.T("sidebar.brand")
+</div>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        var snapshot = await Sessions.EnsureAsync();
+        Navigation.NavigateTo(snapshot?.Role == "Admin" ? "/admin" : "/login", forceLoad: true);
+    }
+}

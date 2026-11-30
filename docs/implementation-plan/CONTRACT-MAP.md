@@ -10,7 +10,11 @@
 | POST | `/api/Auth/login` | no | AuthController |
 | POST | `/api/Auth/refresh-token` | no | AuthController |
 | POST | `/api/Auth/revoke-token` | no | AuthController |
-| POST | `/api/Auth/forgot-password` | yes | AuthController |
+| GET | `/api/Auth/session` | yes | AuthController |
+| POST | `/api/Auth/session/renew` | no | AuthController |
+| POST | `/api/Auth/session/lang` | no | AuthController |
+| GET | `/api/Auth/events` | no | AuthController |
+| POST | `/api/Auth/forgot-password` | no | AuthController |
 | POST | `/api/Auth/verify-reset-code` | no | AuthController |
 | POST | `/api/Auth/reset-password` | no | AuthController |
 | POST | `/api/Auth/reset-password-with-token` | no | AuthController |
@@ -199,6 +203,30 @@
 - `ResetToken`: `string`
 - `NewPassword`: `string`
 - `ConfirmNewPassword`: `string`
+
+### SessionSnapshotDto
+
+- `UserId`: `Guid`
+- `Role`: `string`
+- `Lang`: `string`
+- `Revision`: `string`
+- `ExpiresAt`: `DateTime`
+
+### SessionTicketDto : SessionSnapshotDto
+
+- `Sid`: `string`
+
+### SessionLanguageDto
+
+- `Lang`: `string`
+
+### TrustBreakEventDto
+
+- `RequestId`: `string`
+- `Reason`: `string`
+- `Revision`: `string`
+- `OccurredAtUtc`: `DateTime`
+- `Trusted`: `bool`
 
 ### VerifyResetCodeDto
 

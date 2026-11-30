@@ -11,15 +11,18 @@ public class DirectTransferService : IDirectTransferService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IImageStorageService _imageStorageService;
+    private readonly IEmailService _emailService;
     private readonly ILogger<DirectTransferService> _logger;
 
     public DirectTransferService(
         IUnitOfWork unitOfWork,
         IImageStorageService imageStorageService,
+        IEmailService emailService,
         ILogger<DirectTransferService> logger)
     {
         _unitOfWork = unitOfWork;
         _imageStorageService = imageStorageService;
+        _emailService = emailService;
         _logger = logger;
     }
 
@@ -44,6 +47,7 @@ public class DirectTransferService : IDirectTransferService
 
             await _unitOfWork.DirectTransfers.AddAsync(proof);
             await _unitOfWork.SaveChangesAsync();
+            await NotifyProofSubmittedAsync(proof.OrderId, proof.Amount);
 
             return MapToDto(proof);
         }
@@ -114,6 +118,7 @@ public class DirectTransferService : IDirectTransferService
         await _unitOfWork.Orders.UpdateAsync(order);
         await _unitOfWork.DirectTransfers.UpdateAsync(proof);
         await _unitOfWork.SaveChangesAsync();
+        await NotifyProofOutcomeAsync(proof.OrderId, proof.Amount, isApproved, adminNotes);
 
         return MapToDto(proof);
     }
@@ -199,6 +204,64 @@ public class DirectTransferService : IDirectTransferService
         await _unitOfWork.SaveChangesAsync();
         
         return true;
+    }
+
+    private async Task<(string OrderNumber, string CustomerName, string? CustomerEmail)> GetOrderContextAsync(Guid orderId)
+    {
+        var order = await _unitOfWork.Orders.GetByIdAsync(orderId);
+        var orderNumber = string.IsNullOrWhiteSpace(order?.OrderNumber) ? orderId.ToString() : order!.OrderNumber;
+        var user = order != null ? await _unitOfWork.Users.GetByIdAsync(order.UserId) : null;
+        var customerName = string.IsNullOrWhiteSpace(user?.FirstName) ? "العميل" : user!.FirstName;
+        return (orderNumber, customerName, user?.Email);
+    }
+
+    private async Task NotifyProofSubmittedAsync(Guid orderId, decimal amount)
+    {
+        try
+        {
+            var context = await GetOrderContextAsync(orderId);
+            await _emailService.SendDirectTransferProofNotificationToAdminAsync(
+                context.OrderNumber, context.CustomerName, amount);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Direct-transfer proof notification failed for order {OrderId}", orderId);
+        }
+    }
+
+    private async Task NotifyProofOutcomeAsync(Guid orderId, decimal amount, bool approved, string? adminNotes)
+    {
+        try
+        {
+            var context = await GetOrderContextAsync(orderId);
+            if (approved)
+            {
+                if (!string.IsNullOrWhiteSpace(context.CustomerEmail))
+                {
+                    await _emailService.SendPaymentConfirmationEmailAsync(
+                        context.CustomerEmail, context.CustomerName, context.OrderNumber, amount, PaymentMethod.DirectTransfer);
+                }
+
+                await _emailService.SendPaymentNotificationToAdminAsync(
+                    context.OrderNumber, context.CustomerName, amount, PaymentMethod.DirectTransfer, $"DRT-{orderId}");
+            }
+            else
+            {
+                var reason = string.IsNullOrWhiteSpace(adminNotes) ? "لم تتم الموافقة على إثبات التحويل" : adminNotes;
+                if (!string.IsNullOrWhiteSpace(context.CustomerEmail))
+                {
+                    await _emailService.SendPaymentFailedEmailAsync(
+                        context.CustomerEmail, context.CustomerName, context.OrderNumber, reason);
+                }
+
+                await _emailService.SendPaymentFailureNotificationToAdminAsync(
+                    context.OrderNumber, context.CustomerName, reason);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Direct-transfer outcome notification failed for order {OrderId}", orderId);
+        }
     }
 
     private DirectTransferProofDto MapToDto(DirectTransferProof proof)

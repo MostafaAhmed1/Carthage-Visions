@@ -6,7 +6,7 @@ function ToastIcon({ type }) {
   if (type === 'success') {
     return (
       <svg
-        className="h-5 w-5 text-green-700"
+        className="h-5 w-5 text-brass-deep"
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"

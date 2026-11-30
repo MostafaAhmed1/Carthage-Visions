@@ -2,139 +2,290 @@
 @using ECommerceApp.Application.Settings
 @using ECommerceApp.WebSite.Services.StoreSettings
 @inject IStoreSettingsClientService StoreSettingsClient
+@inject IAdminLanguageService Lang
 
-<div dir="rtl" class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-    <div class="mb-6 flex items-center justify-between">
-        <div>
-            <h2 class="text-xl font-bold text-gray-900 dark:text-white">إعدادات المالك — أموال باي</h2>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">تُستخدم هذه الإعدادات لجميع عمليات الدفع ولا يمكن تعديلها من الواجهة العامة.</p>
+<div class="overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+    <div class="flex flex-col gap-4 border-b border-gray-200 bg-gradient-to-br from-white to-sand/40 px-5 py-5 dark:border-gray-700 dark:from-gray-800 dark:to-gray-900/40 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+        <div class="flex items-start gap-3">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-brass-deep/30 bg-brass-deep/10 text-brass-deep">
+                <i class="fa-solid fa-store text-lg" aria-hidden="true"></i>
+            </span>
+            <div>
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white sm:text-2xl">@Lang.T("إعدادت المتجر")</h2>
+                <p class="mt-1 max-w-2xl text-sm leading-6 text-gray-500 dark:text-gray-400">@Lang.T("settings.store.subtitle")</p>
+            </div>
         </div>
-        <button type="button" @onclick="LoadAsync" class="rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-700 transition hover:bg-gray-100 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700">
-            <i class="fa-solid fa-rotate ml-1"></i> تحديث
+        <button type="button" @onclick="LoadAsync" disabled="@isLoading"
+                class="inline-flex min-h-[44px] items-center justify-center gap-2 self-start rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 transition hover:border-brass-deep hover:text-brass-deep disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
+            <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+            @Lang.T("تحديث")
         </button>
     </div>
 
-    @if (!string.IsNullOrWhiteSpace(message))
-    {
-        <div class="@(isSuccess ? "mb-4 rounded-lg border border-green-400 bg-green-100 px-4 py-3 text-green-700 dark:border-green-600 dark:bg-green-900 dark:text-green-300" : "mb-4 rounded-lg border border-red-400 bg-red-100 px-4 py-3 text-red-700 dark:border-red-600 dark:bg-red-900 dark:text-red-300")">
-            <i class="@(isSuccess ? "fa-solid fa-circle-check" : "fa-solid fa-triangle-exclamation") ml-2"></i>
-            @message
-        </div>
-    }
+    <div class="px-5 pb-5 pt-5 sm:px-7">
+        @if (!string.IsNullOrWhiteSpace(message))
+        {
+            <div class="@(isSuccess ? "mb-5 flex items-start gap-3 rounded-xl border border-brass-deep/30 bg-brass-deep/10 px-4 py-3 text-sm text-brass-deep" : "mb-5 flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-700 dark:bg-red-950/40 dark:text-red-300")" role="status">
+                <i class="@(isSuccess ? "fa-solid fa-circle-check mt-0.5" : "fa-solid fa-triangle-exclamation mt-0.5")" aria-hidden="true"></i>
+                <span>@message</span>
+            </div>
+        }
 
-    @if (isLoading)
-    {
-        <div class="flex items-center justify-center py-10 text-gray-600 dark:text-gray-300">
-            <div class="ml-2 h-6 w-6 animate-spin rounded-full border-b-2 border-blue-500"></div>
-            جاري تحميل الإعدادات...
-        </div>
-    }
-    else
-    {
-        <EditForm Model="form" OnValidSubmit="SaveAsync">
-            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-                <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">بيئة الدفع</label>
-                    <select @bind="EnvironmentIsTest" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
-                        <option value="true">اختبار</option>
-                        <option value="false">إنتاج</option>
-                    </select>
-                </div>
+        @if (isLoading)
+        {
+            <div class="flex min-h-[320px] flex-col items-center justify-center gap-4 text-gray-600 dark:text-gray-300">
+                <div class="h-9 w-9 animate-spin rounded-full border-b-2 border-t-2 border-brass-deep border-t-transparent"></div>
+                <p class="text-sm">@Lang.T("settings.loading")</p>
+            </div>
+        }
+        else
+        {
+            <EditForm Model="form" OnValidSubmit="SaveAsync">
+                <nav class="mb-6 grid grid-cols-2 gap-1.5 rounded-xl border border-gray-200 bg-gray-50 p-1.5 dark:border-gray-700 dark:bg-gray-900/40 sm:grid-cols-4"
+                     aria-label="@Lang.T("settings.sections.nav")">
+                    <button type="button" @onclick="() => SelectSection(SettingsSection.Gateway)"
+                            class="@TabClass(SettingsSection.Gateway)" aria-pressed="@(activeSection == SettingsSection.Gateway ? "true" : "false")">
+                        <i class="fa-solid fa-credit-card" aria-hidden="true"></i>
+                        <span>@Lang.T("settings.section.gateway")</span>
+                    </button>
+                    <button type="button" @onclick="() => SelectSection(SettingsSection.Urls)"
+                            class="@TabClass(SettingsSection.Urls)" aria-pressed="@(activeSection == SettingsSection.Urls ? "true" : "false")">
+                        <i class="fa-solid fa-link" aria-hidden="true"></i>
+                        <span>@Lang.T("settings.section.urls")</span>
+                    </button>
+                    <button type="button" @onclick="() => SelectSection(SettingsSection.Options)"
+                            class="@TabClass(SettingsSection.Options)" aria-pressed="@(activeSection == SettingsSection.Options ? "true" : "false")">
+                        <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                        <span>@Lang.T("settings.section.options")</span>
+                    </button>
+                    <button type="button" @onclick="() => SelectSection(SettingsSection.Notifications)"
+                            class="@TabClass(SettingsSection.Notifications)" aria-pressed="@(activeSection == SettingsSection.Notifications ? "true" : "false")">
+                        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                        <span>@Lang.T("settings.section.notifications")</span>
+                    </button>
+                </nav>
 
-                <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">معرّف التاجر</label>
-                    <input @bind="form.MerchantId" inputmode="numeric" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                </div>
+                @if (activeSection == SettingsSection.Gateway)
+                {
+                    <section class="@panelClass">
+                        <header class="mb-5 flex items-start gap-3">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-ivory">
+                                <i class="fa-solid fa-credit-card text-sm" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">@Lang.T("settings.section.gateway")</h3>
+                                <p class="mt-0.5 text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("settings.section.gatewayHelp")</p>
+                            </div>
+                        </header>
+                        <div class="grid gap-5 sm:grid-cols-2">
+                            <div>
+                                <span id="settings-environment-label" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("بيئة الدفع")</span>
+                                <div class="grid grid-cols-2 gap-1.5 rounded-xl border border-gray-200 bg-white p-1.5 dark:border-gray-600 dark:bg-gray-700"
+                                     role="group" aria-labelledby="settings-environment-label">
+                                    <button type="button" @onclick="() => EnvironmentIsTest = true"
+                                            class="@EnvironmentClass(true)" aria-pressed="@(EnvironmentIsTest ? "true" : "false")">
+                                        <i class="fa-solid fa-flask" aria-hidden="true"></i>
+                                        @Lang.T("اختبار")
+                                    </button>
+                                    <button type="button" @onclick="() => EnvironmentIsTest = false"
+                                            class="@EnvironmentClass(false)" aria-pressed="@(EnvironmentIsTest ? "false" : "true")">
+                                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                        @Lang.T("إنتاج")
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="settings-merchant-id" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("معرّف التاجر")</label>
+                                <input id="settings-merchant-id" @bind="form.MerchantId" inputmode="numeric" dir="ltr" autocomplete="off" class="@fieldClass" />
+                            </div>
+                            <div>
+                                <label for="settings-terminal-id" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("معرّف الجهاز الطرفي")</label>
+                                <input id="settings-terminal-id" @bind="form.TerminalId" inputmode="numeric" dir="ltr" autocomplete="off" class="@fieldClass" />
+                            </div>
+                            <div>
+                                <label for="settings-hash-key" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("مفتاح التجزئة الآمن")</label>
+                                <input id="settings-hash-key" type="password" @bind="form.SecureHashKey" autocomplete="new-password" dir="ltr"
+                                       placeholder="@Lang.T("اتركه فارغًا للاحتفاظ بالمفتاح الحالي")" class="@fieldClass" />
+                                <p class="mt-2 flex items-start gap-2 text-xs leading-5 text-gray-500 dark:text-gray-400">
+                                    <i class="@(secureHashKeyConfigured ? "fa-solid fa-circle-check text-brass-deep" : "fa-solid fa-circle-info") mt-0.5" aria-hidden="true"></i>
+                                    <span>
+                                        @if (secureHashKeyConfigured)
+                                        {
+                                            @Lang.T("settings.hint.hashConfigured").Replace("{maskedSecureHashKey}", maskedSecureHashKey)
+                                        }
+                                        else
+                                        {
+                                            @Lang.T("settings.hint.hashMissing")
+                                        }
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+                }
 
-                <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">معرّف الجهاز الطرفي</label>
-                    <input @bind="form.TerminalId" inputmode="numeric" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                </div>
+                @if (activeSection == SettingsSection.Urls)
+                {
+                    <section class="@panelClass">
+                        <header class="mb-5 flex items-start gap-3">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-ivory">
+                                <i class="fa-solid fa-link text-sm" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">@Lang.T("settings.section.urls")</h3>
+                                <p class="mt-0.5 text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("settings.section.urlsHelp")</p>
+                            </div>
+                        </header>
+                        <div class="grid gap-5 sm:grid-cols-2">
+                            <div class="sm:col-span-2">
+                                <label for="settings-base-url" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("رابط واجهة الدفع (BaseUrl)")</label>
+                                <input id="settings-base-url" @bind="form.BaseUrl" dir="ltr" inputmode="url" autocomplete="off" class="@fieldClass font-mono" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="settings-script-url" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("رابط سكربت الدفع (CheckoutScriptUrl)")</label>
+                                <input id="settings-script-url" @bind="form.CheckoutScriptUrl" dir="ltr" inputmode="url" autocomplete="off" class="@fieldClass font-mono" />
+                            </div>
+                            <div>
+                                <label for="settings-return-url" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("رابط العودة بعد الدفع (ReturnUrl)")</label>
+                                <input id="settings-return-url" @bind="form.ReturnUrl" dir="ltr" inputmode="url" autocomplete="off" class="@fieldClass font-mono" />
+                            </div>
+                            <div>
+                                <label for="settings-cancel-url" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("رابط الإلغاء (CancelUrl)")</label>
+                                <input id="settings-cancel-url" @bind="form.CancelUrl" dir="ltr" inputmode="url" autocomplete="off" class="@fieldClass font-mono" />
+                            </div>
+                        </div>
+                    </section>
+                }
 
-                <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">مفتاح التجزئة الآمن</label>
-                    <input type="password" @bind="form.SecureHashKey" autocomplete="new-password" dir="ltr"
-                           placeholder="اتركه فارغًا للاحتفاظ بالمفتاح الحالي"
-                           class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        @if (secureHashKeyConfigured)
+                @if (activeSection == SettingsSection.Options)
+                {
+                    <section class="@panelClass">
+                        <header class="mb-5 flex items-start gap-3">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-ivory">
+                                <i class="fa-solid fa-sliders text-sm" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">@Lang.T("settings.section.options")</h3>
+                                <p class="mt-0.5 text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("settings.section.optionsHelp")</p>
+                            </div>
+                        </header>
+                        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                            <div>
+                                <label for="settings-currency-id" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("معرف العملة")</label>
+                                <input id="settings-currency-id" type="number" @bind="form.CurrencyId" dir="ltr" class="@fieldClass font-mono" />
+                            </div>
+                            <div>
+                                <label for="settings-language-id" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("معرف اللغة")</label>
+                                <input id="settings-language-id" type="number" @bind="form.LanguageId" dir="ltr" class="@fieldClass font-mono" />
+                            </div>
+                            <div>
+                                <label for="settings-view-type" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("نوع عرض الدفع")</label>
+                                <input id="settings-view-type" type="number" @bind="form.PaymentViewType" dir="ltr" class="@fieldClass font-mono" />
+                            </div>
+                            <div>
+                                <label for="settings-primary-color-value" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("اللون الأساسي")</label>
+                                <div class="flex items-center gap-2">
+                                    <input id="settings-primary-color" type="color" @bind="form.PrimaryColor" class="h-[46px] w-14 shrink-0 cursor-pointer rounded-lg border border-gray-300 bg-white p-1 dark:border-gray-600" />
+                                    <input id="settings-primary-color-value" @bind="form.PrimaryColor" dir="ltr" class="@fieldClass font-mono" />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                }
+
+                @if (activeSection == SettingsSection.Notifications)
+                {
+                    <section class="@panelClass">
+                        <header class="mb-5 flex items-start gap-3">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-ivory">
+                                <i class="fa-solid fa-envelope text-sm" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">@Lang.T("settings.section.notifications")</h3>
+                                <p class="mt-0.5 text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("settings.section.notificationsHelp")</p>
+                            </div>
+                        </header>
+                        <div class="space-y-5">
+                            <div>
+                                <label for="owner-notification-email" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("settings.field.notificationEmail")</label>
+                                <input id="owner-notification-email" type="email" @bind="form.NotificationEmail" dir="ltr" autocomplete="email" class="@fieldClass font-mono" />
+                                <p class="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("settings.hint.notificationEmail")</p>
+                            </div>
+                            <div class="grid gap-3 lg:grid-cols-3">
+                                <label class="flex min-h-[76px] cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 transition hover:border-brass-deep/60 dark:border-gray-600 dark:bg-gray-700">
+                                    <i class="fa-solid fa-bag-shopping mt-1 text-brass-deep" aria-hidden="true"></i>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block text-sm font-medium text-gray-800 dark:text-gray-100">@Lang.T("settings.field.orderNotifications")</span>
+                                        <span class="mt-1 block text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("settings.hint.orderNotifications")</span>
+                                    </span>
+                                    <input type="checkbox" @bind="form.OrderNotificationsEnabled" class="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-brass-deep" />
+                                </label>
+                                <label class="flex min-h-[76px] cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 transition hover:border-brass-deep/60 dark:border-gray-600 dark:bg-gray-700">
+                                    <i class="fa-solid fa-credit-card mt-1 text-brass-deep" aria-hidden="true"></i>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block text-sm font-medium text-gray-800 dark:text-gray-100">@Lang.T("settings.field.paymentNotifications")</span>
+                                        <span class="mt-1 block text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("settings.hint.paymentNotifications")</span>
+                                    </span>
+                                    <input type="checkbox" @bind="form.PaymentNotificationsEnabled" class="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-brass-deep" />
+                                </label>
+                                <label class="flex min-h-[76px] cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 transition hover:border-brass-deep/60 dark:border-gray-600 dark:bg-gray-700">
+                                    <i class="fa-solid fa-boxes-stacked mt-1 text-brass-deep" aria-hidden="true"></i>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block text-sm font-medium text-gray-800 dark:text-gray-100">@Lang.T("settings.field.stockNotifications")</span>
+                                        <span class="mt-1 block text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("settings.hint.stockNotifications")</span>
+                                    </span>
+                                    <input type="checkbox" @bind="form.LowStockNotificationsEnabled" class="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-brass-deep" />
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+                }
+
+                <div class="sticky z-10 mt-6 flex flex-col gap-3 border-t border-gray-200 bg-white/95 px-4 py-4 backdrop-blur-sm dark:border-gray-700 dark:bg-gray-800/95 sm:flex-row sm:items-center sm:justify-between"
+                     style="bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));">
+                    <button type="submit" disabled="@isSaving"
+                            class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-ink px-6 text-sm font-semibold text-ivory transition hover:bg-brass-deep disabled:cursor-not-allowed disabled:opacity-60">
+                        @if (isSaving)
                         {
-                            <span>مُعد بالفعل: @maskedSecureHashKey — اترك الحقل فارغًا للاحتفاظ بالمفتاح الحالي.</span>
+                            <span class="h-4 w-4 animate-spin rounded-full border-2 border-ivory border-t-transparent"></span>
+                            <span>@Lang.T("جاري الحفظ...")</span>
                         }
                         else
                         {
-                            <span>لم يتم إعداد المفتاح بعد. لا تحفظ الإعدادات قبل إدخاله.</span>
+                            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                            <span>@Lang.T("settings.save")</span>
                         }
-                    </p>
-                </div>
-
-                <div class="md:col-span-2">
-                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">رابط واجهة الدفع (BaseUrl)</label>
-                    <input @bind="form.BaseUrl" dir="ltr" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                </div>
-
-                <div class="md:col-span-2">
-                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">رابط سكربت الدفع (CheckoutScriptUrl)</label>
-                    <input @bind="form.CheckoutScriptUrl" dir="ltr" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                </div>
-
-                <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">معرف العملة</label>
-                    <input type="number" @bind="form.CurrencyId" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                </div>
-
-                <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">معرف اللغة</label>
-                    <input type="number" @bind="form.LanguageId" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                </div>
-
-                <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">نوع عرض الدفع</label>
-                    <input type="number" @bind="form.PaymentViewType" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                </div>
-
-                <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">اللون الأساسي</label>
-                    <div class="flex items-center gap-2">
-                        <input type="color" @bind="form.PrimaryColor" class="h-10 w-14 rounded-md border border-gray-300 bg-white p-1 dark:border-gray-600" />
-                        <input @bind="form.PrimaryColor" dir="ltr" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                    </div>
-                </div>
-
-                <div class="md:col-span-2">
-                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">رابط العودة بعد الدفع (ReturnUrl)</label>
-                    <input @bind="form.ReturnUrl" dir="ltr" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                </div>
-
-                <div class="md:col-span-2">
-                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">رابط الإلغاء (CancelUrl)</label>
-                    <input @bind="form.CancelUrl" dir="ltr" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                </div>
-            </div>
-
-            <div class="mt-6 flex items-center gap-3 border-t border-gray-200 pt-4 dark:border-gray-700">
-                <button type="submit" disabled="@isSaving"
-                        class="rounded-md bg-blue-600 px-6 py-2 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
-                    @if (isSaving)
+                    </button>
+                    @if (lastUpdated.HasValue)
                     {
-                        <span>جاري الحفظ...</span>
+                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                            <i class="fa-regular fa-clock me-1.5" aria-hidden="true"></i>
+                            @Lang.T("settings.savedAt").Replace("{time}", lastUpdated.Value.ToString("yyyy/MM/dd HH:mm"))
+                        </span>
                     }
-                    else
-                    {
-                        <span><i class="fa-solid fa-floppy-disk ml-2"></i> حفظ الإعدادات</span>
-                    }
-                </button>
-                @if (lastUpdated.HasValue)
-                {
-                    <span class="text-xs text-gray-500 dark:text-gray-400">آخر تحديث: @lastUpdated.Value.ToString("yyyy/MM/dd HH:mm")</span>
-                }
-            </div>
-        </EditForm>
-    }
+                </div>
+            </EditForm>
+        }
+    </div>
 </div>
 
 @code {
-    private UpdateStorePaymentSettingsDto form = new();
+    private const string fieldClass = "min-h-[46px] w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-brass-deep focus:ring-2 focus:ring-brass-deep/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white";
+    private const string panelClass = "cv-settings-panel rounded-xl border border-gray-200 bg-gray-50/70 p-5 dark:border-gray-700 dark:bg-gray-900/30 sm:p-6";
+
+    private enum SettingsSection
+    {
+        Gateway,
+        Urls,
+        Options,
+        Notifications
+    }
+
+    private UpdateStorePaymentSettingsDto form = new()
+    {
+        NotificationEmail = "carthage.consult9@gmail.com"
+    };
+    private SettingsSection activeSection = SettingsSection.Gateway;
     private bool isLoading = true;
     private bool isSaving;
     private bool isSuccess;
@@ -156,6 +307,26 @@
         }
     }
 
+    private string TabClass(SettingsSection section)
+    {
+        var active = activeSection == section;
+        return "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium transition " +
+               (active
+                   ? "bg-ink text-ivory shadow-sm"
+                   : "text-gray-600 hover:bg-white hover:text-brass-deep dark:text-gray-300 dark:hover:bg-gray-700");
+    }
+
+    private string EnvironmentClass(bool test)
+    {
+        var active = EnvironmentIsTest == test;
+        return "inline-flex min-h-[40px] items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition " +
+               (active
+                   ? "bg-brass-deep/15 text-brass-deep"
+                   : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600");
+    }
+
+    private void SelectSection(SettingsSection section) => activeSection = section;
+
     protected override async Task OnInitializedAsync()
     {
         await LoadAsync();
@@ -170,7 +341,10 @@
             if (result == null || !result.Success || result.Data == null)
             {
                 isSuccess = false;
-                message = result?.Message ?? "تعذر تحميل إعدادات الدفع.";
+                var serverMessage = Lang.Display(result?.Message);
+                message = string.IsNullOrWhiteSpace(serverMessage)
+                    ? Lang.T("settings.loadFailed")
+                    : serverMessage;
                 return;
             }
 
@@ -188,7 +362,11 @@
                 PaymentViewType = settings.PaymentViewType,
                 PrimaryColor = settings.PrimaryColor,
                 ReturnUrl = settings.ReturnUrl,
-                CancelUrl = settings.CancelUrl
+                CancelUrl = settings.CancelUrl,
+                NotificationEmail = settings.NotificationEmail,
+                OrderNotificationsEnabled = settings.OrderNotificationsEnabled,
+                PaymentNotificationsEnabled = settings.PaymentNotificationsEnabled,
+                LowStockNotificationsEnabled = settings.LowStockNotificationsEnabled
             };
 
             secureHashKeyConfigured = settings.SecureHashKeyConfigured;
@@ -199,7 +377,7 @@
         catch (Exception)
         {
             isSuccess = false;
-            message = "تعذر تحميل إعدادات الدفع. تحقق من الاتصال بالخادم.";
+            message = Lang.T("settings.loadFailed");
         }
         finally
         {
@@ -217,20 +395,22 @@
             if (result?.Success != true)
             {
                 isSuccess = false;
-                message = result?.Message ?? "تعذر حفظ إعدادات الدفع.";
+                var serverMessage = Lang.Display(result?.Message);
+                message = string.IsNullOrWhiteSpace(serverMessage)
+                    ? Lang.T("settings.saveFailed")
+                    : serverMessage;
                 return;
             }
 
             isSuccess = true;
-            message = result.Message;
+            message = Lang.Display(result.Message);
             await LoadAsync();
-            if (isSuccess)
-                message = result.Message;
+            if (isSuccess) message = Lang.Display(result.Message);
         }
         catch (Exception)
         {
             isSuccess = false;
-            message = "تعذر حفظ إعدادات الدفع. تحقق من الاتصال بالخادم.";
+            message = Lang.T("settings.saveFailed");
         }
         finally
         {

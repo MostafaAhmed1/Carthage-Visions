@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "values": ["static-owned", "dashboard-owned", "none"],
+  "dirWriters": ["src/i18n/index.js", "backend/ECommerceApp.WebSite/wwwroot/index.html"],
+  "assets": [
+    {
+      "id": "store-shell",
+      "control": "static-owned",
+      "owner": "مهندس البرمجيات",
+      "paths": ["index.html"],
+      "markers": ["data-trust=\"unverified\""]
+    },
+    {
+      "id": "store-dir-and-signed-values",
+      "control": "static-owned",
+      "owner": "مهندس البرمجيات",
+      "paths": ["src/i18n/index.js", "src/main.jsx"],
+      "markers": ["root.dir = dir", "data-cv-session"]
+    },
+    {
+      "id": "store-session-client",
+      "control": "static-owned",
+      "owner": "مهندس البرمجيات",
+      "paths": ["src/api/client.js"],
+      "markers": ["const requestSession = async"]
+    },
+    {
+      "id": "store-sticky-strip",
+      "control": "static-owned",
+      "owner": "مهندس البرمجيات",
+      "paths": ["src/components/cta/StickyMobileBar.jsx"],
+      "markers": ["t('common.requestSurvey')"]
+    },
+    {
+      "id": "store-action-receipt",
+      "control": "static-owned",
+      "owner": "مهندس البرمجيات",
+      "paths": ["src/components/cta/ActionReceipt.jsx"],
+      "markers": ["<bdi dir=\"ltr\">"]
+    },
+    {
+      "id": "dashboard-shell-and-dir",
+      "control": "dashboard-owned",
+      "owner": "مهندس البرمجيات",
+      "paths": ["backend/ECommerceApp.WebSite/wwwroot/index.html"],
+      "markers": ["root.dir = lang", "data-trust=\"unverified\""]
+    },
+    {
+      "id": "dashboard-session-client",
+      "control": "dashboard-owned",
+      "owner": "مهندس البرمجيات",
+      "paths": ["backend/ECommerceApp.WebSite/Helpers/AuthHttpClientHandler.cs"],
+      "markers": ["class AuthHttpClientHandler : DelegatingHandler"]
+    },
+    {
+      "id": "dashboard-root-redirect",
+      "control": "dashboard-owned",
+      "owner": "مهندس البرمجيات",
+      "paths": ["backend/ECommerceApp.WebSite/Pages/RootRedirect.razor"],
+      "markers": ["snapshot?.Role == \"Admin\""]
+    },
+    {
+      "id": "dashboard-action-strip",
+      "control": "dashboard-owned",
+      "owner": "مهندس البرمجيات",
+      "paths": ["backend/ECommerceApp.WebSite/Components/Admin/AdminActionStrip.razor"],
+      "markers": ["ring-1 ring-brass-deep"]
+    },
+    {
+      "id": "dashboard-action-receipt",
+      "control": "dashboard-owned",
+      "owner": "مهندس البرمجيات",
+      "paths": ["backend/ECommerceApp.WebSite/Components/Shared/ActionReceipt.razor"],
+      "markers": ["<bdi dir=\"ltr\">"]
+    },
+    {
+      "id": "dashboard-language-service",
+      "control": "dashboard-owned",
+      "owner": "مهندس البرمجيات",
+      "paths": ["backend/ECommerceApp.WebSite/Helpers/AdminLanguageService.cs"],
+      "markers": ["i18n/admin-ar.json"]
+    },
+    {
+      "id": "dashboard-language-switch",
+      "control": "dashboard-owned",
+      "owner": "مهندس البرمجيات",
+      "paths": ["backend/ECommerceApp.WebSite/Components/Admin/AdminLanguageSwitch.razor"],
+      "markers": ["data-cv-lang-switch"]
+    },
+    {
+      "id": "dashboard-culture",
+      "control": "dashboard-owned",
+      "owner": "مهندس البرمجيات",
+      "paths": ["backend/ECommerceApp.WebSite/Program.cs"],
+      "markers": ["CultureInfo(\"ar\")"]
+    },
+    {
+      "id": "dashboard-right-positioning",
+      "control": "dashboard-owned",
+      "owner": "مهندس البرمجيات",
+      "paths": [
+        "backend/ECommerceApp.WebSite/Components/Layout/Sidebar.razor"
+      ],
+      "markers": ["right-0"]
+    },
+    {
+      "id": "rtl-class-forbidden",
+      "control": "none",
+      "owner": "مهندس البرمجيات",
+      "paths": [],
+      "markers": ["class=\"rtl\""]
+    },
+    {
+      "id": "seo-direction-forbidden",
+      "control": "none",
+      "owner": "مهندس البرمجيات",
+      "paths": [],
+      "markers": ["dir={lang", "<html lang={"]
+    }
+  ]
+}

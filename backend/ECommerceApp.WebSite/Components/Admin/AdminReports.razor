@@ -6,21 +6,22 @@
 @inject IAuthClientService AuthService
 @inject ITokenStorageService TokenStorage
 @inject IJSRuntime JSRuntime
+@inject IAdminLanguageService Lang
 
 <div class="p-6">
     <div class="flex items-center justify-between mb-6">
-        <h2 class="text-xl font-bold text-gray-900">التقارير والإحصائيات</h2>
+        <h2 class="text-xl font-bold text-gray-900">@Lang.T("التقارير والإحصائيات")</h2>
         <button @onclick="LoadDashboardData" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors" disabled="@isLoading">
             @if (isLoading)
             {
                 <i class="fa fa-spinner fa-spin"></i>
                 
-                <span class="text-sm text-white px-2">جاري التحديث...</span>
+                <span class="text-sm text-white px-2">@Lang.T("جاري التحديث...")</span>
             }
             else
             {
                 <i class="fas fa-sync-alt"></i>
-                <span class="text-sm text-white px-2">تحديث البيانات</span>
+                <span class="text-sm text-white px-2">@Lang.T("تحديث البيانات")</span>
             }
         </button>
     </div>
@@ -68,7 +69,7 @@
                         </div>
                         <div class="mr-5 w-0 flex-1">
                             <dl>
-                                <dt class="truncate text-sm font-medium text-gray-500 dark:text-gray-400">إجمالي المستخدمين</dt>
+                                <dt class="truncate text-sm font-medium text-gray-500 dark:text-gray-400">@Lang.T("إجمالي المستخدمين")</dt>
                                 <dd class="text-lg font-medium text-gray-900 dark:text-white">@dashboardStats.TotalUsers.ToString("N0")</dd>
                             </dl>
                         </div>
@@ -84,7 +85,7 @@
                         </div>
                         <div class="mr-5 w-0 flex-1">
                             <dl>
-                                <dt class="truncate text-sm font-medium text-gray-500 dark:text-gray-400">إجمالي المنتجات</dt>
+                                <dt class="truncate text-sm font-medium text-gray-500 dark:text-gray-400">@Lang.T("إجمالي المنتجات")</dt>
                                 <dd class="text-lg font-medium text-gray-900 dark:text-white">@dashboardStats.TotalProducts.ToString("N0")</dd>
                             </dl>
                         </div>
@@ -100,7 +101,7 @@
                         </div>
                         <div class="mr-5 w-0 flex-1">
                             <dl>
-                                <dt class="truncate text-sm font-medium text-gray-500 dark:text-gray-400">إجمالي الطلبات</dt>
+                                <dt class="truncate text-sm font-medium text-gray-500 dark:text-gray-400">@Lang.T("إجمالي الطلبات")</dt>
                                 <dd class="text-lg font-medium text-gray-900 dark:text-white">@dashboardStats.TotalOrders.ToString("N0")</dd>
                             </dl>
                         </div>
@@ -116,7 +117,7 @@
                         </div>
                         <div class="mr-5 w-0 flex-1">
                             <dl>
-                                <dt class="truncate text-sm font-medium text-gray-500 dark:text-gray-400">إجمالي المبيعات</dt>
+                                <dt class="truncate text-sm font-medium text-gray-500 dark:text-gray-400">@Lang.T("إجمالي المبيعات")</dt>
                                 <dd class="text-lg font-medium text-gray-900 dark:text-white">@FormatCurrency(dashboardStats.TotalRevenue)</dd>
                             </dl>
                         </div>
@@ -132,7 +133,7 @@
                         </div>
                         <div class="mr-5 w-0 flex-1">
                             <dl>
-                                <dt class="truncate text-sm font-medium text-red-600 dark:text-red-400">مخزون منخفض</dt>
+                                <dt class="truncate text-sm font-medium text-red-600 dark:text-red-400">@Lang.T("مخزون منخفض")</dt>
                                 <dd class="text-lg font-medium text-red-700 dark:text-red-300">@(dashboardStats.LowStockProducts.ToString("N0") ?? "0")</dd>
                             </dl>
                         </div>
@@ -148,7 +149,7 @@
                         </div>
                         <div class="mr-5 w-0 flex-1">
                             <dl>
-                                <dt class="truncate text-sm font-medium text-orange-600 dark:text-orange-400">طلبات ملغاة</dt>
+                                <dt class="truncate text-sm font-medium text-orange-600 dark:text-orange-400">@Lang.T("طلبات ملغاة")</dt>
                                 <dd class="text-lg font-medium text-orange-700 dark:text-orange-300">@(dashboardStats.CancelledOrders.ToString("N0") ?? "0")</dd>
                             </dl>
                         </div>
@@ -161,7 +162,7 @@
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         <!-- Monthly Revenue -->
         <div class="rounded-lg border bg-white p-6 shadow dark:border-gray-700 dark:bg-gray-800">
-            <h3 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">تقرير المبيعات الشهرية</h3>
+            <h3 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">@Lang.T("تقرير المبيعات الشهرية")</h3>
             @if (isLoading)
             {
                 <div class="mb-2 h-8 bg-gray-300 rounded w-32 animate-pulse"></div>
@@ -170,22 +171,22 @@
             else if (monthlyRevenue != null)
             {
                 <div class="mb-2 text-3xl font-bold text-green-600">@FormatCurrency(monthlyRevenue.CurrentMonthRevenue)</div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">إجمالي المبيعات هذا الشهر</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">@Lang.T("إجمالي المبيعات هذا الشهر")</p>
                 <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                    @monthlyRevenue.CurrentMonthOrders طلب
+                    @monthlyRevenue.CurrentMonthOrders @Lang.T("طلب")
                 </div>
             }
             else
             {
-                <div class="mb-2 text-3xl font-bold text-green-600">0 ج.م</div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">إجمالي المبيعات هذا الشهر</p>
+                <div class="mb-2 text-3xl font-bold text-green-600">@Lang.T("0 ج.م")</div>
+                <p class="text-sm text-gray-600 dark:text-gray-400">@Lang.T("إجمالي المبيعات هذا الشهر")</p>
             }
         </div>
 
         <!-- Top Selling Products -->
         <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow dark:border-gray-700 dark:bg-gray-800">
             <div class="border-b border-gray-200 bg-gray-50 px-6 py-3 dark:border-gray-700 dark:bg-gray-700">
-                <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">المنتجات الأكثر مبيعاً</h3>
+                <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">@Lang.T("المنتجات الأكثر مبيعاً")</h3>
             </div>
             <div class="p-6">
                 @if (isLoading)
@@ -234,7 +235,7 @@
                                     </div>
                                 </div>
                                 <div class="text-left">
-                                    <div class="text-sm font-medium text-gray-900 dark:text-white">@product.TotalSold.ToString("N0") وحدة</div>
+                                    <div class="text-sm font-medium text-gray-900 dark:text-white">@Lang.T("{count} وحدة").Replace("{count}", product.TotalSold.ToString("N0"))</div>
                                     <div class="text-sm text-gray-500 dark:text-gray-400">@FormatCurrency(product.TotalRevenue)</div>
                                 </div>
                             </div>
@@ -246,8 +247,8 @@
                     <div class="text-center py-8">
                         <i class="fas fa-shopping-bag h-12 w-12 text-4xl text-gray-400 dark:text-gray-500 fa-fw"></i>
 
-                        <h3 class="mt-2 text-sm font-medium text-gray-900">لا توجد منتجات</h3>
-                        <p class="mt-1 text-sm text-gray-500">لم يتم العثور على منتجات مباعة حتى الآن.</p>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">@Lang.T("لا توجد منتجات")</h3>
+                        <p class="mt-1 text-sm text-gray-500">@Lang.T("لم يتم العثور على منتجات مباعة حتى الآن.")</p>
                     </div>
                 }
             </div>
@@ -255,7 +256,7 @@
 
         <!-- Customer Stats -->
         <div class="rounded-lg border bg-white p-6 shadow dark:border-gray-700 dark:bg-gray-800">
-            <h3 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">العملاء الجدد</h3>
+            <h3 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">@Lang.T("العملاء الجدد")</h3>
             @if (isLoading)
             {
                 <div class="mb-2 h-8 bg-gray-300 rounded w-16 animate-pulse"></div>
@@ -264,15 +265,15 @@
             else if (customerStats != null)
             {
                 <div class="mb-2 text-3xl font-bold text-purple-600">@customerStats.NewCustomersThisMonth.ToString("N0")</div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">عميل جديد هذا الشهر</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">@Lang.T("عميل جديد هذا الشهر")</p>
                 <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                    إجمالي العملاء: @customerStats.TotalCustomers.ToString("N0")
+                    @Lang.T("إجمالي العملاء: {count}").Replace("{count}", customerStats.TotalCustomers.ToString("N0"))
                 </div>
             }
             else
             {
                 <div class="mb-2 text-3xl font-bold text-purple-600">0</div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">عميل جديد هذا الشهر</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">@Lang.T("عميل جديد هذا الشهر")</p>
             }
         </div>
     </div>
@@ -280,7 +281,7 @@
     <!-- Recent Orders -->
     <div class="mt-8 overflow-hidden rounded-lg border border-gray-200 bg-white shadow dark:border-gray-700 dark:bg-gray-800">
         <div class="border-b border-gray-200 bg-gray-50 px-6 py-3 dark:border-gray-700 dark:bg-gray-700">
-            <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">الطلبات الأخيرة</h3>
+            <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">@Lang.T("الطلبات الأخيرة")</h3>
         </div>
         <div class="overflow-x-auto">
             @if (isLoading)
@@ -310,19 +311,19 @@
                     <thead class="bg-gray-50 dark:bg-gray-700">
                         <tr>
                             <th scope="col" class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                                رقم الطلب
+                                @Lang.T("رقم الطلب")
                             </th>
                             <th scope="col" class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                                العميل
+                                @Lang.T("العميل")
                             </th>
                             <th scope="col" class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                                المبلغ
+                                @Lang.T("المبلغ")
                             </th>
                             <th scope="col" class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                                الحالة
+                                @Lang.T("الحالة")
                             </th>
                             <th scope="col" class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                                التاريخ
+                                @Lang.T("التاريخ")
                             </th>
                         </tr>
                     </thead>
@@ -357,8 +358,8 @@
                 <div class="text-center py-12">
                     <i class="fa fa-clipboard-list h-12 w-12 text-4xl text-gray-400 dark:text-gray-500"></i>
 
-                    <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">لا توجد طلبات</h3>
-                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">لم يتم العثور على طلبات حتى الآن.</p>
+                    <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">@Lang.T("لا توجد طلبات")</h3>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">@Lang.T("لم يتم العثور على طلبات حتى الآن.")</p>
                 </div>
             }
         </div>
@@ -390,7 +391,7 @@
             var tokens = await TokenStorage.GetTokensAsync();
             if (string.IsNullOrEmpty(tokens.AccessToken))
             {
-                errorMessage = "يجب تسجيل الدخول أولاً";
+                errorMessage = Lang.T("يجب تسجيل الدخول أولاً");
                 return;
             }
 
@@ -400,10 +401,10 @@
             // تحميل إيرادات الشهر
             monthlyRevenue = await ReportsService.GetMonthlyRevenueAsync(tokens.AccessToken);
             
-            // تحميل المنتجات الأكثر مبيعاً
+            // تحميل @Lang.T("المنتجات الأكثر مبيعاً")
             topProducts = await ReportsService.GetTopSellingProductsAsync(tokens.AccessToken, 5) ?? new();
             
-            // تحميل الطلبات الحديثة
+            // تحميل ال@Lang.T("طلب")ات الحديثة
             recentOrders = await ReportsService.GetRecentOrdersAsync(tokens.AccessToken, 10) ?? new();
             
             // تحميل إحصائيات العملاء
@@ -411,7 +412,7 @@
         }
         catch (Exception ex)
         {
-            errorMessage = $"حدث خطأ أثناء تحميل البيانات: {ex.Message}";
+            errorMessage = Lang.T("حدث خطأ أثناء تحميل البيانات: {ex.Message}").Replace("{ex.Message}", ex.Message);
             Console.WriteLine($"Error loading dashboard data: {ex.Message}");
         }
         finally
@@ -423,7 +424,7 @@
 
     private string FormatCurrency(decimal amount)
     {
-        return $"{amount:N0} ج.م";
+        return Lang.T("{amount:N0} ج.م").Replace("{amount:N0}", amount.ToString("N0"));
     }
 
     private string GetStatusColor(ECommerceApp.Domain.Enums.OrderStatus status)
@@ -443,12 +444,12 @@
     {
         return status switch
         {
-            ECommerceApp.Domain.Enums.OrderStatus.Pending => "في الانتظار",
-            ECommerceApp.Domain.Enums.OrderStatus.Processing => "قيد المعالجة",
-            ECommerceApp.Domain.Enums.OrderStatus.Shipped => "تم الشحن",
-            ECommerceApp.Domain.Enums.OrderStatus.Delivered => "تم التسليم",
-            ECommerceApp.Domain.Enums.OrderStatus.Cancelled => "ملغي",
-            _ => "غير محدد"
+            ECommerceApp.Domain.Enums.OrderStatus.Pending => Lang.T("في الانتظار"),
+            ECommerceApp.Domain.Enums.OrderStatus.Processing => Lang.T("قيد المعالجة"),
+            ECommerceApp.Domain.Enums.OrderStatus.Shipped => Lang.T("تم الشحن"),
+            ECommerceApp.Domain.Enums.OrderStatus.Delivered => Lang.T("تم التسليم"),
+            ECommerceApp.Domain.Enums.OrderStatus.Cancelled => Lang.T("ملغي"),
+            _ => Lang.T("غير محدد")
         };
     }
 

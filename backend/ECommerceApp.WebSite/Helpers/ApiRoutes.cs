@@ -31,6 +31,8 @@
             public static string Login => $"{BaseUrl}api/Auth/login";
             public static string RefreshToken => $"{BaseUrl}api/Auth/refresh-token";
             public static string RevokeToken => $"{BaseUrl}api/Auth/revoke-token";
+            public static string Session => $"{BaseUrl}api/Auth/session";
+            public static string SessionLanguage => $"{BaseUrl}api/Auth/session/lang";
 
             // Password Reset Routes
             public static string ForgotPassword => $"{BaseUrl}api/Auth/forgot-password";

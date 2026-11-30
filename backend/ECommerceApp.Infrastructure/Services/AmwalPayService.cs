@@ -31,17 +31,20 @@ public class AmwalPayService : IAmwalPayService
     private readonly HttpClient _httpClient;
     private readonly IStorePaymentSettingsService _storePaymentSettings;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEmailService _emailService;
     private readonly ILogger<AmwalPayService> _logger;
 
     public AmwalPayService(
         HttpClient httpClient,
         IStorePaymentSettingsService storePaymentSettings,
         IUnitOfWork unitOfWork,
+        IEmailService emailService,
         ILogger<AmwalPayService> logger)
     {
         _httpClient = httpClient;
         _storePaymentSettings = storePaymentSettings;
         _unitOfWork = unitOfWork;
+        _emailService = emailService;
         _logger = logger;
     }
 
@@ -212,6 +215,7 @@ public class AmwalPayService : IAmwalPayService
         var success = responseCode == "00" &&
                       (isSuccessFlag == null || bool.TryParse(isSuccessFlag, out var flag) && flag);
 
+        var previousStatus = payment.Status;
         payment.Status = success ? PaymentStatus.Completed : PaymentStatus.Failed;
         payment.ProviderReference = string.IsNullOrWhiteSpace(transactionId) ? payment.ProviderReference : transactionId;
         payment.ErrorMessage = success ? null : Truncate(string.IsNullOrWhiteSpace(message) ? "AmwalPay payment failed" : message);
@@ -219,9 +223,10 @@ public class AmwalPayService : IAmwalPayService
         payment.UpdatedAt = DateTime.UtcNow;
         await _unitOfWork.Payments.UpdateAsync(payment);
 
+        Order? order = null;
         if (payment.OrderId.HasValue)
         {
-            var order = await _unitOfWork.Orders.GetByIdAsync(payment.OrderId.Value);
+            order = await _unitOfWork.Orders.GetByIdAsync(payment.OrderId.Value);
             if (order != null)
             {
                 order.Status = success ? OrderStatus.Processing : OrderStatus.PaymentFailed;
@@ -232,6 +237,9 @@ public class AmwalPayService : IAmwalPayService
 
         await _unitOfWork.SaveChangesAsync();
         _logger.LogInformation("AmwalPay {Source} processed for {MerchantReference}: {Status}", source, merchantReference, payment.Status);
+
+        if (previousStatus != payment.Status)
+            await NotifyPaymentOutcomeAsync(payment, order, success);
 
         return new AmwalNotificationResult
         {
@@ -285,6 +293,7 @@ public class AmwalPayService : IAmwalPayService
         var approved = result.Data?.FirstOrDefault(t => t.ResponseCode == "00");
         if (approved != null && payment.Status != PaymentStatus.Completed)
         {
+            var previousStatus = payment.Status;
             payment.Status = PaymentStatus.Completed;
             payment.ProviderReference = approved.Id ?? payment.ProviderReference;
             payment.ProcessedAt = approved.TransactionDateTime ?? DateTime.UtcNow;
@@ -292,9 +301,10 @@ public class AmwalPayService : IAmwalPayService
             payment.UpdatedAt = DateTime.UtcNow;
             await _unitOfWork.Payments.UpdateAsync(payment);
 
+            Order? order = null;
             if (payment.OrderId.HasValue)
             {
-                var order = await _unitOfWork.Orders.GetByIdAsync(payment.OrderId.Value);
+                order = await _unitOfWork.Orders.GetByIdAsync(payment.OrderId.Value);
                 if (order != null)
                 {
                     order.Status = OrderStatus.Processing;
@@ -304,6 +314,9 @@ public class AmwalPayService : IAmwalPayService
             }
 
             await _unitOfWork.SaveChangesAsync();
+
+            if (previousStatus != payment.Status)
+                await NotifyPaymentOutcomeAsync(payment, order, success: true);
         }
 
         return MapToDto(payment);
@@ -313,6 +326,48 @@ public class AmwalPayService : IAmwalPayService
     {
         throw new NotSupportedException(
             "AmwalPay refunds must be processed in the merchant portal until a refund webhook API is enabled for this merchant.");
+    }
+
+    private async Task NotifyPaymentOutcomeAsync(Payment payment, Order? order, bool success)
+    {
+        try
+        {
+            var orderNumber = order?.OrderNumber ?? payment.OrderId?.ToString() ?? payment.TransactionId;
+            var customer = order != null
+                ? await _unitOfWork.Users.GetByIdAsync(order.UserId)
+                : null;
+            var customerName = string.IsNullOrWhiteSpace(customer?.FirstName)
+                ? "العميل"
+                : customer!.FirstName;
+
+            if (success)
+            {
+                if (!string.IsNullOrWhiteSpace(customer?.Email))
+                {
+                    await _emailService.SendPaymentConfirmationEmailAsync(
+                        customer.Email, customerName, orderNumber, payment.Amount, PaymentMethod.AmwalPay);
+                }
+
+                await _emailService.SendPaymentNotificationToAdminAsync(
+                    orderNumber, customerName, payment.Amount, PaymentMethod.AmwalPay,
+                    payment.ProviderReference ?? payment.TransactionId);
+            }
+            else
+            {
+                if (!string.IsNullOrWhiteSpace(customer?.Email))
+                {
+                    await _emailService.SendPaymentFailedEmailAsync(
+                        customer.Email, customerName, orderNumber, payment.ErrorMessage ?? string.Empty);
+                }
+
+                await _emailService.SendPaymentFailureNotificationToAdminAsync(
+                    orderNumber, customerName, payment.ErrorMessage ?? string.Empty);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Payment notification failed for {MerchantReference}", payment.TransactionId);
+        }
     }
 
     private static void EnsureCredentials(AmwalPayLiveSettings settings)

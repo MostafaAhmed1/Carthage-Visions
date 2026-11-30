@@ -10,23 +10,24 @@
 @inject ICategoryClientService CategoryService
 @inject ICategorySpecificationTemplateClientService SpecificationTemplateService
 @inject IJSRuntime JSRuntime
+@inject IAdminLanguageService Lang
 
 <div class="container mx-auto px-4 py-6">
     
     <div class="mb-6">
         <!-- العنوان -->
         <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">
-            إدارة المنتجات
+            @Lang.T("إدارة المنتجات")
         </h2>
 
-        <!-- البحث + زر الإضافة -->
+        <!-- البحث + زر ال@Lang.T("إضافة") -->
         <div class="flex flex-col sm:flex-row items-stretch gap-3">
             <!-- مربع البحث -->
             <div class="flex-grow">
                 <div class="relative">
                     <input type="text" @bind="searchTerm" @onkeyup="OnSearchKeyPress"
                            class="block w-full pr-10 pl-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
-                           placeholder="ابحث عن المنتجات...">
+                           placeholder="@Lang.T("ابحث عن المنتجات...")">
 
                     <button type="button"
                             @onclick="OnSearchClick"
@@ -36,11 +37,11 @@
                 </div>
             </div>
 
-            <!-- زر الإضافة -->
+            <!-- زر ال@Lang.T("إضافة") -->
             <div class="sm:w-auto">
                 <button @onclick="ToggleAddForm"
                         class="w-full sm:w-auto rounded-md bg-green-600 px-4 py-2 text-white hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800">
-                    إضافة منتج جديد
+                    @Lang.T("إضافة منتج جديد")
                 </button>
             </div>
         </div>
@@ -58,20 +59,20 @@
     {
         <div class="mb-6 rounded-lg bg-white p-6 shadow-md dark:bg-gray-800">
             <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
-                @(editingProduct != null ? "تعديل المنتج" : "إضافة منتج جديد")
+                @(editingProduct != null ? Lang.T("تعديل المنتج") : Lang.T("إضافة منتج جديد"))
             </h3>
             
             <EditForm Model="@(editingProduct ?? newProduct)" OnValidSubmit="HandleAddProduct">
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">اسم المنتج</label>
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("اسم المنتج")</label>
                         <InputText @bind-Value="ProductName" class="w-full text-gray-700 rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                     </div>
                     
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">الفئة</label>
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("الفئة")</label>
                         <select @onchange="OnCategoryChanged" class="w-full text-gray-700 rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
-                            <option value="">اختر الفئة</option>
+                            <option value="">@Lang.T("اختر الفئة")</option>
                             @if (categories != null)
                             {
                                 @foreach (var category in categories)
@@ -83,17 +84,17 @@
                     </div>
                     
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">السعر الأساسي</label>
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("السعر الأساسي")</label>
                         <InputNumber @bind-Value="BasePrice" class="w-full text-gray-700 rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                     </div>
 
 					<div>
-						<label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">السعر بعد الخصم</label>
+						<label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("السعر بعد الخصم")</label>
 						<InputNumber @bind-Value="DiscountedPrice" class="w-full text-gray-700 rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
 					</div>
 
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">الكمية المتاحة</label>
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("الكمية المتاحة")</label>
                         <InputNumber @bind-Value="StockQuantity" class="w-full text-gray-700 rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                     </div>
 
@@ -101,13 +102,13 @@
                     {
                         <div class="flex items-center">
                             <InputCheckbox @bind-Value="editingProduct.IsAvailable" class="mr-2 pt-2 text-gray-700" />
-                            <label class="text-sm font-medium text-gray-700 dark:text-gray-300 pt-2">متاح للبيع</label>
+                            <label class="text-sm font-medium text-gray-700 dark:text-gray-300 pt-2">@Lang.T("متاح للبيع")</label>
                         </div>
                     }
                 </div>
                 
                 <div class="mt-4">
-                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">الوصف</label>
+                    <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("الوصف")</label>
                     <InputTextArea @bind-Value="Description" rows="3" class="w-full text-gray-700 rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                 </div>
                 
@@ -116,9 +117,9 @@
                 {
                     <div class="mt-6">
                         <h4 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
-                            مواصفات المنتج
+                            @Lang.T("مواصفات المنتج")
                             <span class="text-sm text-red-500 dark:text-red-400">
-                                (يجب إدخال القيم المطلوبة)
+                                (@Lang.T("يجب إدخال القيم المطلوبة"))
                             </span>
                         </h4>
                         
@@ -142,13 +143,13 @@
                                             <input type="text" 
                                                    value="@(specification?.Value ?? string.Empty)"
                                                    @onchange="@(e => UpdateSpecificationValue(template.Name, e.Value?.ToString() ?? string.Empty, template.Unit, template.DisplayOrder))"
-                                                   placeholder="أدخل قيمة : @template.Name"
+                                                   placeholder="@Lang.T("أدخل قيمة : {template.Name}").Replace("{template.Name}", template.Name)"
                                                    class="w-full text-gray-700 rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                                         </div>
                                         <div>
                                             @if (!string.IsNullOrEmpty(template.Unit))
                                             {
-                                                <span class="text-sm text-gray-500 dark:text-gray-400">الوحدة: @template.Unit</span>
+                                                <span class="text-sm text-gray-500 dark:text-gray-400">@Lang.T("الوحدة:") @template.Unit</span>
                                             }
                                         </div>
                                     </div>
@@ -157,14 +158,14 @@
                         }
                         else
                         {
-                            <p class="text-sm text-gray-500 dark:text-gray-400">لا توجد قوالب مواصفات لهذه الفئة</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">@Lang.T("لا توجد قوالب مواصفات لهذه الفئة")</p>
                         }
                     </div>
                 }
                 
                 <div class="mt-4">
                     
-                    <h4 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">صور المنتج</h4>
+                    <h4 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">@Lang.T("صور المنتج")</h4>
                     
                     <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                         <label for="product-images"
@@ -177,7 +178,7 @@
                                 {
                                     <div class="mt-2">
                                         <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                            تم اختيار (@selectedImagesDto.Count) صور جديدة
+                                            @Lang.T("تم اختيار ({count}) صور جديدة").Replace("{count}", selectedImagesDto.Count.ToString())
                                         </p>
                                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 lg:grid-cols-9 gap-4">
                                             @foreach (var image in selectedImagesDto)
@@ -196,11 +197,11 @@
                                     <i class="mx-auto fa-regular fa-images text-8xl text-gray-400 dark:text-gray-500"></i>
                                     <div class="flex justify-center text-sm text-gray-600 dark:text-gray-400">
                                         <span class="font-medium text-green-600 hover:text-green-500 dark:text-green-400 dark:hover:text-green-300">
-                                            اختر صور المنتج
+                                            @Lang.T("اختر صور المنتج")
                                         </span>
                                     </div>
                                     <p class="text-xs text-gray-500 dark:text-gray-400">
-                                        PNG, JPG, GIF حتى 15MB للصورة
+                                        @Lang.T("PNG, JPG, GIF حتى 15MB للصورة")
                                     </p>
                                 }
                             </div>
@@ -215,7 +216,7 @@
                     {
                         <div class="mt-2">
                             <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                الصور الجديدة المحددة (@selectedImagesDto.Count):
+                                @Lang.T("الصور الجديدة المحددة ({count}):").Replace("{count}", selectedImagesDto.Count.ToString())
                             </p>
                             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                                 @foreach (var file in selectedImagesDto)
@@ -245,7 +246,7 @@
                 {
                     <div class="mt-6">
                         <label class="mb-2 block text-sm font-semibold text-gray-800 dark:text-gray-200">
-                            الصور الحالية (@editingProduct.Images.Count)
+                            @Lang.T("الصور الحالية") (@editingProduct.Images.Count)
                         </label>
 
                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
@@ -268,14 +269,14 @@
                         @if (selectedImagesDto.Any() || editingProduct.Images.Any())
                         {
                             <p class="mt-4 text-sm text-gray-600 dark:text-gray-400 text-center">
-                                إجمالي الصور: @(editingProduct.Images.Count + selectedImagesDto.Count)
+                                @Lang.T("إجمالي الصور:") @(editingProduct.Images.Count + selectedImagesDto.Count)
                             </p>
                         }
                     </div>
                 }
 
                 <div class="mt-8 border-t pt-6 border-gray-200 dark:border-gray-700">
-                    <h4 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">فيديوهات المنتج</h4>
+                    <h4 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">@Lang.T("فيديوهات المنتج")</h4>
                     
                     <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                         <label for="product-videos"
@@ -288,7 +289,7 @@
                                 {
                                     <div class="mt-2">
                                         <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                            تم اختيار (@selectedVideosDto.Count) فيديوهات جديدة
+                                            @Lang.T("تم اختيار ({count}) فيديوهات جديدة").Replace("{count}", selectedVideosDto.Count.ToString())
                                         </p>
                                     </div>
                                 }
@@ -297,11 +298,11 @@
                                     <i class="mx-auto fa-solid fa-film text-8xl text-gray-400 dark:text-gray-500"></i>
                                     <div class="flex justify-center text-sm text-gray-600 dark:text-gray-400">
                                         <span class="font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300">
-                                            اختر فيديوهات المنتج
+                                            @Lang.T("اختر فيديوهات المنتج")
                                         </span>
                                     </div>
                                     <p class="text-xs text-gray-500 dark:text-gray-400">
-                                        MP4, WebM, OGG حتى 512MB للفيديو
+                                        @Lang.T("MP4, WebM, OGG حتى 512MB للفيديو")
                                     </p>
                                 }
                             </div>
@@ -317,7 +318,7 @@
                     {
                         <div class="mt-2">
                              <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                الفيديوهات الجديدة المحددة (@selectedVideosDto.Count):
+                                @Lang.T("الفيديوهات الجديدة المحددة ({count}):").Replace("{count}", selectedVideosDto.Count.ToString())
                             </p>
                             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                                 @foreach (var file in selectedVideosDto)
@@ -346,7 +347,7 @@
                     {
                         <div class="mt-6">
                             <label class="mb-2 block text-sm font-semibold text-gray-800 dark:text-gray-200">
-                                الفيديوهات الحالية (@editingProduct.Videos.Count)
+                                @Lang.T("الفيديوهات الحالية") (@editingProduct.Videos.Count)
                             </label>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -368,7 +369,7 @@
 
                      <!-- YouTube Videos Section -->
                     <div class="mt-6 border-t pt-6 border-gray-200 dark:border-gray-700">
-                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">أضف رابط فيديو يوتيوب</label>
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("أضف رابط فيديو يوتيوب")</label>
                         <div class="flex gap-2">
                             <input type="text" 
                                    @bind="newYouTubeUrl" 
@@ -377,7 +378,7 @@
                             <button type="button" 
                                     @onclick="AddYouTubeUrl"
                                     class="rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-800">
-                                إضافة
+                                @Lang.T("إضافة")
                             </button>
                         </div>
 
@@ -385,7 +386,7 @@
                         @if (youTubeUrls.Any() || newYouTubeUrls.Any())
                         {
                             <div class="mt-4">
-                                <h5 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">روابط فيديو يوتيوب الجديدة:</h5>
+                                <h5 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">@Lang.T("روابط فيديو يوتيوب الجديدة:")</h5>
                                 <ul class="space-y-2">
                                     @foreach (var url in (editingProduct != null ? newYouTubeUrls : youTubeUrls))
                                     {
@@ -406,7 +407,7 @@
                         @if (editingProduct?.Videos?.Any(v => v.Type == ECommerceApp.Domain.Entities.VideoType.YouTube) == true)
                         {
                             <div class="mt-6">
-                                <h5 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">فيديوهات يوتيوب الحالية:</h5>
+                                <h5 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">@Lang.T("فيديوهات يوتيوب الحالية:")</h5>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                                     @foreach (var video in editingProduct.Videos.Where(v => v.Type == ECommerceApp.Domain.Entities.VideoType.YouTube))
                                     {
@@ -433,16 +434,16 @@
                 
                 <div class="mt-6 flex justify-end space-x-2">
                     <button type="button" @onclick="CancelAddForm" class="rounded-md bg-gray-200 px-4 py-2 text-gray-600 hover:bg-gray-300 dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
-                        إلغاء
+                        @Lang.T("إلغاء")
                     </button>
                     <button type="submit" disabled="@isSubmitting" class="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-700 dark:hover:bg-blue-800">
                         @if (isSubmitting)
                         {
-                            <span>جاري الحفظ...</span>
+                            <span>@Lang.T("جاري الحفظ...")</span>
                         }
                         else
                         {
-                            <span>@(editingProduct != null ? "تحديث" : "إضافة")</span>
+                            <span>@(editingProduct != null ? Lang.T("تحديث") : Lang.T("إضافة"))</span>
                         }
                     </button>
                 </div>
@@ -454,7 +455,7 @@
     {
         <div class="py-8 text-center">
             <div class="inline-block h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600"></div>
-            <p class="mt-2 text-gray-600 dark:text-gray-400">جاري تحميل المنتجات...</p>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">@Lang.T("جاري تحميل المنتجات...")</p>
         </div>
     }
     else if (products?.Items?.Any() == true)
@@ -463,13 +464,13 @@
             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead class="bg-gray-50 dark:bg-gray-900">
                     <tr>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">الصورة</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">اسم المنتج</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">الفئة</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">السعر</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">الكمية</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">الحالة</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">الإجراءات</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("الصورة")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("اسم المنتج")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("الفئة")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("السعر")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("الكمية")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("الحالة")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("الإجراءات")</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
@@ -484,7 +485,7 @@
                                 else
                                 {
                                     <div class="flex h-12 w-12 items-center justify-center rounded bg-gray-200 dark:bg-gray-600">
-                                        <span class="text-xs text-gray-400">لا توجد صورة</span>
+                                        <span class="text-xs text-gray-400">@Lang.T("لا توجد صورة")</span>
                                     </div>
                                 }
                             </td>
@@ -508,21 +509,21 @@
                                     {
                                         <span class="inline-flex items-center rounded-full bg-red-100 px-2 py-1 text-xs font-medium text-red-800 dark:bg-red-900 dark:text-red-200">
                                             <i class="ml-2 fa-solid fa-triangle-exclamation"></i>
-                                            مخزون منخفض
+                                            @Lang.T("مخزون منخفض")
                                         </span>
                                     }
                                     else if (product.StockQuantity <= stockAlterQuantity)
                                     {
                                         <span class="inline-flex items-center rounded-full bg-yellow-100 px-2 py-1 text-xs font-medium text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
                                             <i class="ml-2 fa-solid fa-circle-exclamation"></i>
-                                            تحذير
+                                            @Lang.T("تحذير")
                                         </span>
                                     }
                                 </div>
                             </td>
                             <td class="whitespace-nowrap px-4 py-4">
                                 <span class="@(product.IsAvailable ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800") inline-flex rounded-full px-2 text-xs font-semibold leading-5">
-                                    @(product.IsAvailable ? "متاح" : "غير متاح")
+                                    @(product.IsAvailable ? Lang.T("متاح") : Lang.T("غير متاح"))
                                 </span>
                             </td>
                             <td class="space-x-2 whitespace-nowrap px-6 py-4 text-sm font-medium">
@@ -543,31 +544,31 @@
                 <div class="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6 dark:border-gray-700 dark:bg-gray-800">
                     <div class="flex flex-1 justify-between sm:hidden">
                         <button @onclick="PreviousPage" disabled="@(!products.HasPreviousPage)" class="relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">
-                            السابق
+                            @Lang.T("السابق")
                         </button>
                         <button @onclick="NextPage" disabled="@(!products.HasNextPage)" class="relative ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">
-                            التالي
+                            @Lang.T("التالي")
                         </button>
                     </div>
                     <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
                         <div>
                             <p class="text-sm text-gray-700 dark:text-gray-300">
-                                عرض <span class="font-medium">@((products.PageIndex - 1) * pageSize + 1)</span> إلى <span class="font-medium">@Math.Min(products.PageIndex * pageSize, products.TotalCount)</span> من <span class="font-medium">@products.TotalCount</span> منتج
+                                @Lang.T("عرض") <span class="font-medium">@((products.PageIndex - 1) * pageSize + 1)</span> @Lang.T("إلى") <span class="font-medium">@Math.Min(products.PageIndex * pageSize, products.TotalCount)</span> @Lang.T("من") <span class="font-medium">@products.TotalCount</span> @Lang.T("منتج")
                             </p>
                         </div>
                         <div>
                             <nav class="relative z-0 inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
                                 <button @onclick="GoToFirstPage" disabled="@(!products.HasPreviousPage)" class="relative inline-flex items-center rounded-l-md border border-gray-300 bg-white px-2 py-2 text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50">
-                                    الأول
+                                    @Lang.T("الأول")
                                 </button>
                                 <button @onclick="PreviousPage" disabled="@(!products.HasPreviousPage)" class="relative inline-flex items-center border border-gray-300 bg-white px-2 py-2 text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50">
-                                    السابق
+                                    @Lang.T("السابق")
                                 </button>
                                 <button @onclick="NextPage" disabled="@(!products.HasNextPage)" class="relative inline-flex items-center border border-gray-300 bg-white px-2 py-2 text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50">
-                                    التالي
+                                    @Lang.T("التالي")
                                 </button>
                                 <button @onclick="GoToLastPage" disabled="@(!products.HasNextPage)" class="relative inline-flex items-center rounded-r-md border border-gray-300 bg-white px-2 py-2 text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50">
-                                    الأخير
+                                    @Lang.T("الأخير")
                                 </button>
                             </nav>
                         </div>
@@ -579,7 +580,7 @@
     else
     {
         <div class="py-8 text-center text-gray-500 dark:text-gray-400">
-            لا توجد منتجات متاحة
+            @Lang.T("لا توجد منتجات متاحة")
         </div>
     }
 </div>
@@ -775,7 +776,7 @@
         }
         else
         {
-            message = result.Message;
+            message = Lang.Display(result.Message);
             isSuccess = false;
         }
         isLoading = false;
@@ -800,20 +801,20 @@
         {
             if (!allowedImageTypes.Contains(file.ContentType.ToLower()))
             {
-                imageError = "يُسمح فقط بملفات الصور (JPG, PNG, GIF)";
+                imageError = Lang.T("يُسمح فقط بملفات الصور (JPG, PNG, GIF)");
                 return;
             }
 
             var extension = Path.GetExtension(file.Name).ToLower();
             if (!allowedExtensions.Contains(extension))
             {
-                imageError = "يُسمح فقط بملفات الصور (JPG, PNG, GIF)";
+                imageError = Lang.T("يُسمح فقط بملفات الصور (JPG, PNG, GIF)");
                 return;
             }
 
             if (file.Size > maxFileSize)
             {
-                imageError = $"حجم الملف {file.Name} كبير جداً. الحد الأقصى 150 ميجابايت";
+                imageError = Lang.T("حجم الملف {file.Name} كبير جداً. الحد الأقصى 150 ميجابايت").Replace("{file.Name}", file.Name);
                 return;
             }
 
@@ -841,20 +842,20 @@
         {
             if (!allowedVideoTypes.Contains(file.ContentType.ToLower()))
             {
-                videoError = "يُسمح فقط بملفات الفيديو (MP4, WebM, OGG)";
+                videoError = Lang.T("يُسمح فقط بملفات الفيديو (MP4, WebM, OGG)");
                 return;
             }
 
             var extension = Path.GetExtension(file.Name).ToLower();
             if (!allowedVideoExtensions.Contains(extension))
             {
-                videoError = "يُسمح فقط بملفات الفيديو (MP4, WebM, OGG)";
+                videoError = Lang.T("يُسمح فقط بملفات الفيديو (MP4, WebM, OGG)");
                 return;
             }
 
             if (file.Size > maxVideoSize)
             {
-                videoError = $"حجم الملف {file.Name} كبير جداً. الحد الأقصى 512 ميجابايت";
+                videoError = Lang.T("حجم الملف {file.Name} كبير جداً. الحد الأقصى 512 ميجابايت").Replace("{file.Name}", file.Name);
                 return;
             }
 
@@ -1010,7 +1011,7 @@
                     if (specificationTemplates.First(f => f.Name == specification.Name).IsRequired 
                         && string.IsNullOrWhiteSpace(specification.Value))
                     {
-                        message = "يجب إدخال القيمة لكل للمواصفات المطلوبة";
+                        message = Lang.T("يجب إدخال القيمة لكل للمواصفات المطلوبة");
                         isSuccess = false;
                         return;
                     }
@@ -1020,13 +1021,13 @@
             if (editingProduct != null)
             {
                 // Update existing product
-                // التحقق من وجود صور (حالية أو جديدة)
+                // التحقق @Lang.T("من") وجود صور (حالية أو جديدة)
                 bool hasCurrentImages = editingProduct.Images?.Any() == true;
                 bool hasNewImages = selectedImagesDto.Any();
                 
                 if (!hasCurrentImages && !hasNewImages)
                 {
-                    imageError = "يجب أن يحتوي المنتج على صورة واحدة على الأقل";
+                    imageError = Lang.T("يجب أن يحتوي المنتج على صورة واحدة على الأقل");
                     return;
                 }
                 
@@ -1050,14 +1051,14 @@
                 
                 if (result.Success)
                 {
-                    message = "تم تحديث المنتج بنجاح";
+                    message = Lang.T("تم تحديث المنتج بنجاح");
                     isSuccess = true;
                     CancelAddForm();
                     await LoadProducts();
                 }
                 else
                 {
-                    message = result.Message;
+                    message = Lang.Display(result.Message);
                     isSuccess = false;
                 }
             }
@@ -1066,13 +1067,13 @@
                 // Create new product
                 if (!selectedImagesDto.Any())
                 {
-                    imageError = "يجب إضافة صورة واحدة على الأقل للمنتج";
+                    imageError = Lang.T("يجب إضافة صورة واحدة على الأقل للمنتج");
                     return;
                 }
                 
                 if (GetSelectedCategoryId() == Guid.Empty)
                 {
-                    message = "يجب اختيار تصنيف للمنتج";
+                    message = Lang.T("يجب اختيار تصنيف للمنتج");
                     isSuccess = false;
                     return;
                 }
@@ -1083,14 +1084,14 @@
                 
                 if (result.Success)
                 {
-                    message = "تم إضافة المنتج بنجاح";
+                    message = Lang.T("تم إضافة المنتج بنجاح");
                     isSuccess = true;
                     CancelAddForm();
                     await LoadProducts();
                 }
                 else
                 {
-                    message = result.Message;
+                    message = Lang.Display(result.Message);
                     isSuccess = false;
                 }
             }
@@ -1103,18 +1104,18 @@
 
     private async Task DeleteProduct(Guid productId)
     {
-        if (await JSRuntime.InvokeAsync<bool>("confirm", "هل أنت متأكد من حذف هذا المنتج؟"))
+        if (await JSRuntime.InvokeAsync<bool>("confirm", Lang.T("هل أنت متأكد من حذف هذا المنتج؟")))
         {
             var result = await ProductService.DeleteAsync(productId);
             if (result.Success)
             {
-                message = "تم حذف المنتج بنجاح";
+                message = Lang.T("تم حذف المنتج بنجاح");
                 isSuccess = true;
                 await LoadProducts();
             }
             else
             {
-                message = result.Message;
+                message = Lang.Display(result.Message);
                 isSuccess = false;
             }
         }
@@ -1206,7 +1207,7 @@
             }
             catch (Exception ex)
             {
-                message = $"خطأ في تحميل قوالب المواصفات: {ex.Message}";
+                message = Lang.T("خطأ في تحميل قوالب المواصفات: {ex.Message}").Replace("{ex.Message}", ex.Message);
                 isSuccess = false;
             }
         }

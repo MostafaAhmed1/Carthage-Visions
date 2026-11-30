@@ -1,0 +1,32 @@
+@* Session-backed language switch. It never writes lang or dir; the shell writer
+   does that after the signed session response and the full reload below. *@
+@inject IAdminLanguageService Lang
+@inject NavigationManager Navigation
+
+<div class="inline-flex items-center gap-1 rounded-full border border-brass-deep/40 bg-ink/5 p-1" role="group" aria-label="@Lang.T("a11y.languageSwitch")">
+    @foreach (var option in new[] { "ar", "en" })
+    {
+        var active = option == Lang.Lang;
+        <button type="button"
+                data-cv-lang-switch="@option"
+                @onclick="() => SelectAsync(option)"
+                class="rounded-full px-3 py-1 text-xs font-semibold transition @(active ? "bg-ink text-ivory" : "text-ink hover:bg-ink/10")"
+                aria-pressed="@active">
+            @Lang.T(option == "ar" ? "meta.langNameAr" : "meta.langNameEn")
+        </button>
+    }
+</div>
+
+@code {
+    private async Task SelectAsync(string lang)
+    {
+        if (lang == Lang.Lang) return;
+
+        var changed = await Lang.SetLanguageAsync(lang);
+        if (changed)
+        {
+            // A full reload lets wwwroot/index.html re-derive dir from the row.
+            Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+        }
+    }
+}

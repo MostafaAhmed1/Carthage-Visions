@@ -17,7 +17,7 @@ const BADGE_CLASSES = {
   Pending: 'border-brass/40 bg-brass/10 text-brass-deep',
   Processing: 'border-blue-500/30 bg-blue-500/10 text-blue-700',
   Shipped: 'border-indigo-500/30 bg-indigo-500/10 text-indigo-700',
-  Delivered: 'border-green/30 bg-green/10 text-green',
+  Delivered: 'border-brass-deep/30 bg-brass-deep/10 text-brass-deep',
   Cancelled: 'border-terracotta/30 bg-terracotta/10 text-terracotta',
   PaymentFailed: 'border-rose-500/30 bg-rose-500/10 text-rose-700',
 }

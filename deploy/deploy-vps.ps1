@@ -62,6 +62,13 @@ $remote = @'
 set -e
 REMOTE_DIR=/var/www/carthage-visions
 cd "$REMOTE_DIR"
+
+# The uploaded tree is authoritative. Remove stale files from earlier builds
+# (deleted pages must not survive in the next publish), while preserving only
+# the uploaded environment file and persistent deployment data.
+find "$REMOTE_DIR" -mindepth 1 -maxdepth 1 ! -name '.env.production' ! -name 'deploy' -exec rm -rf {} +
+find "$REMOTE_DIR/deploy" -mindepth 1 -maxdepth 1 ! -name 'data' -exec rm -rf {} +
+
 tar -xzf /tmp/carthage-visions-src.tgz -C "$REMOTE_DIR"
 
 # Remove a stale project name left by an earlier failed deploy, then recreate the stack.
@@ -90,6 +97,12 @@ fi
 if [ "$DB_EXISTS" != "1" ] || [ "$TABLE_COUNT" = "0" ]; then
   docker exec -i "$DB_CONTAINER" sh -c '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C -i /dev/stdin' < "$REMOTE_DIR/deploy/schema.sql"
 fi
+
+# Existing databases need the Sessions table too; this script is idempotent.
+docker exec -i "$DB_CONTAINER" sh -c '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C -i /dev/stdin' < "$REMOTE_DIR/deploy/sessions-up.sql"
+
+# Owner notification settings are additive and safe to reapply.
+docker exec -i "$DB_CONTAINER" sh -c '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C -i /dev/stdin' < "$REMOTE_DIR/deploy/store-settings-email-up.sql"
 
 docker compose --env-file .env.production -f deploy/docker-compose.hostinger.yml up -d --build
 docker compose --env-file .env.production -f deploy/docker-compose.hostinger.yml ps

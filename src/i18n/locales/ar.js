@@ -26,12 +26,15 @@ export default {
     explore: 'استكشف أكثر',
     privacy: 'الخصوصية',
     terms: 'الشروط',
+    store: 'المتجر',
+    dashboard: 'لوحة التحكم',
   },
 
   common: {
     and: 'و',
     whatsapp: 'واتساب',
     call: 'اتصال',
+    requestSurvey: 'اطلب معاينة',
     callNow: 'اتصل الآن',
     whatsappUs: 'راسلنا على واتساب',
     chatWithUs: 'تحدّث معنا',
@@ -545,9 +548,19 @@ export default {
     changeMethod: 'تغيير طريقة الدفع',
     missing: 'رقم العملية غير موجود في الرابط.',
     timeout: 'انتهت مهلة التحقق. راجع طلبك بعد قليل.',
+    whatHappened: 'ماذا حصل',
+    nextStep: 'الخطوة التالية',
     pending: 'ما زالت حالة الدفع قيد التحقق.',
     noAutoRetry: 'لا نعيد محاولة الدفع تلقائياً؛ راجع الطلب لتقرر الخطوة التالية.',
     retry: 'إعادة التحقق',
+  },
+
+  receipt: {
+    whatHappened: 'ماذا حصل',
+    order: 'رقم الطلب',
+    reference: 'المرجع',
+    time: 'الوقت',
+    nextStep: 'الخطوة التالية',
   },
 
   payments: {

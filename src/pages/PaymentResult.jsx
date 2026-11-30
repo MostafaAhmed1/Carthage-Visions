@@ -5,6 +5,7 @@ import Seo from '../components/layout/Seo'
 import ErrorBoundary from '../components/layout/ErrorBoundary'
 import Container from '../components/ui/Container'
 import Button from '../components/ui/Button'
+import ActionReceipt from '../components/cta/ActionReceipt'
 import { verifyPayment } from '../api/payments'
 import { formatPrice } from '../utils/currency'
 import { paths } from '../lib/paths'
@@ -127,7 +128,7 @@ export default function PaymentResult() {
               <span
                 className={`mx-auto grid h-12 w-12 place-items-center rounded-full text-xl ${
                   status === 'success'
-                    ? 'bg-green/10 text-green'
+                    ? 'bg-brass-deep/10 text-brass-deep'
                     : 'bg-terracotta/10 text-terracotta'
                 }`}
                 aria-hidden="true"
@@ -140,36 +141,14 @@ export default function PaymentResult() {
               </p>
 
               {status === 'success' && payment && (
-                <dl className="mt-8 space-y-3 border-t border-ink/10 pt-6 text-start text-sm">
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-ink/60">{t('paymentResult.order')}</dt>
-                    <dd dir="ltr" className="font-medium text-ink">
-                      {payment.orderId}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-ink/60">{t('paymentResult.amount')}</dt>
-                    <dd dir="ltr" className="font-medium text-ink">
-                      {formatPrice(payment.amount, lang, payment.currency)}
-                    </dd>
-                  </div>
-                  {payment.transactionId && (
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-ink/60">{t('paymentResult.reference')}</dt>
-                      <dd dir="ltr" className="font-medium text-ink">
-                        {payment.transactionId}
-                      </dd>
-                    </div>
-                  )}
-                  {paidAt && (
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-ink/60">{t('paymentResult.time')}</dt>
-                      <dd dir="ltr" className="font-medium text-ink">
-                        {paidAt}
-                      </dd>
-                    </div>
-                  )}
-                </dl>
+                <ActionReceipt
+                  orderId={payment.orderId}
+                  amount={formatPrice(payment.amount, lang, payment.currency)}
+                  reference={payment.transactionId}
+                  time={paidAt}
+                  happened={t('paymentResult.successTitle')}
+                  nextStep={t('paymentResult.noAutoRetry')}
+                />
               )}
 
               <div className="mt-8 flex flex-wrap justify-center gap-3">

@@ -228,7 +228,7 @@ export default function DirectTransfer() {
               </div>
 
               {submitted && (
-                <div className="mt-6 rounded-card border border-green/30 bg-green/5 p-6">
+                <div className="mt-6 rounded-card border border-brass-deep/30 bg-brass-deep/5 p-6">
                   <h2 className="font-display text-lg text-ink">{t('directTransfer.successTitle')}</h2>
                   <p className="mt-2 text-sm leading-relaxed text-ink/65">{t('directTransfer.successBody')}</p>
                   <p className="mt-4 text-xs text-ink/60">

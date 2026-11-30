@@ -2,12 +2,13 @@
 @inject ITokenStorageService TokenStorage
 @inject NavigationManager Navigation
 @inject IJSRuntime JSRuntime
+@inject IAdminLanguageService Lang
 
 @if (isLoading)
 {
     <div class="flex justify-center items-center min-h-screen">
         <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500"></div>
-        <span class="ml-3 text-lg">جاري التحقق من صحة الجلسة...</span>
+        <span class="ml-3 text-lg">@Lang.T("جاري التحقق من صحة الجلسة...")</span>
     </div>
 }
 else if (isAuthenticated)
@@ -20,15 +21,15 @@ else
         <div class="max-w-md w-full space-y-8">
             <div class="text-center">
                 <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
-                    الوصول مرفوض
+                    @Lang.T("الوصول مرفوض")
                 </h2>
                 <p class="mt-2 text-sm text-gray-600">
-                    يجب تسجيل الدخول للوصول إلى هذه الصفحة
+                    @Lang.T("يجب تسجيل الدخول للوصول إلى هذه الصفحة")
                 </p>
                 <div class="mt-6">
                     <button @onclick="RedirectToLogin" 
                             class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
-                        تسجيل الدخول
+                        @Lang.T("تسجيل الدخول")
                     </button>
                 </div>
             </div>

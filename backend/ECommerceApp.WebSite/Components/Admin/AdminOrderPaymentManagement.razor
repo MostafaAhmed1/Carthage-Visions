@@ -3,13 +3,14 @@
 @using ECommerceApp.WebSite.Services.Orders
 @using System.Globalization
 @inject IOrderClientService OrderService
+@inject IAdminLanguageService Lang
 
 <div class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm">
     <div class="flex justify-between items-center mb-6">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white">إدارة حالة الدفع للطلبات</h2>
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white">@Lang.T("إدارة حالة الدفع للطلبات")</h2>
         <button @onclick="LoadOrders" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">
             <i class="fas fa-sync-alt ml-2"></i>
-            تحديث القائمة
+            @Lang.T("تحديث القائمة")
         </button>
     </div>
 
@@ -17,7 +18,7 @@
     {
         <div class="flex justify-center items-center h-32">
             <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-            <span class="ml-3">جاري التحميل...</span>
+            <span class="ml-3">@Lang.T("جاري التحميل...")</span>
         </div>
     }
     else if (orders?.Any() == true)
@@ -26,35 +27,35 @@
         <div class="mb-6 flex flex-wrap gap-4">
             <select @bind="selectedPaymentStatus" @bind:after="FilterOrders"
                     class="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 dark:text-white text-gray-900">
-                <option value="">جميع حالات الدفع</option>
-                <option value="@PaymentStatus.Pending">في انتظار الدفع</option>
-                <option value="@PaymentStatus.Processing">جاري المعالجة</option>
-                <option value="@PaymentStatus.Completed">تم الدفع</option>
-                <option value="@PaymentStatus.Failed">فشل الدفع</option>
+                <option value="">@Lang.T("جميع حالات الدفع")</option>
+                <option value="@PaymentStatus.Pending">@Lang.T("في انتظار الدفع")</option>
+                <option value="@PaymentStatus.Processing">@Lang.T("جاري المعالجة")</option>
+                <option value="@PaymentStatus.Completed">@Lang.T("تم الدفع")</option>
+                <option value="@PaymentStatus.Failed">@Lang.T("فشل الدفع")</option>
             </select>
             
             <select @bind="selectedOrderStatus" @bind:after="FilterOrders"
                     class="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800 dark:text-white text-gray-900">
-                <option value="">جميع حالات الطلب</option>
-                <option value="@OrderStatus.Pending">في الانتظار</option>
-                <option value="@OrderStatus.Processing">قيد المعالجة</option>
-                <option value="@OrderStatus.Shipped">تم الشحن</option>
-                <option value="@OrderStatus.Delivered">تم التسليم</option>
+                <option value="">@Lang.T("جميع حالات الطلب")</option>
+                <option value="@OrderStatus.Pending">@Lang.T("في الانتظار")</option>
+                <option value="@OrderStatus.Processing">@Lang.T("قيد المعالجة")</option>
+                <option value="@OrderStatus.Shipped">@Lang.T("تم الشحن")</option>
+                <option value="@OrderStatus.Delivered">@Lang.T("تم التسليم")</option>
             </select>
         </div>
 
-        <!-- جدول الطلبات -->
+        <!-- جدول ال@Lang.T("طلب")ات -->
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead class="bg-gray-50 dark:bg-gray-700">
                     <tr>
-                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">رقم الطلب</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">العميل</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">المبلغ</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">حالة الطلب</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">حالة الدفع</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">طريقة الدفع</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">التاريخ</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("رقم الطلب")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("العميل")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("المبلغ")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("حالة الطلب")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("حالة الدفع")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("طريقة الدفع")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("التاريخ")</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
@@ -100,7 +101,7 @@
     {
         <div class="text-center py-12">
             <i class="fas fa-receipt text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
-            <p class="text-gray-500 dark:text-gray-400 text-lg">لا توجد طلبات حاليًا</p>
+            <p class="text-gray-500 dark:text-gray-400 text-lg">@Lang.T("لا توجد طلبات حاليًا")</p>
         </div>
     }
 </div>
@@ -169,13 +170,13 @@
     {
         return status switch
         {
-            PaymentStatus.Pending => "في انتظار الدفع",
-            PaymentStatus.Processing => "جاري المعالجة",
-            PaymentStatus.Completed => "تم الدفع",
-            PaymentStatus.Failed => "فشل الدفع",
-            PaymentStatus.Refunded => "تم الاسترداد",
-            PaymentStatus.Cancelled => "ملغي",
-            _ => "غير محدد"
+            PaymentStatus.Pending => Lang.T("في انتظار الدفع"),
+            PaymentStatus.Processing => Lang.T("جاري المعالجة"),
+            PaymentStatus.Completed => Lang.T("تم الدفع"),
+            PaymentStatus.Failed => Lang.T("فشل الدفع"),
+            PaymentStatus.Refunded => Lang.T("تم الاسترداد"),
+            PaymentStatus.Cancelled => Lang.T("ملغي"),
+            _ => Lang.T("غير محدد")
         };
     }
 
@@ -197,11 +198,11 @@
     {
         return method switch
         {
-            PaymentMethod.CreditCard => "بطاقة ائتمان",
+            PaymentMethod.CreditCard => Lang.T("بطاقة ائتمان"),
             PaymentMethod.AmwalPay => "AmwalPay",
-            PaymentMethod.DirectTransfer => "تحويل مباشر",
-            PaymentMethod.CashOnDelivery => "الدفع عند الاستلام",
-            _ => "غير محدد"
+            PaymentMethod.DirectTransfer => Lang.T("تحويل مباشر"),
+            PaymentMethod.CashOnDelivery => Lang.T("الدفع عند الاستلام"),
+            _ => Lang.T("غير محدد")
         };
     }
 
@@ -209,12 +210,12 @@
     {
         return status switch
         {
-            OrderStatus.Pending => "في الانتظار",
-            OrderStatus.Processing => "قيد المعالجة",
-            OrderStatus.Shipped => "تم الشحن",
-            OrderStatus.Delivered => "تم التسليم",
-            OrderStatus.Cancelled => "ملغي",
-            _ => "غير محدد"
+            OrderStatus.Pending => Lang.T("في الانتظار"),
+            OrderStatus.Processing => Lang.T("قيد المعالجة"),
+            OrderStatus.Shipped => Lang.T("تم الشحن"),
+            OrderStatus.Delivered => Lang.T("تم التسليم"),
+            OrderStatus.Cancelled => Lang.T("ملغي"),
+            _ => Lang.T("غير محدد")
         };
     }
 

@@ -1,10 +1,11 @@
 @using ECommerceApp.WebSite.Services.ImageCleanup
 @inject IImageCleanupClientService ImageCleanupService
 @inject IJSRuntime JSRuntime
+@inject IAdminLanguageService Lang
 
 <div class="bg-white rounded-lg shadow-md p-6">
     <div class="flex items-center justify-between mb-6">
-        <h2 class="text-2xl font-bold text-gray-800">إدارة الصور</h2>
+        <h2 class="text-2xl font-bold text-gray-800">@Lang.T("إدارة الصور")</h2>
         <button @onclick="RefreshData" 
                 class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors"
                 disabled="@isLoading">
@@ -15,12 +16,12 @@
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    جاري التحديث...
+                    @Lang.T("جاري التحديث...")
                 </span>
             }
             else
             {
-                <span>تحديث البيانات</span>
+                <span>@Lang.T("تحديث البيانات")</span>
             }
         </button>
     </div>
@@ -30,19 +31,19 @@
         <!-- معلومات التخزين -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                <div class="text-blue-600 text-sm font-medium">إجمالي الملفات</div>
+                <div class="text-blue-600 text-sm font-medium">@Lang.T("إجمالي الملفات")</div>
                 <div class="text-2xl font-bold text-blue-800">@storageInfo.TotalFiles</div>
             </div>
             <div class="bg-red-50 p-4 rounded-lg border border-red-200">
-                <div class="text-red-600 text-sm font-medium">الصور غير المرتبطة</div>
+                <div class="text-red-600 text-sm font-medium">@Lang.T("الصور غير المرتبطة")</div>
                 <div class="text-2xl font-bold text-red-800">@storageInfo.OrphanedFiles</div>
             </div>
             <div class="bg-green-50 p-4 rounded-lg border border-green-200">
-                <div class="text-green-600 text-sm font-medium">إجمالي المساحة</div>
+                <div class="text-green-600 text-sm font-medium">@Lang.T("إجمالي المساحة")</div>
                 <div class="text-2xl font-bold text-green-800">@storageInfo.TotalSizeMB.ToString("F2") MB</div>
             </div>
             <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
-                <div class="text-yellow-600 text-sm font-medium">المساحة القابلة للتوفير</div>
+                <div class="text-yellow-600 text-sm font-medium">@Lang.T("المساحة القابلة للتوفير")</div>
                 <div class="text-2xl font-bold text-yellow-800">@storageInfo.PotentialSavingsMB.ToString("F2") MB</div>
             </div>
         </div>
@@ -50,27 +51,27 @@
 
     @if (orphanedImages != null && orphanedImages.Images.Any())
     {
-        <!-- قائمة الصور غير المرتبطة -->
+        <!-- قائمة @Lang.T("الصور غير المرتبطة") -->
         <div class="mb-6">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-semibold text-gray-700">الصور غير المرتبطة (@orphanedImages.Count)</h3>
+                <h3 class="text-lg font-semibold text-gray-700">@Lang.T("الصور غير المرتبطة") (@orphanedImages.Count)</h3>
                 <button @onclick="CleanupImages" 
                         class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors"
                         disabled="@isLoading">
                     @if (isLoading)
                     {
-                        <span>جاري الحذف...</span>
+                        <span>@Lang.T("جاري الحذف...")</span>
                     }
                     else
                     {
-                        <span>حذف جميع الصور غير المرتبطة</span>
+                        <span>@Lang.T("حذف جميع الصور غير المرتبطة")</span>
                     }
                 </button>
             </div>
             
             <div class="bg-gray-50 rounded-lg p-4 max-h-60 overflow-y-auto">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                    @foreach (var image in orphanedImages.Images.Take(50)) // عرض أول 50 صورة فقط
+                    @foreach (var image in orphanedImages.Images.Take(50)) // @Lang.T("عرض") أول 50 صورة فقط
                     {
                         <div class="text-sm text-gray-600 p-2 bg-white rounded border">
                             @image
@@ -80,7 +81,7 @@
                 @if (orphanedImages.Images.Count > 50)
                 {
                     <div class="text-center mt-4 text-gray-500">
-                        ... و @(orphanedImages.Images.Count - 50) صورة أخرى
+                        @Lang.T("... و {count} صورة أخرى").Replace("{count}", (orphanedImages.Images.Count - 50).ToString())
                     </div>
                 }
             </div>
@@ -93,7 +94,7 @@
                 <svg class="w-5 h-5 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
                 </svg>
-                <span class="text-green-700 font-medium">ممتاز! لا توجد صور غير مرتبطة</span>
+                <span class="text-green-700 font-medium">@Lang.T("ممتاز! لا توجد صور غير مرتبطة")</span>
             </div>
         </div>
     }
@@ -136,7 +137,7 @@
         }
         catch (Exception ex)
         {
-            message = "حدث خطأ أثناء تحديث البيانات";
+            message = Lang.T("حدث خطأ أثناء تحديث البيانات");
             isSuccess = false;
         }
         finally
@@ -152,7 +153,7 @@
             return;
 
         var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", 
-            $"هل أنت متأكد من حذف {orphanedImages.Count} صورة غير مرتبطة؟ هذا الإجراء لا يمكن التراجع عنه.");
+            Lang.T("هل أنت متأكد من حذف {orphanedImages.Count} صورة غير مرتبطة؟ هذا الإجراء لا يمكن التراجع عنه.").Replace("{orphanedImages.Count}", orphanedImages.Count.ToString()));
         
         if (!confirmed)
             return;
@@ -164,18 +165,18 @@
         try
         {
             var result = await ImageCleanupService.CleanupOrphanedImagesAsync();
-            message = result.Message;
+            message = Lang.Display(result.Message);
             isSuccess = result.DeletedCount > 0;
 
             if (isSuccess)
             {
-                // تحديث البيانات بعد الحذف
+                // @Lang.T("تحديث البيانات") بعد الحذف
                 await RefreshData();
             }
         }
         catch (Exception ex)
         {
-            message = "حدث خطأ أثناء حذف الصور";
+            message = Lang.T("حدث خطأ أثناء حذف الصور");
             isSuccess = false;
         }
         finally

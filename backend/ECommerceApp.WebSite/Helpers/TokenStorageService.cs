@@ -2,46 +2,62 @@ using Blazored.LocalStorage;
 
 namespace ECommerceApp.WebSite.Helpers;
 
+/// <summary>
+/// The three token keys are a secondary cache only. They are returned solely
+/// after GET /api/Auth/session confirms the current server-side session row.
+/// </summary>
 public class TokenStorageService : ITokenStorageService
 {
-    private readonly ILocalStorageService _localStorage;
+    private const string AccessTokenKey = "access_token";
+    private const string RefreshTokenKey = "refresh_token";
+    private const string ExpirationKey = "token_expiration";
 
-    public TokenStorageService(ILocalStorageService localStorage)
+    private readonly ILocalStorageService _localStorage;
+    private readonly ISessionStateService _sessionState;
+
+    public TokenStorageService(ILocalStorageService localStorage, ISessionStateService sessionState)
     {
         _localStorage = localStorage;
+        _sessionState = sessionState;
     }
 
     public async Task SaveTokensAsync(string accessToken, string refreshToken, DateTime expiration)
     {
-        await _localStorage.SetItemAsync("access_token", accessToken);
-        await _localStorage.SetItemAsync("refresh_token", refreshToken);
-        await _localStorage.SetItemAsync("token_expiration", expiration);
-
-        Console.WriteLine("Saving tokens to local storage...");
+        await _localStorage.SetItemAsync(AccessTokenKey, accessToken);
+        await _localStorage.SetItemAsync(RefreshTokenKey, refreshToken);
+        await _localStorage.SetItemAsync(ExpirationKey, expiration);
     }
 
     public async Task<(string AccessToken, string RefreshToken, DateTime Expiration)> GetTokensAsync()
     {
-        var accessToken = await _localStorage.GetItemAsync<string>("access_token");
-        var refreshToken = await _localStorage.GetItemAsync<string>("refresh_token");
-        var expiration = await _localStorage.GetItemAsync<DateTime>("token_expiration");
+        var session = await _sessionState.EnsureAsync();
+        if (session is null)
+        {
+            await ClearTokensAsync();
+            return (string.Empty, string.Empty, default);
+        }
+
+        var accessToken = await _localStorage.GetItemAsync<string>(AccessTokenKey) ?? string.Empty;
+        var refreshToken = await _localStorage.GetItemAsync<string>(RefreshTokenKey) ?? string.Empty;
+        var expiration = await _localStorage.GetItemAsync<DateTime>(ExpirationKey);
 
         return (accessToken, refreshToken, expiration);
     }
 
     public async Task ClearTokensAsync()
     {
-        await _localStorage.RemoveItemAsync("access_token");
-        await _localStorage.RemoveItemAsync("refresh_token");
-        await _localStorage.RemoveItemAsync("token_expiration");
+        await _localStorage.RemoveItemAsync(AccessTokenKey);
+        await _localStorage.RemoveItemAsync(RefreshTokenKey);
+        await _localStorage.RemoveItemAsync(ExpirationKey);
+        await _sessionState.InvalidateAsync();
     }
 
     public async Task<bool> IsTokenExpiredAsync()
     {
-        var expiration = await _localStorage.GetItemAsync<DateTime>("token_expiration");
+        var session = await _sessionState.EnsureAsync();
+        if (session is null) return true;
 
-        Console.WriteLine($"Checking if token is expired. {expiration == default || expiration < DateTime.UtcNow}");
-
+        var expiration = await _localStorage.GetItemAsync<DateTime>(ExpirationKey);
         return expiration == default || expiration < DateTime.UtcNow;
     }
 }

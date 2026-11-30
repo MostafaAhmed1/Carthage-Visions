@@ -5,12 +5,13 @@
 @using Microsoft.AspNetCore.Components.Forms
 @inject IUserClientService UserService
 @inject IJSRuntime JSRuntime
+@inject IAdminLanguageService Lang
 
 <div class="container mx-auto px-4 py-6">
     <div class="mb-6 flex items-center justify-between">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white">إدارة المستخدمين</h2>
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white">@Lang.T("إدارة المستخدمين")</h2>
         <button @onclick="ToggleAddForm" class="rounded-md bg-green-600 px-4 py-2 text-white hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800">
-            إضافة مستخدم جديد
+            @Lang.T("إضافة مستخدم جديد")
         </button>
     </div>
 
@@ -25,41 +26,41 @@
     {
         <div class="mb-6 rounded-lg bg-white p-6 shadow-md dark:bg-gray-800">
             <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
-                @(editingUser != null ? "تعديل المستخدم" : "إضافة مستخدم جديد")
+                @(editingUser != null ? Lang.T("تعديل المستخدم") : Lang.T("إضافة مستخدم جديد"))
             </h3>
             
             <EditForm Model="@(editingUser != null ? editingUserDto : newUser)" OnValidSubmit="HandleAddUser">
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-300">الاسم الكامل</label>
+                        <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-300">@Lang.T("الاسم الكامل")</label>
                         <InputText @bind-Value="FirstName" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                     </div>
                     
                     @if (editingUser == null)
                     {
                         <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-300">البريد الإلكتروني</label>
+                            <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-300">@Lang.T("البريد الإلكتروني")</label>
                             <InputText @bind-Value="newUser.Email" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                         </div>
                         
                         <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-300">كلمة المرور</label>
+                            <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-300">@Lang.T("كلمة المرور")</label>
                             <InputText @bind-Value="newUser.Password" type="password" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                         </div>
 
                         <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-300">كلمة المرور</label>
+                            <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-300">@Lang.T("كلمة المرور")</label>
                             <InputText @bind-Value="newUser.ConfirmPassword" type="password" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                         </div>
                     }
                     
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-300">رقم الهاتف</label>
+                        <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-300">@Lang.T("رقم الهاتف")</label>
                         <InputText @bind-Value="PhoneNumber" class="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                     </div>
 
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-300">مدير؟</label>
+                        <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-300">@Lang.T("مدير؟")</label>
                         <input type="checkbox"
                                @bind="UserRoleValue"
                                class="h-4 w-4 rounded border-gray-300 bg-gray-100 text-blue-600 focus:ring-blue-500" />
@@ -68,16 +69,16 @@
                 
                 <div class="mt-6 flex justify-end space-x-2">
                     <button type="button" @onclick="CancelAddForm" class="rounded-md bg-gray-200 px-4 py-2 text-gray-600 text-gray-900 hover:bg-gray-300 dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
-                        إلغاء
+                        @Lang.T("إلغاء")
                     </button>
                     <button type="submit" disabled="@isSubmitting" class="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-700 dark:hover:bg-blue-800">
                         @if (isSubmitting)
                         {
-                            <span>جاري الحفظ...</span>
+                            <span>@Lang.T("جاري الحفظ...")</span>
                         }
                         else
                         {
-                            <span>@(editingUser != null ? "تحديث" : "إضافة")</span>
+                            <span>@(editingUser != null ? Lang.T("تحديث") : Lang.T("إضافة"))</span>
                         }
                     </button>
                 </div>
@@ -89,7 +90,7 @@
     {
         <div class="py-8 text-center">
             <div class="inline-block h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600"></div>
-            <p class="mt-2 text-gray-600 dark:text-gray-400">جاري تحميل المستخدمين...</p>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">@Lang.T("جاري تحميل المستخدمين...")</p>
         </div>
     }
     else if (users?.Any() == true)
@@ -98,13 +99,13 @@
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50 dark:bg-gray-900">
                     <tr>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">الاسم</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">البريد الإلكتروني</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">رقم الهاتف</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">الدور</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">العناوين</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">تاريخ التسجيل</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">الإجراءات</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("الاسم")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("البريد الإلكتروني")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("رقم الهاتف")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("الدور")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("العناوين")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("تاريخ التسجيل")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">@Lang.T("الإجراءات")</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
@@ -113,10 +114,10 @@
                         <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
                             <td class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-900 dark:text-white">@user.FirstName</td>
                             <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-400">@user.Email</td>
-                            <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-400">@(user.PhoneNumber ?? "غير محدد")</td>
+                            <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-400">@(user.PhoneNumber ?? Lang.T("غير محدد"))</td>
                             <td class="whitespace-nowrap px-6 py-4">
                                 <span class="@(user.Role == UserRole.Admin ? "bg-purple-100 text-purple-800" : "bg-green-100 text-green-800") inline-flex rounded-full px-2 text-xs font-semibold leading-5">
-                                    @(user.Role == UserRole.Admin ? "مدير" : "عميل")
+                                    @(user.Role == UserRole.Admin ? Lang.T("مدير") : Lang.T("عميل"))
                                 </span>
                             </td>
                             <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-400">@(user.Addresses?.Count ?? 0)</td>
@@ -148,17 +149,17 @@
     else
     {
         <div class="py-8 text-center text-gray-500 dark:text-gray-400">
-            لا توجد مستخدمين متاحين
+            @Lang.T("لا توجد مستخدمين متاحين")
         </div>
     }
 
-    <!-- نافذة تفاصيل المستخدم -->
+    <!-- نافذة @Lang.T("تفاصيل المستخدم") -->
     @if (selectedUser != null)
     {
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" @onclick="CloseUserDetails">
             <div class="max-h-96 w-full max-w-2xl overflow-y-auto rounded-lg bg-white p-6 shadow-xl dark:bg-gray-800" @onclick:stopPropagation="true">
                 <div class="mb-4 flex items-center justify-between">
-                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">تفاصيل المستخدم</h3>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">@Lang.T("تفاصيل المستخدم")</h3>
                     <button @onclick="CloseUserDetails" class="text-gray-400 hover:text-gray-600">
                         ✕
                     </button>
@@ -166,34 +167,34 @@
                 
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">الاسم:</label>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("الاسم:")</label>
                         <p class="text-gray-900 dark:text-white">@selectedUser.FirstName</p>
                     </div>
                     
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">البريد الإلكتروني:</label>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("البريد الإلكتروني:")</label>
                         <p class="text-gray-900 dark:text-white">@selectedUser.Email</p>
                     </div>
                     
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">رقم الهاتف:</label>
-                        <p class="text-gray-900 dark:text-white">@(selectedUser.PhoneNumber ?? "غير محدد")</p>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("رقم الهاتف:")</label>
+                        <p class="text-gray-900 dark:text-white">@(selectedUser.PhoneNumber ?? Lang.T("غير محدد"))</p>
                     </div>
                     
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">الدور:</label>
-                        <p class="text-gray-900 dark:text-white">@(selectedUser.Role == UserRole.Admin ? "مدير" : "عميل")</p>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("الدور:")</label>
+                        <p class="text-gray-900 dark:text-white">@(selectedUser.Role == UserRole.Admin ? Lang.T("مدير") : Lang.T("عميل"))</p>
                     </div>
                     
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">تاريخ التسجيل:</label>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("تاريخ التسجيل:")</label>
                         <p class="text-gray-900 dark:text-white">@selectedUser.CreatedAt.ToString("yyyy/MM/dd HH:mm")</p>
                     </div>
                     
                     @if (selectedUser.Addresses?.Any() == true)
                     {
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">العناوين:</label>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("العناوين:")</label>
                             <div class="mt-2 space-y-2">
                                 @foreach (var address in selectedUser.Addresses)
                                 {
@@ -202,7 +203,7 @@
                                             @address.Street, @address.City, @address.Governorate, @address.Country
                                             @if (address.IsDefault)
                                             {
-                                                <span class="ml-2 rounded bg-blue-100 px-2 py-1 text-xs text-blue-800">(افتراضي)</span>
+                                                <span class="ml-2 rounded bg-blue-100 px-2 py-1 text-xs text-blue-800">@Lang.T("(افتراضي)")</span>
                                             }
                                         </p>
                                     </div>
@@ -278,7 +279,7 @@
         }
         else
         {
-            message = result.Message;
+            message = Lang.Display(result.Message);
             isSuccess = false;
         }
         isLoading = false;
@@ -319,19 +320,19 @@
                     var roleResult = await UserService.UpdateRoleAsync(editingUser.Id, wantedAdmin);
                     if (!roleResult.Success)
                     {
-                        message = roleResult.Message;
+                        message = Lang.Display(roleResult.Message);
                         isSuccess = false;
                         return;
                     }
 
-                    message = "تم تحديث المستخدم بنجاح";
+                    message = Lang.T("تم تحديث المستخدم بنجاح");
                     isSuccess = true;
                     await LoadUsers();
                     CancelAddForm();
                 }
                 else
                 {
-                    message = result.Message;
+                    message = Lang.Display(result.Message);
                     isSuccess = false;
                 }
             }
@@ -340,21 +341,21 @@
                 var result = await UserService.CreateAsync(newUser);
                 if (result.Success)
                 {
-                    message = "تم إضافة المستخدم بنجاح";
+                    message = Lang.T("تم إضافة المستخدم بنجاح");
                     isSuccess = true;
                     await LoadUsers();
                     CancelAddForm();
                 }
                 else
                 {
-                    message = result.Message;
+                    message = Lang.Display(result.Message);
                     isSuccess = false;
                 }
             }
         }
         catch (Exception ex)
         {
-            message = $"حدث خطأ: {ex.Message}";
+            message = Lang.T("حدث خطأ: {ex.Message}").Replace("{ex.Message}", ex.Message);
             isSuccess = false;
         }
         finally
@@ -387,18 +388,18 @@
 
     private async Task DeleteUser(Guid userId)
     {
-        if (await JSRuntime.InvokeAsync<bool>("confirm", "هل أنت متأكد من حذف هذا المستخدم؟"))
+        if (await JSRuntime.InvokeAsync<bool>("confirm", Lang.T("هل أنت متأكد من حذف هذا المستخدم؟")))
         {
             var result = await UserService.DeleteAsync(userId);
             if (result.Success)
             {
-                message = "تم حذف المستخدم بنجاح";
+                message = Lang.T("تم حذف المستخدم بنجاح");
                 isSuccess = true;
                 await LoadUsers();
             }
             else
             {
-                message = result.Message;
+                message = Lang.Display(result.Message);
                 isSuccess = false;
             }
         }

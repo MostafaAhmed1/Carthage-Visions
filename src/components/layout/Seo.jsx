@@ -97,7 +97,7 @@ export default function Seo({
 
   return (
     <Helmet>
-      <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} />
+      {/* Direction and language are owned by the signed session writer only. */}
       <title>{fullTitle}</title>
       <meta name="description" content={desc} />
       <link rel="canonical" href={url} />

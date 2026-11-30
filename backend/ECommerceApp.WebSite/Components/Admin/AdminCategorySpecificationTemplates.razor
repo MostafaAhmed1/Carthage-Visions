@@ -4,21 +4,22 @@
 @inject ICategoryClientService CategoryService
 @inject ICategorySpecificationTemplateClientService TemplateService
 @inject IJSRuntime JSRuntime
+@inject IAdminLanguageService Lang
 
 <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
     <div class="flex justify-between items-center mb-6">
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">إدارة قوالب المواصفات</h2>
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">@Lang.T("إدارة قوالب المواصفات")</h2>
         <button @onclick="ShowAddModal" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors">
             <i class="fas fa-plus ml-2"></i>
-            إضافة قالب جديد
+            @Lang.T("إضافة قالب جديد")
         </button>
     </div>
 
     <!-- Category Selection -->
     <div class="mb-6">
-        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">اختر الفئة:</label>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">@Lang.T("اختر الفئة:")</label>
         <select @bind="selectedCategoryId" @bind:after="LoadTemplates" class="w-full px-3 py-2 border border-gray-300 text-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600">
-            <option value="">-- اختر فئة --</option>
+            <option value="">@Lang.T("-- اختر فئة --")</option>
             @if (categories != null)
             {
                 @foreach (var category in categories)
@@ -33,7 +34,7 @@
     {
         <div class="flex justify-center items-center py-8">
             <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
-            <span class="mr-2 text-gray-600 dark:text-gray-400">جاري التحميل...</span>
+            <span class="mr-2 text-gray-600 dark:text-gray-400">@Lang.T("جاري التحميل...")</span>
         </div>
     }
     else if (!string.IsNullOrEmpty(selectedCategoryId) && templates != null)
@@ -44,11 +45,11 @@
                 <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                     <thead class="bg-gray-50 dark:bg-gray-700">
                         <tr>
-                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">اسم المواصفة</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">الوحدة</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">مطلوبة</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">ترتيب العرض</th>
-                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">الإجراءات</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("اسم المواصفة")</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("الوحدة")</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("مطلوبة")</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("ترتيب العرض")</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("الإجراءات")</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
@@ -61,13 +62,13 @@
                                     @if (template.IsRequired)
                                     {
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
-                                            مطلوبة
+                                            @Lang.T("مطلوبة")
                                         </span>
                                     }
                                     else
                                     {
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                                            اختيارية
+                                            @Lang.T("اختيارية")
                                         </span>
                                     }
                                 </td>
@@ -90,9 +91,9 @@
         {
             <div class="text-center py-8">
                 <i class="fas fa-list-alt text-4xl text-gray-400 mb-4"></i>
-                <p class="text-gray-500 dark:text-gray-400">لا توجد قوالب مواصفات لهذه الفئة</p>
+                <p class="text-gray-500 dark:text-gray-400">@Lang.T("لا توجد قوالب مواصفات لهذه الفئة")</p>
                 <button @onclick="ShowAddModal" class="mt-4 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors">
-                    إضافة أول قالب
+                    @Lang.T("إضافة أول قالب")
                 </button>
             </div>
         }
@@ -100,7 +101,7 @@
     else if (!string.IsNullOrEmpty(selectedCategoryId))
     {
         <div class="text-center py-8">
-            <p class="text-gray-500 dark:text-gray-400">اختر فئة لعرض قوالب المواصفات</p>
+            <p class="text-gray-500 dark:text-gray-400">@Lang.T("اختر فئة لعرض قوالب المواصفات")</p>
         </div>
     }
 </div>
@@ -112,28 +113,28 @@
         <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-gray-800" @onclick:stopPropagation="true">
             <div class="mt-3">
                 <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-                    @(isEditMode ? "تعديل قالب المواصفة" : "إضافة قالب مواصفة جديد")
+                    @(isEditMode ? Lang.T("تعديل قالب المواصفة") : Lang.T("إضافة قالب مواصفة جديد"))
                 </h3>
                 
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">اسم المواصفة *</label>
-                        <input @bind="templateForm.Name" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 text-gray-700 dark:text-white" placeholder="مثال: المعالج، الذاكرة، اللون" />
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">@Lang.T("اسم المواصفة *")</label>
+                        <input @bind="templateForm.Name" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 text-gray-700 dark:text-white" placeholder="@Lang.T("مثال: المعالج، الذاكرة، اللون")" />
                     </div>
                     
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">الوحدة</label>
-                        <input @bind="templateForm.Unit" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 text-gray-700 dark:text-white" placeholder="مثال: جيجابايت، بوصة، كيلوجرام" />
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">@Lang.T("الوحدة")</label>
+                        <input @bind="templateForm.Unit" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 text-gray-700 dark:text-white" placeholder="@Lang.T("مثال: جيجابايت، بوصة، كيلوجرام")" />
                     </div>
                     
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">ترتيب العرض</label>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">@Lang.T("ترتيب العرض")</label>
                         <input @bind="templateForm.DisplayOrder" type="number" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 text-gray-700 dark:text-white" />
                     </div>
                     
                     <div class="flex items-center">
                         <input @bind="templateForm.IsRequired" type="checkbox" id="isRequired" class="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded" />
-                        <label for="isRequired" class="mr-2 block text-sm text-gray-900 text-gray-700 dark:text-white">مواصفة مطلوبة</label>
+                        <label for="isRequired" class="mr-2 block text-sm text-gray-900 text-gray-700 dark:text-white">@Lang.T("مواصفة مطلوبة")</label>
                     </div>
                 </div>
                 
@@ -146,14 +147,14 @@
                 
                 <div class="flex justify-end space-x-2 mt-6">
                     <button @onclick="CloseModal" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors ml-2">
-                        إلغاء
+                        @Lang.T("إلغاء")
                     </button>
                     <button @onclick="SaveTemplate" disabled="@isSaving" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50">
                         @if (isSaving)
                         {
                             <i class="fas fa-spinner fa-spin ml-1"></i>
                         }
-                        @(isEditMode ? "تحديث" : "إضافة")
+                        @(isEditMode ? Lang.T("تحديث") : Lang.T("إضافة"))
                     </button>
                 </div>
             </div>
@@ -222,7 +223,7 @@
     {
         if (string.IsNullOrEmpty(selectedCategoryId))
         {
-            JSRuntime.InvokeVoidAsync("alert", "يرجى اختيار فئة أولاً");
+            JSRuntime.InvokeVoidAsync("alert", Lang.T("يرجى اختيار فئة أولاً"));
             return;
         }
         
@@ -259,7 +260,7 @@
     {
         if (string.IsNullOrWhiteSpace(templateForm.Name))
         {
-            errorMessage = "اسم المواصفة مطلوب";
+            errorMessage = Lang.T("اسم المواصفة مطلوب");
             return;
         }
         
@@ -294,11 +295,11 @@
             
             CloseModal();
             await LoadTemplates();
-            await JSRuntime.InvokeVoidAsync("alert", isEditMode ? "تم تحديث القالب بنجاح" : "تم إضافة القالب بنجاح");
+            await JSRuntime.InvokeVoidAsync("alert", isEditMode ? Lang.T("تم تحديث القالب بنجاح") : Lang.T("تم إضافة القالب بنجاح"));
         }
         catch (Exception ex)
         {
-            errorMessage = $"حدث خطأ: {ex.Message}";
+            errorMessage = Lang.T("حدث خطأ: {ex.Message}").Replace("{ex.Message}", ex.Message);
         }
         finally
         {
@@ -308,18 +309,18 @@
     
     private async Task DeleteTemplate(Guid templateId)
     {
-        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", "هل أنت متأكد من حذف هذا القالب؟");
+        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", Lang.T("هل أنت متأكد من حذف هذا القالب؟"));
         if (!confirmed) return;
         
         try
         {
             await TemplateService.DeleteAsync(templateId);
             await LoadTemplates();
-            await JSRuntime.InvokeVoidAsync("alert", "تم حذف القالب بنجاح");
+            await JSRuntime.InvokeVoidAsync("alert", Lang.T("تم حذف القالب بنجاح"));
         }
         catch (Exception ex)
         {
-            await JSRuntime.InvokeVoidAsync("alert", $"حدث خطأ أثناء الحذف: {ex.Message}");
+            await JSRuntime.InvokeVoidAsync("alert", Lang.T("حدث خطأ أثناء الحذف: {ex.Message}").Replace("{ex.Message}", ex.Message));
         }
     }
     

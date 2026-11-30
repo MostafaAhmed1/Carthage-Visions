@@ -12,7 +12,7 @@ import { QuoteProvider } from './lib/quoteContext'
 import { initAnalytics, pageview } from './lib/analytics'
 import { readConsent, CONSENT_EVENT } from './lib/consent'
 import shop from './config/shop'
-import { applyLang } from './i18n'
+import i18n from './i18n'
 
 const Home = lazy(() => import('./pages/Home'))
 const Products = lazy(() => import('./pages/Products'))
@@ -127,13 +127,6 @@ export default function App() {
     window.addEventListener(CONSENT_EVENT, onChange)
     return () => window.removeEventListener(CONSENT_EVENT, onChange)
   }, [])
-
-  useEffect(() => {
-    applyLang(i18n.language)
-    const onChanged = (lang) => applyLang(lang)
-    i18n.on('languageChanged', onChanged)
-    return () => i18n.off('languageChanged', onChanged)
-  }, [i18n])
 
   return (
     <HelmetProvider>

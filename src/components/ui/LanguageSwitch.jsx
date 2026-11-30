@@ -1,16 +1,20 @@
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
-import { applyLang, SUPPORTED } from '../../i18n'
+import { SUPPORTED } from '../../i18n'
+import { setSessionLanguage } from '../../api/client'
 
 export default function LanguageSwitch({ tone = 'light', className = '' }) {
   const { i18n, t } = useTranslation()
   const current = i18n.language === 'en' ? 'en' : 'ar'
   const dark = tone === 'dark'
 
-  const change = (lang) => {
+  const change = async (lang) => {
     if (lang === current) return
-    applyLang(lang)
-    i18n.changeLanguage(lang)
+    try {
+      await setSessionLanguage(lang)
+    } catch {
+      // The document keeps the last signed direction; no local fallback write.
+    }
   }
 
   return (
@@ -28,7 +32,7 @@ export default function LanguageSwitch({ tone = 'light', className = '' }) {
             key={lang}
             type="button"
             lang={lang}
-            dir={lang === 'ar' ? 'rtl' : 'ltr'}
+            dir="auto"
             onClick={() => change(lang)}
             aria-pressed={active}
             className={`relative rounded-full px-3 py-1.5 text-[0.75rem] font-medium transition-colors duration-300 ${

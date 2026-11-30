@@ -14,116 +14,108 @@
 @inject ITokenStorageService TokenStorage
 @inject IUserClientService UserService
 @inject IAuthClientService AuthService
+@inject IAdminLanguageService Lang
 @inject JsonSerializerOptions JsonOptions
 
 <ProtectedRoute>
-    <div class="flex h-screen bg-gray-50 dark:bg-gray-900 rtl">
+    <div class="flex h-screen bg-gray-50 dark:bg-gray-900">
 
-        <!-- Sidebar -->
         <Sidebar @ref="sidebarRef"
-                    UserRole="UserRole.Admin"
-                    UserName="@(currentUser?.FirstName ?? "")"
-                    ActivePage="@activeTab"
-                    OnTabChanged="HandleTabChanged" />
+                 UserRole="UserRole.Admin"
+                 UserName="@(currentUser?.FirstName ?? "")"
+                 ActivePage="@activeTab"
+                 OnTabChanged="HandleTabChanged" />
 
-        <!-- Main Content Area -->
         <div class="flex-1 flex flex-col overflow-hidden">
-            <!-- Mobile Header -->
-            <div class="lg:hidden bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-4">
+            <div class="lg:hidden border-b border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
                 <div class="flex items-center justify-between">
-                    <h1 class="text-xl font-bold text-gray-900 dark:text-white">لوحة تحكم المدير</h1>
-                    <button @onclick="ToggleMobileMenu" class="p-2 rounded-md text-gray-600 dark:text-gray-300">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <h1 class="text-xl font-bold">@Lang.T("admin.title")</h1>
+                    <button @onclick="ToggleMobileMenu" class="rounded-md p-2 text-gray-600 dark:text-gray-300" aria-label="@Lang.T("theme.menu")">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
                     </button>
                 </div>
             </div>
 
-            <!-- Content Area with Sidebar -->
             <div class="flex flex-1 overflow-hidden">
-                <!-- Main Content -->
                 <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 dark:bg-gray-900">
-                    <div class="container mx-auto px-4 lg:px-6 py-8">
+                    <div class="container mx-auto px-4 pb-24 pt-8 lg:px-6">
                         @if (isLoading)
                         {
                             <div class="flex items-center justify-center py-8">
                                 <div class="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-500"></div>
-                                <span class="mr-2 text-gray-600 dark:text-gray-300">جاري تحميل البيانات...</span>
+                                <span class="mr-2 text-gray-600 dark:text-gray-300">@Lang.T("common.loading")</span>
                             </div>
                         }
                         else if (currentUser == null)
                         {
-                            <div class="p-6 text-center text-red-600 dark:text-red-400">
-                                فشل في تحميل بيانات المستخدم
-                            </div>
+                            <div class="p-6 text-center text-red-600 dark:text-red-400">@Lang.T("admin.loadFailed")</div>
                         }
                         else if (!isAdmin)
                         {
                             <div class="p-6 text-center text-red-600 dark:text-red-400">
-                                <h2 class="text-xl font-bold mb-2">غير مصرح لك بالوصول</h2>
-                                <p>هذه الصفحة مخصصة للمديرين فقط</p>
-                                <button @onclick='() => Navigation.NavigateTo("/profile")'
-                                        class="mt-4 rounded-md bg-green-600 px-4 py-2 text-white hover:bg-green-700">
-                                    العودة للملف الشخصي
+                                <h2 class="mb-2 text-xl font-bold">@Lang.T("admin.unauthorized")</h2>
+                                <p>@Lang.T("admin.adminOnly")</p>
+                                <button @onclick='() => Navigation.NavigateTo("/login")'
+                                        class="mt-4 rounded-md border border-brass-deep px-4 py-2 text-brass-deep">
+                                    @Lang.T("admin.backToLogin")
                                 </button>
                             </div>
                         }
                         else
                         {
-                            <!-- Dashboard Header -->
                             <div class="mb-8">
-                                <h1 class="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white">لوحة التحكم</h1>
-                                <p class="mt-2 text-gray-600 dark:text-gray-400">مرحباً، @currentUser.FirstName</p>
+                                <h1 class="text-2xl font-bold lg:text-3xl">@Lang.T("admin.dashboard")</h1>
+                                <p class="mt-2 text-gray-600 dark:text-gray-400">@Lang.T("admin.welcome") @currentUser.FirstName</p>
                             </div>
 
-                            <!-- Content Based on Active Tab -->
-                            <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700">
+                            <div class="rounded-lg border border-gray-200 bg-white shadow dark:border-gray-700 dark:bg-gray-800">
                                 <div class="p-6">
-                                @if (activeTab == "profile")
-                                {
-                                    <ProfileInformation User="currentUser" OnUserUpdated="LoadCurrentUser" />
-                                }
-                                else if (activeTab == "users")
-                                {
-                                    <AdminUserManagement />
-                                }
-                                else if (activeTab == "categories")
-                                {
-                                    <AdminCategoryManagement />
-                                }
-                                else if (activeTab == "categorySpecs")
-                                {
-                                    <AdminCategorySpecificationTemplates />
-                                }
-                                else if (activeTab == "products")
-                                {
-                                    <AdminProductManagement />
-                                }
-                                else if (activeTab == "orders")
-                                {
-                                    <AdminOrderManagement />
-                                }
-                                else if (activeTab == "payments")
-                                {
-                                    <AdminPaymentManagement />
-                                }
-                                else if (activeTab == "payments2")
-                                {
-                                    <AdminOrderPaymentManagement />
-                                }
-                                else if (activeTab == "reports")
-                                {
-                                    <AdminReports />
-                                }
-                                else if (activeTab == "image-cleanup")
-                                {
-                                    <ImageCleanup />
-                                }
-                                else if (activeTab == "ownerSettings")
-                                {
-                                    <OwnerSettings />
-                                }
+                                    @if (activeTab == "profile")
+                                    {
+                                        <ProfileInformation User="currentUser" OnUserUpdated="LoadCurrentUser" />
+                                    }
+                                    else if (activeTab == "users")
+                                    {
+                                        <AdminUserManagement />
+                                    }
+                                    else if (activeTab == "categories")
+                                    {
+                                        <AdminCategoryManagement />
+                                    }
+                                    else if (activeTab == "categorySpecs")
+                                    {
+                                        <AdminCategorySpecificationTemplates />
+                                    }
+                                    else if (activeTab == "products")
+                                    {
+                                        <AdminProductManagement />
+                                    }
+                                    else if (activeTab == "orders")
+                                    {
+                                        <AdminOrderManagement />
+                                    }
+                                    else if (activeTab == "payments")
+                                    {
+                                        <AdminPaymentManagement />
+                                    }
+                                    else if (activeTab == "payments2")
+                                    {
+                                        <AdminOrderPaymentManagement />
+                                    }
+                                    else if (activeTab == "reports")
+                                    {
+                                        <AdminReports />
+                                    }
+                                    else if (activeTab == "image-cleanup")
+                                    {
+                                        <ImageCleanup />
+                                    }
+                                    else if (activeTab == "ownerSettings")
+                                    {
+                                        <OwnerSettings />
+                                    }
                                 </div>
                             </div>
                         }
@@ -168,14 +160,8 @@
             if (userId != Guid.Empty)
             {
                 var result = await UserService.GetByIdAsync(userId);
-                if (result.Success)
-                {
-                    currentUser = result.Data;
-                }
-                else
-                {
-                    Console.WriteLine($"Failed to load user: {result.Message}");
-                }
+                if (result.Success) currentUser = result.Data;
+                else Console.WriteLine($"Failed to load user: {Lang.Display(result.Message)}");
             }
         }
         catch (Exception ex)
@@ -195,21 +181,12 @@
         {
             var userRole = await AppHelper.GetCurrentUserRoleFromToken();
             isAdmin = userRole == "Admin";
-
-            if (!isAdmin)
-            {
-                Navigation.NavigateTo("/profile");
-            }
+            if (!isAdmin) Navigation.NavigateTo("/login");
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error checking admin access: {ex.Message}");
-            Navigation.NavigateTo("/profile");
+            Navigation.NavigateTo("/login");
         }
-    }
-
-    private string GetUserDisplayName()
-    {
-        return currentUser?.FirstName ?? "المدير";
     }
 }

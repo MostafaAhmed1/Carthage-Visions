@@ -67,7 +67,7 @@ export default function Register() {
       const refreshToken = response.refreshToken || response.data?.refreshToken
       const user = response.user || response.data?.user || { firstName, email }
 
-      setAuth({ token, refreshToken, user })
+      await setAuth({ token, refreshToken, user })
       await mergeGuestCart()
       toast.success(t('auth.registerSuccess'))
       navigate('/account', { replace: true })

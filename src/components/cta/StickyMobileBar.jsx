@@ -1,43 +1,22 @@
-import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { PhoneIcon, WhatsAppIcon } from '../ui/Icons'
+import { CalendarIcon, PhoneIcon, WhatsAppIcon } from '../ui/Icons'
 import { buildWhatsAppLink, buildTelLink } from '../../lib/whatsapp'
 import { track } from '../../lib/analytics'
-import { readConsent, CONSENT_EVENT } from '../../lib/consent'
 
 /**
- * Thumb-friendly bar: WhatsApp (primary) + Call, always at the bottom on
- * small screens. Appears after the hero so it never covers the opening line.
+ * Always-visible thumb bar: WhatsApp, Call and Request a survey.
+ * It never waits for scroll or consent, and only WhatsApp uses green.
  */
 export default function StickyMobileBar() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language === 'en' ? 'en' : 'ar'
-  const [scrolled, setScrolled] = useState(false)
-  // The consent banner sits in the same corner; do not stack the two.
-  const [decided, setDecided] = useState(() => readConsent() !== null)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 260)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  useEffect(() => {
-    const onConsent = () => setDecided(true)
-    window.addEventListener(CONSENT_EVENT, onConsent)
-    return () => window.removeEventListener(CONSENT_EVENT, onConsent)
-  }, [])
-
-  const visible = scrolled && decided
 
   const waHref = buildWhatsAppLink({ context: t('wa.contexts.general'), lang, page: t('wa.pages.home') })
 
   return (
     <div
-      className={`fixed inset-x-0 bottom-0 z-50 border-t border-ink/10 bg-ivory/95 backdrop-blur-md transition-transform duration-500 ease-calm md:hidden ${
-        visible ? 'translate-y-0' : 'translate-y-full'
-      }`}
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-ink/10 bg-ivory/95 backdrop-blur-md md:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       <div className="flex items-stretch gap-2 px-3 py-2.5">
@@ -59,6 +38,13 @@ export default function StickyMobileBar() {
           <PhoneIcon className="h-[1.15rem] w-[1.15rem]" />
           {t('common.call')}
         </a>
+        <Link
+          to="/site-survey"
+          className="flex min-h-[3.25rem] flex-1 items-center justify-center gap-2.5 rounded-full border border-ink/20 text-[0.9375rem] font-medium text-ink active:scale-[0.99]"
+        >
+          <CalendarIcon className="h-[1.15rem] w-[1.15rem]" />
+          {t('common.requestSurvey')}
+        </Link>
       </div>
     </div>
   )

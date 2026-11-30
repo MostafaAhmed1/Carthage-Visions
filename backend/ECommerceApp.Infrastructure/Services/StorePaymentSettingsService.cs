@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net.Mail;
 using ECommerceApp.Application.Dtos.StorePaymentSettings;
 using ECommerceApp.Application.Interfaces;
 using ECommerceApp.Application.Settings;
@@ -187,6 +188,18 @@ public sealed class StorePaymentSettingsService : IStorePaymentSettingsService
 
         if (request.PaymentViewType < 0)
             throw new ArgumentException("نوع عرض الدفع غير صالح.");
+
+        if (string.IsNullOrWhiteSpace(request.NotificationEmail))
+            throw new ArgumentException("بريد إشعارات المالك مطلوب.");
+
+        try
+        {
+            _ = new MailAddress(request.NotificationEmail.Trim());
+        }
+        catch (FormatException)
+        {
+            throw new ArgumentException("بريد إشعارات المالك غير صالح.");
+        }
     }
 
     private static void ValidateAbsoluteUrl(string field, string? value)
@@ -223,6 +236,10 @@ public sealed class StorePaymentSettingsService : IStorePaymentSettingsService
         row.PrimaryColor = string.IsNullOrWhiteSpace(request.PrimaryColor) ? "#7F22FF" : request.PrimaryColor.Trim();
         row.ReturnUrl = request.ReturnUrl?.Trim() ?? string.Empty;
         row.CancelUrl = request.CancelUrl?.Trim() ?? string.Empty;
+        row.NotificationEmail = request.NotificationEmail.Trim();
+        row.OrderNotificationsEnabled = request.OrderNotificationsEnabled;
+        row.PaymentNotificationsEnabled = request.PaymentNotificationsEnabled;
+        row.LowStockNotificationsEnabled = request.LowStockNotificationsEnabled;
     }
 
     /// <summary>
@@ -275,6 +292,16 @@ public sealed class StorePaymentSettingsService : IStorePaymentSettingsService
         };
     }
 
+    private string ResolveNotificationEmail(StoreSettingsEntity? row)
+    {
+        if (!string.IsNullOrWhiteSpace(row?.NotificationEmail)) return row.NotificationEmail.Trim();
+
+        var configured = Environment.GetEnvironmentVariable("EmailSettings__AdminEmail");
+        return string.IsNullOrWhiteSpace(configured)
+            ? "carthage.consult9@gmail.com"
+            : configured.Trim();
+    }
+
     private string ResolveBaseUrl(StoreSettingsEntity? row)
     {
         var useTestEnvironment = row?.UseTestEnvironment ?? _options.UseTestEnvironment;
@@ -323,6 +350,10 @@ public sealed class StorePaymentSettingsService : IStorePaymentSettingsService
             PrimaryColor = string.IsNullOrWhiteSpace(row?.PrimaryColor) ? _options.PrimaryColor : row.PrimaryColor,
             ReturnUrl = row != null ? row.ReturnUrl : _options.ReturnUrl,
             CancelUrl = row != null ? row.CancelUrl : _options.CancelUrl,
+            NotificationEmail = ResolveNotificationEmail(row),
+            OrderNotificationsEnabled = row?.OrderNotificationsEnabled ?? true,
+            PaymentNotificationsEnabled = row?.PaymentNotificationsEnabled ?? true,
+            LowStockNotificationsEnabled = row?.LowStockNotificationsEnabled ?? true,
             UpdatedAt = row?.UpdatedAt,
             UpdatedBy = row?.UpdatedBy
         };

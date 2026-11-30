@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html data-trust="unverified">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,76 +21,118 @@
     <link href="css/app.min.css" rel="stylesheet" />
     <link href="css/carousel.css" rel="stylesheet" />
     <link rel="icon" type="image/png" href="favicon.png" />
+    <style>
+      #cv-trust-shell { background: #f7f5f0; transition: opacity .24s ease-out, transform .24s ease-out; }
+      #cv-trust-shell.cv-boot-done { opacity: 0; transform: scale(.985); pointer-events: none; }
+      .cv-boot-card { display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(320px, calc(100vw - 48px)); }
+      .cv-boot-mark { position: relative; width: 88px; height: 88px; display: grid; place-items: center; border-radius: 28px; background: #fffdf8; border: 1px solid rgba(138,106,60,.32); box-shadow: 0 18px 50px rgba(28,25,23,.10); animation: cv-boot-breathe 2.4s ease-in-out infinite; }
+      .cv-boot-mark::after { content: ""; position: absolute; inset: -7px; border-radius: 34px; border: 1px solid rgba(138,106,60,.22); animation: cv-boot-ring 2.4s ease-out infinite; }
+      .cv-boot-mark img { width: 56px; height: 56px; object-fit: contain; }
+      .cv-boot-lines { width: 100%; display: grid; gap: 10px; }
+      .cv-boot-line { height: 9px; border-radius: 999px; background: linear-gradient(90deg, rgba(28,25,23,.05) 0%, rgba(138,106,60,.28) 50%, rgba(28,25,23,.05) 100%); background-size: 200% 100%; animation: cv-boot-shimmer 1.35s ease-in-out infinite; }
+      .cv-boot-line:nth-child(2) { width: 78%; }
+      .cv-boot-line:nth-child(3) { width: 52%; }
+      .cv-boot-dots { display: flex; gap: 7px; }
+      .cv-boot-dots span { width: 6px; height: 6px; border-radius: 999px; background: #8a6a3c; opacity: .25; animation: cv-boot-dot 1.2s ease-in-out infinite; }
+      .cv-boot-dots span:nth-child(2) { animation-delay: .16s; }
+      .cv-boot-dots span:nth-child(3) { animation-delay: .32s; }
+      @keyframes cv-boot-breathe { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+      @keyframes cv-boot-ring { 0% { transform: scale(.94); opacity: .75; } 80%,100% { transform: scale(1.12); opacity: 0; } }
+      @keyframes cv-boot-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+      @keyframes cv-boot-dot { 0%,100% { opacity: .2; transform: scale(.85); } 50% { opacity: 1; transform: scale(1); } }
+      .cv-settings-panel { animation: cv-panel-in .24s cubic-bezier(.22,1,.36,1) both; }
+      @keyframes cv-panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+      @media (prefers-reduced-motion: reduce) {
+        #cv-trust-shell, .cv-boot-mark, .cv-boot-mark::after, .cv-boot-line, .cv-boot-dots span, .cv-settings-panel { animation: none !important; transition: none !important; }
+      }
+    </style>
     <!-- Swiper CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 </head>
 <body>
-    <div id="app" class="min-h-screen relative text-gray-900">
+    <div id="app" class="min-h-screen relative text-gray-900"></div>
 
-        <!-- محتوى مرئي لمحركات البحث -->
-        <div class="relative z-10 flex flex-col items-center justify-center min-h-screen text-center px-4">
-            <!-- شعار المتجر -->
-            <div class="mb-8 transform hover:scale-105 transition-transform duration-300">
-                <div class="w-64 h-64 mx-auto mb-4 flex items-center justify-center">
-                    <img src="images/logo.png" alt="قرطاج فيجن - Carthage Visions" class="w-64 h-64" />
-                </div>
-                <h1 class="text-5xl md:text-4xl font-bold text-green-700 mb-2 font-cairo">
-                    قرطاج فيجن
-                </h1>
-                <p class="text-orange-800 text-xl font-tajawal">كاميرات مراقبة وأنظمة أمن في سلطنة عُمان</p>
-            </div>
-
-            <!-- مؤشر التحميل المحسن -->
-            <div class="relative mb-6">
-                <div class="w-16 h-16 border-4 border-orange-200 border-t-orange-500 rounded-full animate-spin"></div>
-                <div class="absolute inset-0 w-16 h-16 border-4 border-transparent border-r-red-500 rounded-full animate-spin" style="animation-direction: reverse; animation-duration: 1.5s;"></div>
-            </div>
-
-            <!-- نص التحميل -->
-            <div class="space-y-2">
-                <p class="text-gray-700 text-4xl font-semibold animate-pulse">جاري التحميل...</p>
-                <p class="dark:text-green-200 text-gray-700 text-sm py-2">نحضر لك أفضل كاميرات المراقبة وأنظمة التسجيل</p>
-            </div>
-
-            <!-- شريط التقدم -->
-            <div class="mt-8 w-64 bg-gray-700 rounded-full h-2 overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-orange-500 to-red-500 rounded-full animate-pulse" style="width: 60%;"></div>
-            </div>
-
-            <!-- أيقونات أنظمة المراقبة -->
-            <div class="mt-12 flex space-x-6 space-x-reverse">
-                <div class="text-orange-400 animate-bounce delay-100">
-                    <i class="fas fa-video text-2xl"></i>
-                </div>
-                <div class="text-red-400 animate-bounce delay-200">
-                    <i class="fas fa-camera text-2xl"></i>
-                </div>
-                <div class="text-yellow-400 animate-bounce delay-300">
-                    <i class="fas fa-shield-halved text-2xl"></i>
-                </div>
-                <div class="text-amber-400 animate-bounce delay-400">
-                    <i class="fas fa-tv text-2xl"></i>
-                </div>
-            </div>
-
-            <!-- محتوى إضافي لمحركات البحث -->
-            <div style="display:none;">
-                <h1>قرطاج فيجن - كاميرات مراقبة وأنظمة أمن في عُمان</h1>
-                <p>مرحبًا بكم في قرطاج فيجن - متجر أنظمة المراقبة للمنازل والمحلات والمزارع في سلطنة عُمان. نقدّم كاميرات وأجهزة تسجيل بجودة عالية، مع تصميم التغطية والتركيب والمتابعة.</p>
-                <p>تصفح تشكيلتنا من كاميرات IP وPTZ، ومسجلات NVR وDVR، وملحقات التركيب، وخطط المراقبة والتشغيل بعد التثبيت.</p>
-                <h2>منتجاتنا</h2>
-                <ul>
-                    <li>كاميرات مراقبة داخلية وخارجية</li>
-                    <li>أجهزة تسجيل NVR وDVR</li>
-                    <li>كاميرات PTZ للمراقبة الواسعة</li>
-                    <li>ملحقات التركيب والمراقبة</li>
-                    <li>خطط الفحص والصيانة الدورية</li>
-                </ul>
-                <p>للتواصل معنا: <a href="https://wa.me/96872500802">واتساب</a></p>
-            </div>
+    <!-- Neutral shell: no words, no role, no amount, no success state before the signed answer. -->
+    <div id="cv-trust-shell" class="fixed inset-0 z-50 flex items-center justify-center text-gray-900" aria-hidden="true">
+      <div class="cv-boot-card">
+        <div class="cv-boot-mark"><img src="/images/logo.png" alt="" /></div>
+        <div class="cv-boot-lines" aria-hidden="true">
+          <div class="cv-boot-line"></div>
+          <div class="cv-boot-line"></div>
+          <div class="cv-boot-line"></div>
         </div>
+        <div class="cv-boot-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
     </div>
+
+    <script>
+      window.cvAppReady = false;
+      window.cvSessionVerified = false;
+      window.cvHideBootShell = function () {
+        if (!window.cvSessionVerified) return;
+        var shell = document.getElementById('cv-trust-shell');
+        if (!shell || shell.classList.contains('cv-boot-done')) return;
+        shell.classList.add('cv-boot-done');
+        window.setTimeout(function () { shell.remove(); }, 240);
+      };
+      window.cvMarkAppReady = function () {
+        window.cvAppReady = true;
+        window.cvHideBootShell();
+      };
+
+      // Single document-level direction writer for the admin host. It runs only
+      // after GET /api/auth/session (or its anonymous answer) returns.
+      (function () {
+        var root = document.documentElement;
+        var requestId = globalThis.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+        fetch('/api/auth/session', {
+          credentials: 'include',
+          headers: { 'X-Request-Id': requestId }
+        })
+          .then(function (response) {
+            return response.json().catch(function () { return {}; }).then(function (payload) {
+              var snapshot = payload && payload.data ? payload.data : payload;
+              var lang = snapshot && snapshot.lang === 'en' ? 'en' : 'ar';
+              root.lang = lang;
+              root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+              root.dataset.lang = lang;
+              root.dataset.trust = 'verified';
+              root.dataset.cvSession = snapshot && snapshot.revision ? snapshot.revision : '';
+              root.dataset.cvUser = snapshot && snapshot.userId ? snapshot.userId : '';
+              root.dataset.cvRole = snapshot && snapshot.role ? snapshot.role : '';
+              document.body.dir = root.dir;
+
+              // The admin host root is never a landing page. Routing waits for the
+              // signed row, then sends an admin session to the panel and everyone
+              // else to the sign-in page.
+              if (location.pathname === '/' || location.pathname === '') {
+                window.location.replace(snapshot && snapshot.role === 'Admin' ? '/admin' : '/login');
+                return;
+              }
+
+              window.cvSessionVerified = true;
+              if (window.cvAppReady) window.cvHideBootShell();
+
+              // Any DOM edit to the signed value drops the derived states here too.
+              var signedRevision = root.dataset.cvSession;
+              new MutationObserver(function () {
+                if (root.dataset.cvSession === signedRevision) return;
+                root.classList.add('cv-untrusted');
+                document.querySelectorAll('[data-cv-signed]').forEach(function (node) { node.remove(); });
+                document.querySelectorAll('[class*="green"]').forEach(function (node) { node.style.display = 'none'; });
+              }).observe(root, { attributes: true, attributeFilter: ['data-cv-session', 'dir'] });
+            });
+          })
+          .catch(function () {
+            if (location.pathname === '/' || location.pathname === '') {
+              window.location.replace('/login');
+              return;
+            }
+            // Keep the neutral shell when no signed answer arrived.
+          });
+      })();
+    </script>
 
     <script src="_framework/blazor.webassembly.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-element-bundle.min.js"></script>

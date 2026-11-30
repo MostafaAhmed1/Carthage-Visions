@@ -19,11 +19,15 @@
     "check:backend-source": "node scripts/check-backend-source.mjs",
     "check:contracts": "node scripts/check-contracts.mjs",
     "check:seo": "node scripts/check-seo.mjs",
+    "check:bidi": "node scripts/check-bidi.mjs",
+    "check:green": "node scripts/check-green.mjs",
+    "check:ownership": "node scripts/check-ownership.mjs",
+    "check:regressions": "node scripts/check-regressions.mjs",
     "sitemap:generate": "node scripts/generate-sitemap.mjs",
     "contracts:generate": "node scripts/generate-contract-map.mjs",
     "migrate:local": "powershell -ExecutionPolicy Bypass -File scripts/migrate-local.ps1",
     "seed:local": "powershell -ExecutionPolicy Bypass -File scripts/seed-local.ps1",
-    "qa": "npm run check:i18n && npm run check:links && npm run check:analytics && npm run check:seo && npm run check:backend-source && npm run check:contracts && npm run lint && npm run build && npm run smoke:render && npm run smoke:render:en",
+    "qa": "npm run check:i18n && npm run check:links && npm run check:analytics && npm run check:seo && npm run check:backend-source && npm run check:contracts && npm run check:bidi && npm run check:green && npm run check:ownership && npm run check:regressions && npm run lint && npm run build && npm run smoke:render && npm run smoke:render:en",
     "smoke:render:en": "node scripts/ssr-smoke.mjs en"
   },
   "dependencies": {

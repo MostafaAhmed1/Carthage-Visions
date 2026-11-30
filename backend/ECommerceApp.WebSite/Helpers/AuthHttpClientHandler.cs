@@ -15,6 +15,11 @@ public class AuthHttpClientHandler : DelegatingHandler
     {
         Console.WriteLine($"Request URL: {request.RequestUri}");
 
+        if (!request.Headers.Contains("X-Request-Id"))
+        {
+            request.Headers.TryAddWithoutValidation("X-Request-Id", Guid.NewGuid().ToString("N"));
+        }
+
         // تجنب إضافة التوكن للـ auth endpoints
         if (request.RequestUri?.AbsolutePath.Contains("/api/Auth/") == true)
         {

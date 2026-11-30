@@ -1,0 +1,9 @@
+<Project>
+  <!-- The same closed ownership list is enforced by npm run qa and by MSBuild.
+       Only the dashboard project executes it so a solution-wide target runs once. -->
+  <Target Name="ValidateOwnership" Condition="'$(MSBuildProjectName)' == 'ECommerceApp.WebSite'">
+    <Exec
+      Command="node &quot;$(MSBuildThisFileDirectory)..\scripts\check-ownership.mjs&quot;"
+      WorkingDirectory="$(MSBuildThisFileDirectory).." />
+  </Target>
+</Project>

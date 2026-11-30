@@ -29,9 +29,9 @@ export default function OpenNowBadge({ tone = 'light', className = '' }) {
       } ${className}`}
     >
       <span className="relative inline-flex h-1.5 w-1.5">
-        <span className={`absolute inset-0 rounded-full ${status.open ? 'bg-green' : 'bg-brass'}`} />
+        <span className={`absolute inset-0 rounded-full ${status.open ? 'bg-brass-deep' : 'bg-brass'}`} />
         {status.open ? (
-          <span className="absolute inset-0 animate-ping rounded-full bg-green/60 [animation-duration:3.5s]" />
+          <span className="absolute inset-0 animate-ping rounded-full bg-brass-deep/60 [animation-duration:3.5s]" />
         ) : null}
       </span>
       <span>{label}</span>

@@ -267,8 +267,8 @@ export default function ProductDetail() {
 
                   <div className="mt-4 flex items-center gap-2">
                     {isAvailable && stockQty > 5 ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-green-700">
-                        <span className="h-2 w-2 rounded-full bg-green-600" />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-brass-deep">
+                        <span className="h-2 w-2 rounded-full bg-brass-deep" />
                         {t('catalog.inStock')}
                       </span>
                     ) : isAvailable ? (
