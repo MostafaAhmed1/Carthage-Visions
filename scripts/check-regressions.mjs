@@ -66,6 +66,27 @@ if (authSkip < 0 || bearer < 0 || authSkip > bearer) {
   problems.push('AuthHttpClientHandler.cs: bearer is attached before the auth-endpoint bypass')
 }
 
+// Sign-out must revoke the HttpOnly cookie row itself, not only the cached
+// bearer. Both clients must reach the cookie-only session revoke endpoint.
+const authController = sources.find(
+  (source) => source.rel === 'backend/ECommerceApp.API/Controllers/AuthController.cs',
+)?.text ?? ''
+const authStore = sources.find((source) => source.rel === 'src/stores/authStore.js')?.text ?? ''
+const authClient = sources.find(
+  (source) =>
+    source.rel === 'backend/ECommerceApp.WebSite/Services/Auth/AuthClientService.cs',
+)?.text ?? ''
+
+if (!/\[HttpPost\("session\/revoke"\)\]/.test(authController)) {
+  problems.push('AuthController.cs: cookie-only session/revoke endpoint is missing')
+}
+if (!/revokeSession\s*\(/.test(authStore)) {
+  problems.push('authStore.js: sign-out does not call revokeSession')
+}
+if (!/ApiRoutes\.Auth\.SessionRevoke/.test(authClient)) {
+  problems.push('AuthClientService.cs: sign-out does not call SessionRevoke')
+}
+
 if (problems.length) {
   console.error('Regression guard failed:')
   problems.forEach((problem) => console.error(`- ${problem}`))

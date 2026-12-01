@@ -9,8 +9,9 @@
 | POST | `/api/Auth/register` | no | AuthController |
 | POST | `/api/Auth/login` | no | AuthController |
 | POST | `/api/Auth/refresh-token` | no | AuthController |
-| POST | `/api/Auth/revoke-token` | no | AuthController |
-| GET | `/api/Auth/session` | yes | AuthController |
+| POST | `/api/Auth/revoke-token` | yes | AuthController |
+| POST | `/api/Auth/session/revoke` | no | AuthController |
+| GET | `/api/Auth/session` | no | AuthController |
 | POST | `/api/Auth/session/renew` | no | AuthController |
 | POST | `/api/Auth/session/lang` | no | AuthController |
 | GET | `/api/Auth/events` | no | AuthController |
@@ -19,88 +20,88 @@
 | POST | `/api/Auth/reset-password` | no | AuthController |
 | POST | `/api/Auth/reset-password-with-token` | no | AuthController |
 | GET | `/api/Cart` | yes | CartController |
-| POST | `/api/Cart/items` | no | CartController |
-| PUT | `/api/Cart/items/{cartItemId}` | no | CartController |
-| DELETE | `/api/Cart/items/{cartItemId}` | no | CartController |
-| DELETE | `/api/Cart` | no | CartController |
-| POST | `/api/Cart/merge` | no | CartController |
-| GET | `/api/Cart/history` | no | CartController |
-| GET | `/api/Cart/products/{productId}` | no | CartController |
-| GET | `/api/Category/{id}` | no | CategoryController |
-| GET | `/api/Category/by-slug/{slug}` | no | CategoryController |
-| GET | `/api/Category` | no | CategoryController |
-| GET | `/api/Category/main` | no | CategoryController |
-| GET | `/api/Category/mainWithProducts/{count}` | no | CategoryController |
-| GET | `/api/Category/sub/{parentId}` | no | CategoryController |
+| POST | `/api/Cart/items` | yes | CartController |
+| PUT | `/api/Cart/items/{cartItemId}` | yes | CartController |
+| DELETE | `/api/Cart/items/{cartItemId}` | yes | CartController |
+| DELETE | `/api/Cart` | yes | CartController |
+| POST | `/api/Cart/merge` | yes | CartController |
+| GET | `/api/Cart/history` | yes | CartController |
+| GET | `/api/Cart/products/{productId}` | yes | CartController |
+| GET | `/api/Category/{id}` | yes | CategoryController |
+| GET | `/api/Category/by-slug/{slug}` | yes | CategoryController |
+| GET | `/api/Category` | yes | CategoryController |
+| GET | `/api/Category/main` | yes | CategoryController |
+| GET | `/api/Category/mainWithProducts/{count}` | yes | CategoryController |
+| GET | `/api/Category/sub/{parentId}` | yes | CategoryController |
 | POST | `/api/Category` | yes | CategoryController |
 | PUT | `/api/Category/{id}` | yes | CategoryController |
 | DELETE | `/api/Category/{id}` | yes | CategoryController |
 | GET | `/api/CategorySpecificationTemplates/category/{categoryId:guid}` | yes | CategorySpecificationTemplatesController |
-| GET | `/api/CategorySpecificationTemplates/{id:guid}` | no | CategorySpecificationTemplatesController |
-| POST | `/api/CategorySpecificationTemplates` | no | CategorySpecificationTemplatesController |
+| GET | `/api/CategorySpecificationTemplates/{id:guid}` | yes | CategorySpecificationTemplatesController |
+| POST | `/api/CategorySpecificationTemplates` | yes | CategorySpecificationTemplatesController |
 | PUT | `/api/CategorySpecificationTemplates/{id:guid}` | yes | CategorySpecificationTemplatesController |
 | DELETE | `/api/CategorySpecificationTemplates/{id:guid}` | yes | CategorySpecificationTemplatesController |
 | POST | `/api/CategorySpecificationTemplates/category/{categoryId:guid}/reorder` | yes | CategorySpecificationTemplatesController |
-| POST | `/api/DirectTransfer/submit` | no | DirectTransferController |
+| POST | `/api/DirectTransfer/submit` | yes | DirectTransferController |
 | GET | `/api/DirectTransfer/order/{orderId}` | yes | DirectTransferController |
 | GET | `/api/DirectTransfer/pending` | yes | DirectTransferController |
 | POST | `/api/DirectTransfer/verify` | yes | DirectTransferController |
 | GET | `/api/DirectTransfer/wallets/active` | yes | DirectTransferController |
-| GET | `/api/DirectTransfer/wallets/all` | no | DirectTransferController |
+| GET | `/api/DirectTransfer/wallets/all` | yes | DirectTransferController |
 | POST | `/api/DirectTransfer/wallets` | yes | DirectTransferController |
 | PUT | `/api/DirectTransfer/wallets` | yes | DirectTransferController |
 | DELETE | `/api/DirectTransfer/wallets/{id}` | yes | DirectTransferController |
 | POST | `/api/Email/contact` | no | EmailController |
 | POST | `/api/Email/welcome` | no | EmailController |
-| POST | `/api/Email/order-confirmation` | yes | EmailController |
-| POST | `/api/Email/password-reset` | yes | EmailController |
+| POST | `/api/Email/order-confirmation` | no | EmailController |
+| POST | `/api/Email/password-reset` | no | EmailController |
 | POST | `/api/Email/password-reset-with-code` | no | EmailController |
 | GET | `/api/ImageCleanup/orphaned-images` | yes | ImageCleanupController |
-| DELETE | `/api/ImageCleanup/cleanup` | no | ImageCleanupController |
-| GET | `/api/ImageCleanup/storage-info` | no | ImageCleanupController |
+| DELETE | `/api/ImageCleanup/cleanup` | yes | ImageCleanupController |
+| GET | `/api/ImageCleanup/storage-info` | yes | ImageCleanupController |
 | GET | `/api/Orders` | yes | OrdersController |
 | GET | `/api/Orders/{orderId}` | yes | OrdersController |
-| GET | `/api/Orders/user/{userId}` | no | OrdersController |
-| POST | `/api/Orders` | no | OrdersController |
-| PUT | `/api/Orders/{id}/status` | no | OrdersController |
-| PUT | `/api/Orders/{id}/cancel` | no | OrdersController |
+| GET | `/api/Orders/user/{userId}` | yes | OrdersController |
+| POST | `/api/Orders` | yes | OrdersController |
+| PUT | `/api/Orders/{id}/status` | yes | OrdersController |
+| PUT | `/api/Orders/{id}/cancel` | yes | OrdersController |
 | POST | `/api/Payments/request` | no | PaymentsController |
 | POST | `/api/Payments/callback` | no | PaymentsController |
 | POST | `/api/Payments/cloud-notification` | no | PaymentsController |
 | GET | `/api/Payments/return` | no | PaymentsController |
 | POST | `/api/Payments/return` | no | PaymentsController |
-| POST | `/api/Payments/verify/{transactionRef}` | no | PaymentsController |
+| POST | `/api/Payments/verify/{transactionRef}` | yes | PaymentsController |
 | POST | `/api/Payments/refund/{transactionRef}` | yes | PaymentsController |
 | GET | `/api/Payments/user/{userId}` | yes | PaymentsController |
-| GET | `/api/Product/{id}` | no | ProductController |
-| GET | `/api/Product/by-slug/{slug}` | no | ProductController |
-| GET | `/api/Product` | no | ProductController |
-| GET | `/api/Product/category/{categoryId}` | no | ProductController |
-| GET | `/api/Product/search` | no | ProductController |
-| GET | `/api/Product/filter` | no | ProductController |
+| GET | `/api/Product/{id}` | yes | ProductController |
+| GET | `/api/Product/by-slug/{slug}` | yes | ProductController |
+| GET | `/api/Product` | yes | ProductController |
+| GET | `/api/Product/category/{categoryId}` | yes | ProductController |
+| GET | `/api/Product/search` | yes | ProductController |
+| GET | `/api/Product/filter` | yes | ProductController |
 | POST | `/api/Product` | yes | ProductController |
 | PUT | `/api/Product/{id}` | yes | ProductController |
 | DELETE | `/api/Product/{id}` | yes | ProductController |
-| GET | `/api/Protected` | no | ProtectedController |
+| GET | `/api/Protected` | yes | ProtectedController |
 | GET | `/api/Reports/dashboard-stats` | yes | ReportsController |
-| GET | `/api/Reports/monthly-revenue` | no | ReportsController |
-| GET | `/api/Reports/top-selling-products` | no | ReportsController |
-| GET | `/api/Reports/recent-orders` | no | ReportsController |
-| GET | `/api/Reports/customer-stats` | no | ReportsController |
-| GET | `/api/Reports/sales-report` | no | ReportsController |
+| GET | `/api/Reports/monthly-revenue` | yes | ReportsController |
+| GET | `/api/Reports/top-selling-products` | yes | ReportsController |
+| GET | `/api/Reports/recent-orders` | yes | ReportsController |
+| GET | `/api/Reports/customer-stats` | yes | ReportsController |
+| GET | `/api/Reports/sales-report` | yes | ReportsController |
 | GET | `/api/StoreSettings/owner/amwalpay` | yes | StoreSettingsController |
 | PUT | `/api/StoreSettings/owner/amwalpay` | yes | StoreSettingsController |
 | GET | `/api/Users` | yes | UsersController |
-| GET | `/api/Users/{id}` | no | UsersController |
-| POST | `/api/Users` | no | UsersController |
+| GET | `/api/Users/{id}` | yes | UsersController |
+| POST | `/api/Users` | yes | UsersController |
 | PUT | `/api/Users/{id}` | yes | UsersController |
 | PUT | `/api/Users/{id}/role` | yes | UsersController |
-| DELETE | `/api/Users/{id}` | no | UsersController |
-| POST | `/api/Users/{userId}/addresses` | no | UsersController |
-| PUT | `/api/Users/{userId}/addresses/{addressId}` | no | UsersController |
-| DELETE | `/api/Users/{userId}/addresses/{addressId}` | no | UsersController |
-| PUT | `/api/Users/{userId}/addresses/{addressId}/default` | no | UsersController |
-| POST | `/api/Users/{userId}/change-password` | no | UsersController |
+| DELETE | `/api/Users/{id}` | yes | UsersController |
+| POST | `/api/Users/{userId}/addresses` | yes | UsersController |
+| PUT | `/api/Users/{userId}/addresses/{addressId}` | yes | UsersController |
+| DELETE | `/api/Users/{userId}/addresses/{addressId}` | yes | UsersController |
+| PUT | `/api/Users/{userId}/addresses/{addressId}/default` | yes | UsersController |
+| POST | `/api/Users/{userId}/change-password` | yes | UsersController |
 | GET | `/api/Wishlists/user/{userId}` | no | WishlistsController |
 | POST | `/api/Wishlists/user/{userId}/products/{productId}` | no | WishlistsController |
 | DELETE | `/api/Wishlists/user/{userId}/products/{productId}` | no | WishlistsController |
@@ -652,6 +653,10 @@
 - `PrimaryColor`: `string`
 - `ReturnUrl`: `string`
 - `CancelUrl`: `string`
+- `NotificationEmail`: `string`
+- `OrderNotificationsEnabled`: `bool`
+- `PaymentNotificationsEnabled`: `bool`
+- `LowStockNotificationsEnabled`: `bool`
 - `UpdatedAt`: `DateTime?`
 - `UpdatedBy`: `string?`
 
@@ -669,6 +674,10 @@
 - `PrimaryColor`: `string`
 - `ReturnUrl`: `string`
 - `CancelUrl`: `string`
+- `NotificationEmail`: `string`
+- `OrderNotificationsEnabled`: `bool`
+- `PaymentNotificationsEnabled`: `bool`
+- `LowStockNotificationsEnabled`: `bool`
 
 ### UserDto : BaseDto
 

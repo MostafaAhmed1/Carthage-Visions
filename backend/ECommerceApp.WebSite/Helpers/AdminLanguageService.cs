@@ -51,8 +51,8 @@ public sealed class AdminLanguageService : IAdminLanguageService
     public string Display(string? message)
     {
         if (string.IsNullOrWhiteSpace(message)) return string.Empty;
-        if (IsRtl || !HasArabic(message)) return message;
         if (_current.TryGetValue(message, out var translated)) return translated;
+        if (IsRtl || !HasArabic(message)) return message;
         return _current.TryGetValue("common.error", out var fallback) ? fallback : "Something went wrong";
     }
 
@@ -128,12 +128,26 @@ public sealed class AdminLanguageService : IAdminLanguageService
         using var client = _httpClientFactory.CreateClient();
         client.BaseAddress = new Uri(ApiRoutes.BaseUrl);
 
-        _ar = await client.GetFromJsonAsync<Dictionary<string, string>>(
-                  "i18n/admin-ar.json", _jsonOptions, cancellationToken)
-              ?? new Dictionary<string, string>(StringComparer.Ordinal);
-        _en = await client.GetFromJsonAsync<Dictionary<string, string>>(
-                  "i18n/admin-en.json", _jsonOptions, cancellationToken)
-              ?? new Dictionary<string, string>(StringComparer.Ordinal);
+        _ar = await GetDictionaryAsync(client, "i18n/admin-ar.json", cancellationToken);
+        _en = await GetDictionaryAsync(client, "i18n/admin-en.json", cancellationToken);
+    }
+
+    /// <summary>
+    /// Revalidates on every load so a fresh deployment can never run against a
+    /// cached dictionary from an earlier build.
+    /// </summary>
+    private async Task<Dictionary<string, string>> GetDictionaryAsync(
+        HttpClient client,
+        string path,
+        CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        request.Headers.CacheControl = new CacheControlHeaderValue { NoCache = true };
+        using var response = await client.SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<Dictionary<string, string>>(
+                   _jsonOptions, cancellationToken)
+               ?? new Dictionary<string, string>(StringComparer.Ordinal);
     }
 
     private async Task<ShellState?> ReadShellAsync()

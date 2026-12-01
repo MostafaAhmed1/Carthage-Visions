@@ -23,6 +23,17 @@ function normalizeRoute(route) {
 }
 
 const routes = []
+
+/** Declaration block around a member: attributes may sit above or below [Http...]. */
+function declarationBlock(source, index) {
+  const start = source.lastIndexOf('\n\n', index) + 1
+  const nextBlank = source.indexOf('\n\n', source.indexOf('\n', index))
+  return source.slice(start, nextBlank === -1 ? source.length : nextBlank)
+}
+
+const hasAttribute = (block, name) =>
+  new RegExp(`^\\s*\\[${name}`, 'm').test(block)
+
 for (const file of walk(controllersDir)) {
   const source = fs.readFileSync(file, 'utf8')
   const controller = path.basename(file, '.cs')
@@ -32,14 +43,17 @@ for (const file of walk(controllersDir)) {
   if (base.includes('[controller]')) base = base.replace('[controller]', controller.replace(/Controller$/, ''))
   base = base.replace(/^\/?/, '/')
 
+  const classIndex = source.search(/public\s+(?:sealed\s+|abstract\s+)?class\s+\w+/)
+  const classAuthorized = classIndex > 0 && hasAttribute(declarationBlock(source, classIndex), 'Authorize')
+
   const httpPattern = /\[Http(Get|Post|Put|Delete|Patch)(?:\("([^"]*)"\))?\]/g
   let match
   while ((match = httpPattern.exec(source)) !== null) {
     const method = match[1].toUpperCase()
     const template = match[2] || ''
-    const previousHttp = source.lastIndexOf('[Http', Math.max(0, match.index - 1))
-    const before = source.slice(Math.max(0, previousHttp), match.index)
-    const authorize = /\[Authorize/.test(before)
+    const block = declarationBlock(source, match.index)
+    const allowAnonymous = hasAttribute(block, 'AllowAnonymous')
+    const authorize = !allowAnonymous && (classAuthorized || hasAttribute(block, 'Authorize'))
     const raw = `${base}/${template}`.replace(/\/+/g, '/').replace(/\/$/, '')
     routes.push({
       method,

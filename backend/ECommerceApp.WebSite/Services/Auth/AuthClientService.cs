@@ -72,15 +72,36 @@ namespace ECommerceApp.WebSite.Services.Auth
         public async Task LogoutAsync()
         {
             var tokens = await _tokenStorage.GetTokensAsync();
-            if (string.IsNullOrWhiteSpace(tokens.RefreshToken))
-                return;
+
+            // Revoke the refresh token while its bearer is still available.
+            if (!string.IsNullOrWhiteSpace(tokens.RefreshToken))
+            {
+                try
+                {
+                    await _httpClient.PostAsJsonAsync(ApiRoutes.Auth.RevokeToken, tokens.RefreshToken);
+                }
+                catch
+                {
+                    // Continue; the cookie session revocation below is authoritative.
+                }
+            }
+
+            // The cv_sid cookie is the only identity truth. Revoke it before
+            // clearing local state so sign-out cannot fall back to a session
+            // that is still registered on the server.
+            try
+            {
+                await _httpClient.PostAsync(ApiRoutes.Auth.SessionRevoke, null);
+            }
+            catch
+            {
+                // The server may be unreachable; still drop every local claim.
+            }
 
             await _tokenStorage.ClearTokensAsync();
-            
+
             // Clear cart state
             _cartStateService.ClearCart();
-
-            await _httpClient.PostAsJsonAsync(ApiRoutes.Auth.RevokeToken, tokens.RefreshToken);
         }
 
         public async Task<bool> RefreshTokenAsync()

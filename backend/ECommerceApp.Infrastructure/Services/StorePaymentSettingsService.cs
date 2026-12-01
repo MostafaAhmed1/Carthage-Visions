@@ -122,7 +122,7 @@ public sealed class StorePaymentSettingsService : IStorePaymentSettingsService
                 : request.SecureHashKey.Trim();
 
             if (string.IsNullOrWhiteSpace(secret))
-                throw new ArgumentException("يجب إدخال مفتاح التجزئة الآمن قبل حفظ الإعدادات.");
+                throw new ArgumentException("settings.validation.hashRequired");
 
             if (row == null)
             {
@@ -159,10 +159,10 @@ public sealed class StorePaymentSettingsService : IStorePaymentSettingsService
     private static void Validate(UpdateStorePaymentSettingsDto request)
     {
         if (!int.TryParse(request.MerchantId?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var merchantId) || merchantId <= 0)
-            throw new ArgumentException("رقم التاجر يجب أن يكون رقمًا صحيحًا.");
+            throw new ArgumentException("settings.validation.merchantIdNumeric");
 
         if (!int.TryParse(request.TerminalId?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var terminalId) || terminalId <= 0)
-            throw new ArgumentException("رقم الجهاز الطرفي يجب أن يكون رقمًا صحيحًا.");
+            throw new ArgumentException("settings.validation.terminalIdNumeric");
 
         if (!string.IsNullOrWhiteSpace(request.SecureHashKey))
         {
@@ -174,7 +174,7 @@ public sealed class StorePaymentSettingsService : IStorePaymentSettingsService
             }
             catch (FormatException)
             {
-                throw new ArgumentException("مفتاح التجزئة الآمن يجب أن يكون نصًا سداسيًا صالحًا بطول زوجي.");
+                throw new ArgumentException("settings.validation.hashHex");
             }
         }
 
@@ -184,13 +184,13 @@ public sealed class StorePaymentSettingsService : IStorePaymentSettingsService
         ValidateAbsoluteUrl("CancelUrl", request.CancelUrl);
 
         if (request.CurrencyId <= 0)
-            throw new ArgumentException("معرف العملة غير صالح.");
+            throw new ArgumentException("settings.validation.currencyInvalid");
 
         if (request.PaymentViewType < 0)
-            throw new ArgumentException("نوع عرض الدفع غير صالح.");
+            throw new ArgumentException("settings.validation.paymentViewInvalid");
 
         if (string.IsNullOrWhiteSpace(request.NotificationEmail))
-            throw new ArgumentException("بريد إشعارات المالك مطلوب.");
+            throw new ArgumentException("settings.validation.emailRequired");
 
         try
         {
@@ -198,7 +198,7 @@ public sealed class StorePaymentSettingsService : IStorePaymentSettingsService
         }
         catch (FormatException)
         {
-            throw new ArgumentException("بريد إشعارات المالك غير صالح.");
+            throw new ArgumentException("settings.validation.emailInvalid");
         }
     }
 
@@ -211,8 +211,25 @@ public sealed class StorePaymentSettingsService : IStorePaymentSettingsService
             (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) ||
             string.IsNullOrWhiteSpace(uri.Host))
         {
-            throw new ArgumentException($"{field} يجب أن يكون رابطًا مطلقًا صالحًا.");
+            throw new ArgumentException($"settings.validation.absoluteUrl.{field}");
         }
+    }
+
+    /// <summary>
+    /// Environment files often ship the hex color quoted. Store only a clean
+    /// #RRGGBB or #RGB value so the checkout script receives valid CSS.
+    /// </summary>
+    private static string NormalizePrimaryColor(string? value)
+    {
+        var color = (value ?? string.Empty).Trim().Trim('"').Trim('\'').Trim();
+        if (string.IsNullOrWhiteSpace(color)) return "#7F22FF";
+        if (!color.StartsWith('#')) color = "#" + color;
+        if (color.Length is not (4 or 7)) return "#7F22FF";
+
+        for (var i = 1; i < color.Length; i++)
+            if (!char.IsAsciiHexDigit(color[i])) return "#7F22FF";
+
+        return color.ToUpperInvariant();
     }
 
     private static void Apply(UpdateStorePaymentSettingsDto request, StoreSettingsEntity row)
@@ -233,7 +250,7 @@ public sealed class StorePaymentSettingsService : IStorePaymentSettingsService
         row.CurrencyId = request.CurrencyId;
         row.LanguageId = request.LanguageId;
         row.PaymentViewType = request.PaymentViewType;
-        row.PrimaryColor = string.IsNullOrWhiteSpace(request.PrimaryColor) ? "#7F22FF" : request.PrimaryColor.Trim();
+        row.PrimaryColor = NormalizePrimaryColor(request.PrimaryColor);
         row.ReturnUrl = request.ReturnUrl?.Trim() ?? string.Empty;
         row.CancelUrl = request.CancelUrl?.Trim() ?? string.Empty;
         row.NotificationEmail = request.NotificationEmail.Trim();

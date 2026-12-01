@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T06:19:19.847Z",
+  "generatedAt": "2026-11-30T18:27:15.847Z",
   "source": "backend/ECommerceApp.API/Controllers + backend/ECommerceApp.Application/DTOs",
   "routes": [
     {
@@ -28,6 +28,13 @@
       "route": "/api/auth/revoke-token",
       "rawRoute": "/api/Auth/revoke-token",
       "controller": "AuthController",
+      "authorize": true
+    },
+    {
+      "method": "POST",
+      "route": "/api/auth/session/revoke",
+      "rawRoute": "/api/Auth/session/revoke",
+      "controller": "AuthController",
       "authorize": false
     },
     {
@@ -35,7 +42,7 @@
       "route": "/api/auth/session",
       "rawRoute": "/api/Auth/session",
       "controller": "AuthController",
-      "authorize": true
+      "authorize": false
     },
     {
       "method": "POST",
@@ -98,91 +105,91 @@
       "route": "/api/cart/items",
       "rawRoute": "/api/Cart/items",
       "controller": "CartController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "PUT",
       "route": "/api/cart/items/{cartitemid}",
       "rawRoute": "/api/Cart/items/{cartItemId}",
       "controller": "CartController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "DELETE",
       "route": "/api/cart/items/{cartitemid}",
       "rawRoute": "/api/Cart/items/{cartItemId}",
       "controller": "CartController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "DELETE",
       "route": "/api/cart",
       "rawRoute": "/api/Cart",
       "controller": "CartController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "POST",
       "route": "/api/cart/merge",
       "rawRoute": "/api/Cart/merge",
       "controller": "CartController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/cart/history",
       "rawRoute": "/api/Cart/history",
       "controller": "CartController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/cart/products/{productid}",
       "rawRoute": "/api/Cart/products/{productId}",
       "controller": "CartController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/category/{id}",
       "rawRoute": "/api/Category/{id}",
       "controller": "CategoryController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/category/by-slug/{slug}",
       "rawRoute": "/api/Category/by-slug/{slug}",
       "controller": "CategoryController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/category",
       "rawRoute": "/api/Category",
       "controller": "CategoryController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/category/main",
       "rawRoute": "/api/Category/main",
       "controller": "CategoryController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/category/mainwithproducts/{count}",
       "rawRoute": "/api/Category/mainWithProducts/{count}",
       "controller": "CategoryController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/category/sub/{parentid}",
       "rawRoute": "/api/Category/sub/{parentId}",
       "controller": "CategoryController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "POST",
@@ -217,14 +224,14 @@
       "route": "/api/categoryspecificationtemplates/{id}",
       "rawRoute": "/api/CategorySpecificationTemplates/{id:guid}",
       "controller": "CategorySpecificationTemplatesController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "POST",
       "route": "/api/categoryspecificationtemplates",
       "rawRoute": "/api/CategorySpecificationTemplates",
       "controller": "CategorySpecificationTemplatesController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "PUT",
@@ -252,7 +259,7 @@
       "route": "/api/directtransfer/submit",
       "rawRoute": "/api/DirectTransfer/submit",
       "controller": "DirectTransferController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
@@ -287,7 +294,7 @@
       "route": "/api/directtransfer/wallets/all",
       "rawRoute": "/api/DirectTransfer/wallets/all",
       "controller": "DirectTransferController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "POST",
@@ -329,14 +336,14 @@
       "route": "/api/email/order-confirmation",
       "rawRoute": "/api/Email/order-confirmation",
       "controller": "EmailController",
-      "authorize": true
+      "authorize": false
     },
     {
       "method": "POST",
       "route": "/api/email/password-reset",
       "rawRoute": "/api/Email/password-reset",
       "controller": "EmailController",
-      "authorize": true
+      "authorize": false
     },
     {
       "method": "POST",
@@ -357,14 +364,14 @@
       "route": "/api/imagecleanup/cleanup",
       "rawRoute": "/api/ImageCleanup/cleanup",
       "controller": "ImageCleanupController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/imagecleanup/storage-info",
       "rawRoute": "/api/ImageCleanup/storage-info",
       "controller": "ImageCleanupController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
@@ -385,28 +392,28 @@
       "route": "/api/orders/user/{userid}",
       "rawRoute": "/api/Orders/user/{userId}",
       "controller": "OrdersController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "POST",
       "route": "/api/orders",
       "rawRoute": "/api/Orders",
       "controller": "OrdersController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "PUT",
       "route": "/api/orders/{id}/status",
       "rawRoute": "/api/Orders/{id}/status",
       "controller": "OrdersController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "PUT",
       "route": "/api/orders/{id}/cancel",
       "rawRoute": "/api/Orders/{id}/cancel",
       "controller": "OrdersController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "POST",
@@ -448,7 +455,7 @@
       "route": "/api/payments/verify/{transactionref}",
       "rawRoute": "/api/Payments/verify/{transactionRef}",
       "controller": "PaymentsController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "POST",
@@ -469,42 +476,42 @@
       "route": "/api/product/{id}",
       "rawRoute": "/api/Product/{id}",
       "controller": "ProductController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/product/by-slug/{slug}",
       "rawRoute": "/api/Product/by-slug/{slug}",
       "controller": "ProductController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/product",
       "rawRoute": "/api/Product",
       "controller": "ProductController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/product/category/{categoryid}",
       "rawRoute": "/api/Product/category/{categoryId}",
       "controller": "ProductController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/product/search",
       "rawRoute": "/api/Product/search",
       "controller": "ProductController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/product/filter",
       "rawRoute": "/api/Product/filter",
       "controller": "ProductController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "POST",
@@ -532,7 +539,7 @@
       "route": "/api/protected",
       "rawRoute": "/api/Protected",
       "controller": "ProtectedController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
@@ -546,35 +553,35 @@
       "route": "/api/reports/monthly-revenue",
       "rawRoute": "/api/Reports/monthly-revenue",
       "controller": "ReportsController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/reports/top-selling-products",
       "rawRoute": "/api/Reports/top-selling-products",
       "controller": "ReportsController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/reports/recent-orders",
       "rawRoute": "/api/Reports/recent-orders",
       "controller": "ReportsController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/reports/customer-stats",
       "rawRoute": "/api/Reports/customer-stats",
       "controller": "ReportsController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
       "route": "/api/reports/sales-report",
       "rawRoute": "/api/Reports/sales-report",
       "controller": "ReportsController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
@@ -602,14 +609,14 @@
       "route": "/api/users/{id}",
       "rawRoute": "/api/Users/{id}",
       "controller": "UsersController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "POST",
       "route": "/api/users",
       "rawRoute": "/api/Users",
       "controller": "UsersController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "PUT",
@@ -630,42 +637,42 @@
       "route": "/api/users/{id}",
       "rawRoute": "/api/Users/{id}",
       "controller": "UsersController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "POST",
       "route": "/api/users/{userid}/addresses",
       "rawRoute": "/api/Users/{userId}/addresses",
       "controller": "UsersController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "PUT",
       "route": "/api/users/{userid}/addresses/{addressid}",
       "rawRoute": "/api/Users/{userId}/addresses/{addressId}",
       "controller": "UsersController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "DELETE",
       "route": "/api/users/{userid}/addresses/{addressid}",
       "rawRoute": "/api/Users/{userId}/addresses/{addressId}",
       "controller": "UsersController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "PUT",
       "route": "/api/users/{userid}/addresses/{addressid}/default",
       "rawRoute": "/api/Users/{userId}/addresses/{addressId}/default",
       "controller": "UsersController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "POST",
       "route": "/api/users/{userid}/change-password",
       "rawRoute": "/api/Users/{userId}/change-password",
       "controller": "UsersController",
-      "authorize": false
+      "authorize": true
     },
     {
       "method": "GET",
@@ -2571,6 +2578,22 @@
           "name": "CancelUrl"
         },
         {
+          "type": "string",
+          "name": "NotificationEmail"
+        },
+        {
+          "type": "bool",
+          "name": "OrderNotificationsEnabled"
+        },
+        {
+          "type": "bool",
+          "name": "PaymentNotificationsEnabled"
+        },
+        {
+          "type": "bool",
+          "name": "LowStockNotificationsEnabled"
+        },
+        {
           "type": "DateTime?",
           "name": "UpdatedAt"
         },
@@ -2632,6 +2655,22 @@
         {
           "type": "string",
           "name": "CancelUrl"
+        },
+        {
+          "type": "string",
+          "name": "NotificationEmail"
+        },
+        {
+          "type": "bool",
+          "name": "OrderNotificationsEnabled"
+        },
+        {
+          "type": "bool",
+          "name": "PaymentNotificationsEnabled"
+        },
+        {
+          "type": "bool",
+          "name": "LowStockNotificationsEnabled"
         }
       ],
       "file": "backend/ECommerceApp.Application/DTOs/StorePaymentSettings/StorePaymentSettingsDtos.cs"

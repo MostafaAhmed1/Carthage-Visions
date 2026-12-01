@@ -114,6 +114,14 @@ export const useAuthStore = create((set, get) => {
       }
     }
 
+    // The HttpOnly cv_sid row is the identity truth; revoke it even when the
+    // refresh token is already gone so the next session read is anonymous.
+    try {
+      await authApi.revokeSession()
+    } catch {
+      // Continue clearing local claims even if the network call fails
+    }
+
     clearSession({ emit: false })
     set({
       user: null,

@@ -462,3 +462,51 @@ reload وback(persisted) وتبويب ثانٍ ورابط واتساب تُحس�
 - تحقق الجذر بعد النشر النهائي: مع جلسة Admin `https://admin-cv.ithbat.cloud/` → `/admin`؛ في isolated context بلا كوكي → `/login` مع `GET /api/auth/session` → `401`، الجسم `{"message":"لا توجد جلسة","lang":"en","revision":"","anonymous":true}` و`X-Request-Id=eb10bd5bbad44cc2848dbc1ac96879bc`.
 - روابط المتجر القديمة على اسم اللوحة ما زالت `302` إلى `https://carthage-visions.ithbat.cloud$request_uri` (`/cart` و`/products` تحقّقاً نهائياً)، بينما `/admin` و`/login` واسم المتجر `200`.
 - لا commit ولا push ولا PR؛ شجرة العمل كلها ملوّدة كتعديلات غير مُودَعة.
+
+---
+
+## ملحق تحقق نهائي ثالث — رسائل الإعدادات، لون الدفع، الخروج، وكاش القواميس (2026-12-01)
+
+يوثّق هذا الملحق جولة الإصلاح التالية بعد الملحق الثاني، وكلها تحت مالك بشري «مهندس البرمجيات». صحّحت الجولة توطين رسائل الخادم في إعدادت المتجر، وتطبيع لون الدفع، ومنع كاش القواميس، وإلغاء جلسة الكوكي عند الخروج، ومولّد خريطة العقود.
+
+### 1. رسائل إعدادت المتجر مفتاحية لا جُمل عربية
+
+- استُبدلت الجُمل العربية الثابتة في `StoreSettingsController` و`StorePaymentSettingsService` بمفاتيح مستقرة: `settings.server.saved/loadFailed/saveFailed` و`settings.validation.*` و`settings.validation.absoluteUrl.<Field>`.
+- أُضيفت المفاتيح نفسها إلى `admin-ar.json` و`admin-en.json`، فتُعرض الرسالة بلغة القاموس النشطة بدلاً من العربية دائماً.
+- أصبح `AdminLanguageService.Display` يبحث في القاموس أولاً ثم يعيد النص غير العربي كما هو ثم `common.error`، فلم يعد بالإمكان تسريب جملة عربية إلى واجهة إنجليزية.
+- تحقق حي (EN): حفظ الإعدادات أعاد `Payment settings saved successfully.`، ورقم تاجر غير صالح أعاد `The merchant ID must be a valid number.` بلا أي عربية.
+- تحقق حي (AR): بعد التحويل من EN إلى AR ظهر `تم حفظ إعدادات الدفع بنجاح.`، وبقيت التبويبات الأربعة `44px` والحقول `46px` وزر الحفظ `46px`، بلا تسميات إنجليزية ولا مفاتيح خام.
+
+### 2. لون الدفع الأساسي
+
+- أُضيف `NormalizePrimaryColor` في `StorePaymentSettingsService`: يزيل علامات الاقتباس والفراغات، ويقبل `#RGB` أو `#RRGGBB`، ويرفع الأحرف، ويعود إلى `#7F22FF` عند أي قيمة غير صالحة.
+- أُزيلت علامات الاقتباس عن `AmwalPay__PrimaryColor` في `.env.example` و`deploy/.env.hostinger.example`، والقيمة المخزنة في الإنتاج صارت `#7F22FF` نظيفة تُمرَّر إلى CSS دون كسر.
+
+### 3. كاش القواميس و`index.html`
+
+- `deploy/admin-nginx.conf` يضيف `Cache-Control: no-cache` لـ`/index.html` ولـ`/i18n/`، فلم يعد ممكنًا أن يعمل نشر جديد بقاموس قديم.
+- `AdminLanguageService` يجلب القاموسين بترويسة `Cache-Control: no-cache` ويعيد التحقق في كل تحميل.
+- تحقق حي: `GET /i18n/admin-en.json` و`GET /index.html` كلاهما `200` مع `Cache-Control: no-cache`.
+
+### 4. الخروج يلغي صف الجلسة نفسه
+
+- أُضيف `POST /api/Auth/session/revoke` بـ`[AllowAnonymous]` يعتمد على كوكي `cv_sid` وحده، يلغي الصف ويحذف الكوكي ويسجّل `session_revoked` أو `no_cookie` في سجل الثقة.
+- `revoke-token` صار يلغي صف الجلسة ويحذف الكوكي دائماً حتى لو كان رمز التحديث غير صالح، ويعيد `204` أو `400` حسب نتيجة الرمز فقط.
+- كلا العميلين (Blazor وReact) يستدعي الآن نقطة إلغاء الكوكي بلا شرط قبل مسح الحالة المحلية.
+- تحقق حي: بعد `تسجيل الخروج` صار العنوان `/login`، و`GET /api/auth/session` أعاد `401` مع `anonymous:true`، ولا رمز محلي.
+
+### 5. خريطة العقود ومنع الانحدار
+
+- أُعيد كتابة اكتشاف السمات في `scripts/generate-contract-map.mjs` ليقرأ كتلة التصريح كاملة، فيتعرف على `[Authorize]`/`[AllowAnonymous]` أعلى أو أسفل `[Http...]` وعلى `[Authorize]` على مستوى الصنف.
+- أُعيد توليد الخريطة: `101` مساراً و`72` DTO، و`check:contracts` أعاد `Contracts aligned: 101 backend routes, no frontend drift.`
+- أُضيف حارس انحدار للخروج يتحقق من وجود `[HttpPost("session/revoke")]` ونداء `revokeSession` في React و`SessionRevoke` في Blazor.
+
+### 6. تشخيص دخول المالك
+
+- أُعيد التحقق من دخول المالك على الإنتاج بالبيانات المعتمدة فنجح (`role=1`)، وبقي الرفض الذي ظهر سابقاً محصوراً في إدخال حرف مختلف في كلمة المرور أثناء الاختبار، لا في الخادم. لا تغيير كود مطلوب لهذه النقطة.
+
+### 7. البوابات والنشر
+
+- `npm run qa` → `QA_EXIT=0`، مع `keys: 969` بلا مفقود أو فارغ، و`Contracts aligned: 101 backend routes`، ونجاح حراس bidi/green/ownership/regressions/lint/build/smoke AR/EN.
+- `dotnet build backend/ECommerceApp.sln --no-restore -v:minimal` → `Build succeeded, 0 Error(s)` مع 10 تحذيرات NuGet إرشادية فقط؛ `ValidateOwnership` → `0 Warning(s), 0 Error(s)`.
+- أُغلقت الجولة بالالتزام `Localize settings messages and harden cookie sign-out` على `main` ودفعه إلى `origin/main`، وبقي الإنتاج مطابقاً للشجرة المتحقَّق منها.

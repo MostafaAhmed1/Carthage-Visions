@@ -82,10 +82,37 @@ namespace ECommerceApp.API.Controllers
         public async Task<ActionResult> RevokeToken([FromBody] string refreshToken)
         {
             var result = await _authService.RevokeTokenAsync(refreshToken);
-            if (!result.Data) return BadRequest();
 
+            // The cookie is the identity carrier, so sign-out must always drop
+            // the server row and the cookie even when the refresh token is
+            // already invalid. Otherwise a stale token would leave the browser
+            // signed in on the next GET /api/Auth/session.
             await _sessionService.RevokeAsync(Request.Cookies[SessionCookieName] ?? string.Empty);
             Response.Cookies.Delete(SessionCookieName, BuildCookieOptions());
+
+            return result.Data ? NoContent() : BadRequest();
+        }
+
+        /// <summary>
+        /// Cookie-only sign-out. The HttpOnly cv_sid row is the only identity
+        /// truth, so revoking it must never depend on a bearer token that the
+        /// client may already have cleared.
+        /// </summary>
+        [HttpPost("session/revoke")]
+        [AllowAnonymous]
+        public async Task<ActionResult> RevokeSession(CancellationToken cancellationToken)
+        {
+            var requestId = GetRequestId();
+            var sid = Request.Cookies[SessionCookieName];
+
+            await _sessionService.RevokeAsync(sid ?? string.Empty, cancellationToken);
+            Response.Cookies.Delete(SessionCookieName, BuildCookieOptions());
+
+            RecordTrust(
+                requestId,
+                string.IsNullOrWhiteSpace(sid) ? "no_cookie" : "session_revoked",
+                string.Empty,
+                false);
             return NoContent();
         }
 

@@ -35,7 +35,7 @@ public class StoreSettingsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Could not load owner AmwalPay settings");
-            return StatusCode(500, Result<StorePaymentSettingsDto>.FailureResult("تعذر تحميل إعدادات الدفع."));
+            return StatusCode(500, Result<StorePaymentSettingsDto>.FailureResult("settings.server.loadFailed"));
         }
     }
 
@@ -51,7 +51,7 @@ public class StoreSettingsController : ControllerBase
                             ?? User.FindFirstValue("sub")
                             ?? User.Identity?.Name;
             var settings = await _settingsService.SaveAsync(request, updatedBy, cancellationToken);
-            return Ok(Result<StorePaymentSettingsDto>.SuccessResult(settings, "تم حفظ إعدادات الدفع بنجاح."));
+            return Ok(Result<StorePaymentSettingsDto>.SuccessResult(settings, "settings.server.saved"));
         }
         catch (ArgumentException ex)
         {
@@ -64,7 +64,7 @@ public class StoreSettingsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Could not save owner AmwalPay settings");
-            return StatusCode(500, Result<StorePaymentSettingsDto>.FailureResult("تعذر حفظ إعدادات الدفع."));
+            return StatusCode(500, Result<StorePaymentSettingsDto>.FailureResult("settings.server.saveFailed"));
         }
     }
 }
