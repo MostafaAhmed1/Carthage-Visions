@@ -4,7 +4,6 @@
   "-- اختر فئة --": "-- Select category --",
   "... و {count} صورة أخرى": "... and {count} more images",
   "... و صورة أخرى": "... and another image",
-  "0 ج.م": "0 OMR",
   "MP4, WebM, OGG حتى 512MB للفيديو": "MP4, WebM, OGG up to 512MB for video",
   "PNG, JPG, GIF حتى 15MB": "PNG, JPG, GIF up to 15MB",
   "PNG, JPG, GIF حتى 15MB للصورة": "PNG, JPG, GIF up to 15MB per image",
@@ -127,7 +126,6 @@
   "theme.menu": "Menu",
   "theme.toDark": "Switch to dark mode",
   "theme.toLight": "Switch to light mode",
-  "{amount:N0} ج.م": "{amount:N0} OMR",
   "{count} وحدة": "{count} units",
   "آخر تحديث: {time}": "Last updated: {time}",
   "أدخل اسم الفئة": "Enter category name",
@@ -477,6 +475,8 @@
   "يجب تسجيل الدخول للوصول إلى هذه الصفحة": "You must sign in to access this page",
   "يرجى اختيار فئة أولاً": "Please select a category first",
   "يرجى ملء جميع الحقول المطلوبة": "Please fill in all required fields",
+  "البريد الإلكتروني أو رقم الهاتف مطلوب": "Email or phone is required",
+  "كلمة المرور مطلوبة": "Password is required",
   "يُسمح فقط بملفات الصور (JPG, PNG, GIF)": "Only image files are allowed (JPG, PNG, GIF)",
   "يُسمح فقط بملفات الفيديو (MP4, WebM, OGG)": "Only video files are allowed (MP4, WebM, OGG)"
 }

@@ -1,6 +1,7 @@
 @using ECommerceApp.Application.Dtos
 @using ECommerceApp.Domain.Enums
 @using ECommerceApp.WebSite.Services.Orders
+@using ECommerceApp.WebSite.Helpers
 @using System.Globalization
 @inject IOrderClientService OrderService
 @inject IAdminLanguageService Lang
@@ -71,7 +72,7 @@
                                 <span class="text-xs text-gray-400">@order.User?.Email</span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white font-medium">
-                                @order.TotalAmount.ToString("C", new CultureInfo("ar-EG"))
+                                @AdminMoney.Format(order.TotalAmount, Lang)
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="@GetOrderStatusClass(order.Status) rounded-full px-2 py-1 text-xs font-medium">

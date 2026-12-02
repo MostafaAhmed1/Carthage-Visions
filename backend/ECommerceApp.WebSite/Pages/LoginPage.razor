@@ -15,9 +15,8 @@
 
     <div class="mt-8 px-2 sm:mx-auto sm:w-full sm:max-w-md">
         <div class="rounded-xl border border-brass-deep/40 bg-white px-4 py-8 shadow-lg dark:bg-gray-800 sm:px-10">
-            <EditForm Model="@loginModel" OnValidSubmit="HandleLogin">
+            <EditForm EditContext="@editContext" OnValidSubmit="HandleLogin">
                 <DataAnnotationsValidator />
-                <ValidationSummary class="mt-4 text-red-600 dark:text-red-400" />
 
                 @if (!string.IsNullOrWhiteSpace(error))
                 {
@@ -30,7 +29,10 @@
                         <div class="mt-1">
                             <InputText @bind-Value="loginModel.EmailOrPhone"
                                        class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 shadow-sm focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                            <ValidationMessage class="mt-2 text-red-600" For="@(() => loginModel.EmailOrPhone)" />
+                            @foreach (var message in editContext.GetValidationMessages(() => loginModel.EmailOrPhone))
+                            {
+                                <span class="mt-2 block text-red-600">@Lang.Display(message)</span>
+                            }
                         </div>
                     </div>
 
@@ -39,7 +41,10 @@
                         <div class="mt-1">
                             <InputText type="password" @bind-Value="loginModel.Password"
                                        class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 shadow-sm focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                            <ValidationMessage class="mt-2 text-red-600" For="@(() => loginModel.Password)" />
+                            @foreach (var message in editContext.GetValidationMessages(() => loginModel.Password))
+                            {
+                                <span class="mt-2 block text-red-600">@Lang.Display(message)</span>
+                            }
                         </div>
                     </div>
 
@@ -66,11 +71,13 @@
 
 @code {
     private LoginDto loginModel = new LoginDto();
+    private EditContext editContext;
     private string error = string.Empty;
     private bool isSubmitting;
 
     protected override async Task OnInitializedAsync()
     {
+        editContext = new EditContext(loginModel);
         var tokens = await TokenStorage.GetTokensAsync();
         if (!string.IsNullOrEmpty(tokens.AccessToken) && !await TokenStorage.IsTokenExpiredAsync())
         {

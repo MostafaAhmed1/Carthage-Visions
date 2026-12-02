@@ -12,7 +12,6 @@ const defaultCountry = (lang) => {
 }
 
 const emptyForm = (lang = 'ar') => ({
-  label: '',
   phone: '',
   governorate: '',
   city: '',
@@ -65,7 +64,7 @@ export default function AddressSelector({ userId, selectedId, onSelect }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    if (!form.label.trim() || !form.phone.trim() || !form.city.trim() || !form.street.trim()) {
+    if (!form.phone.trim() || !form.city.trim() || !form.street.trim()) {
       setLocalError(t('checkout.address.required'))
       return
     }
@@ -88,7 +87,7 @@ export default function AddressSelector({ userId, selectedId, onSelect }) {
   }
 
   const addressLabel = (address) =>
-    [address.label, address.street, address.city, address.governorate, address.country]
+    [address.street, address.city, address.governorate, address.country]
       .filter(Boolean)
       .join('، ')
 
@@ -154,7 +153,6 @@ export default function AddressSelector({ userId, selectedId, onSelect }) {
       {showForm && (
         <form onSubmit={handleSubmit} className="mt-5 grid gap-3 rounded-xl border border-ink/10 bg-sand/20 p-4 sm:grid-cols-2">
           {[
-            ['label', 'checkout.address.fields.label'],
             ['phone', 'checkout.address.fields.phone'],
             ['governorate', 'checkout.address.fields.governorate'],
             ['city', 'checkout.address.fields.city'],

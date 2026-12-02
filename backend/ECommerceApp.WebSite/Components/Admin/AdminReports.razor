@@ -178,7 +178,7 @@
             }
             else
             {
-                <div class="mb-2 text-3xl font-bold text-green-600">@Lang.T("0 ج.م")</div>
+                <div class="mb-2 text-3xl font-bold text-green-600">@FormatCurrency(0)</div>
                 <p class="text-sm text-gray-600 dark:text-gray-400">@Lang.T("إجمالي المبيعات هذا الشهر")</p>
             }
         </div>
@@ -424,7 +424,7 @@
 
     private string FormatCurrency(decimal amount)
     {
-        return Lang.T("{amount:N0} ج.م").Replace("{amount:N0}", amount.ToString("N0"));
+        return AdminMoney.Format(amount, Lang, "C0");
     }
 
     private string GetStatusColor(ECommerceApp.Domain.Enums.OrderStatus status)

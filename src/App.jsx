@@ -86,7 +86,12 @@ function RouteChangeTracker() {
   const { i18n } = useTranslation()
 
   useEffect(() => {
-    pageview(location.pathname, document.title, i18n.language)
+    // Helmet applies the new title in a child effect; defer one tick so the
+    // page_view carries this page's title, not the previous page's.
+    const id = window.setTimeout(() => {
+      pageview(location.pathname, document.title, i18n.language)
+    }, 0)
+    return () => window.clearTimeout(id)
   }, [location.pathname, i18n.language])
 
   return null

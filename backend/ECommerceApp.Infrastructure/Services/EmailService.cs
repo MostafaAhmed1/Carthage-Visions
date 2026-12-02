@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 
@@ -17,6 +18,9 @@ namespace ECommerceApp.Infrastructure.Services
 {
     public class EmailService : IEmailService
     {
+        private static readonly CultureInfo MoneyCulture = CultureInfo.GetCultureInfo("ar-OM");
+        private static string Money(decimal amount) => amount.ToString("C", MoneyCulture);
+
         private readonly IFluentEmail _fluentEmail;
         private readonly ILogger<EmailService> _logger;
         private readonly IConfiguration _configuration;
@@ -513,7 +517,7 @@ namespace ECommerceApp.Infrastructure.Services
                         <div style='background-color: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 20px;'>
                             <h3 style='color: #334155; margin-top: 0;'>تفاصيل الدفع:</h3>
                             <p><strong>رقم الطلب:</strong> {orderNumber}</p>
-                            <p><strong>المبلغ المدفوع:</strong> {amount:C} ج.م</p>
+                            <p><strong>المبلغ المدفوع:</strong> {Money(amount)}</p>
                             <p><strong>طريقة الدفع:</strong> {paymentMethodText}</p>
                             <p><strong>تاريخ الدفع:</strong> {DateTime.Now:yyyy-MM-dd HH:mm}</p>
                         </div>
@@ -844,7 +848,7 @@ namespace ECommerceApp.Infrastructure.Services
                             <h3 style='color: #334155; margin-top: 0;'>تفاصيل الطلب:</h3>
                             <p><strong>رقم الطلب:</strong> {orderNumber}</p>
                             <p><strong>اسم العميل:</strong> {customerName}</p>
-                            <p><strong>إجمالي المبلغ:</strong> {totalAmount:C} ج.م</p>
+                            <p><strong>إجمالي المبلغ:</strong> {Money(totalAmount)}</p>
                             <p><strong>تاريخ الطلب:</strong> {DateTime.Now:yyyy-MM-dd HH:mm}</p>
                         </div>
                         
@@ -895,7 +899,7 @@ namespace ECommerceApp.Infrastructure.Services
                         <div style='background-color: #f8fafc; padding: 20px; border-radius: 8px;'>
                             <p><strong>رقم الطلب:</strong> <bdi dir='ltr'>{orderNumber}</bdi></p>
                             <p><strong>العميل:</strong> {customerName}</p>
-                            <p><strong>المبلغ:</strong> {amount:C}</p>
+                            <p><strong>المبلغ:</strong> {Money(amount)}</p>
                             <p><strong>طريقة الدفع:</strong> {GetPaymentMethodText(method)}</p>
                             <p><strong>المرجع:</strong> <bdi dir='ltr'>{safeReference}</bdi></p>
                             <p><strong>الوقت:</strong> {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC</p>
@@ -974,7 +978,7 @@ namespace ECommerceApp.Infrastructure.Services
                         <div style='background-color: #f8fafc; padding: 20px; border-radius: 8px;'>
                             <p><strong>رقم الطلب:</strong> <bdi dir='ltr'>{orderNumber}</bdi></p>
                             <p><strong>العميل:</strong> {customerName}</p>
-                            <p><strong>المبلغ:</strong> {amount:C}</p>
+                            <p><strong>المبلغ:</strong> {Money(amount)}</p>
                             <p><strong>الوقت:</strong> {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC</p>
                         </div>
                         <p>يرجى مراجعة الإثبات من لوحة التحكم.</p>

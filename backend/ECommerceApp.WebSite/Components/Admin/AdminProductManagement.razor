@@ -4,6 +4,7 @@
 @using ECommerceApp.WebSite.Services.Products
 @using ECommerceApp.WebSite.Services.Categories
 @using ECommerceApp.WebSite.Services.CategorySpecificationTemplates
+@using ECommerceApp.WebSite.Helpers
 @using Microsoft.AspNetCore.Components.Forms
 @using System.Globalization
 @inject IProductClientService ProductService
@@ -494,12 +495,12 @@
                             <td class="whitespace-nowrap px-4 py-4 text-sm text-gray-500 dark:text-gray-400">
                                 @if (product.DiscountedPrice.HasValue)
                                 {
-                                    <span class="text-gray-400 line-through">@product.BasePrice.ToString("C", new CultureInfo("ar-EG"))</span>
-                                    <span class="font-semibold text-green-600">@product.DiscountedPrice.Value.ToString("C", new CultureInfo("ar-EG"))</span>
+                                    <span class="text-gray-400 line-through">@AdminMoney.Format(product.BasePrice, Lang)</span>
+                                    <span class="font-semibold text-green-600">@AdminMoney.Format(product.DiscountedPrice.Value, Lang)</span>
                                 }
                                 else
                                 {
-                                    <span>@product.BasePrice.ToString("C", new CultureInfo("ar-EG"))</span>
+                                    <span>@AdminMoney.Format(product.BasePrice, Lang)</span>
                                 }
                             </td>
                             <td class="whitespace-nowrap px-4 py-4 text-sm">

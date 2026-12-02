@@ -99,7 +99,7 @@
                                 </div>
                             </td>
                             <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-900 dark:text-white">
-                                @order.TotalAmount.ToString("C", new CultureInfo("ar-EG"))
+                                @AdminMoney.Format(order.TotalAmount, Lang)
                             </td>
                             <td class="whitespace-nowrap px-6 py-4">
                                 <span class="@GetStatusClass(order.Status) rounded-full px-2 py-1 text-xs font-medium">
@@ -252,7 +252,7 @@
                                             <p class="text-xs text-gray-500 dark:text-gray-400">@Lang.T("الكمية:") @item.Quantity</p>
                                         </div>
                                     </div>
-                                    <p class="text-sm font-medium text-gray-900 dark:text-white">@((item.UnitPrice * item.Quantity).ToString("C", new CultureInfo("ar-EG")))</p>
+                                    <p class="text-sm font-medium text-gray-900 dark:text-white">@AdminMoney.Format(item.UnitPrice * item.Quantity, Lang)</p>
                                 </div>
                             }
                         }
@@ -260,7 +260,7 @@
                     <div class="mt-4 border-t border-gray-200 pt-4 dark:border-gray-600">
                         <div class="flex items-center justify-between">
                             <span class="font-medium text-gray-900 dark:text-white">@Lang.T("المجموع الكلي:")</span>
-                            <span class="text-lg font-bold text-gray-900 dark:text-white">@selectedOrder.TotalAmount.ToString("C", new CultureInfo("ar-EG"))</span>
+                            <span class="text-lg font-bold text-gray-900 dark:text-white">@AdminMoney.Format(selectedOrder.TotalAmount, Lang)</span>
                         </div>
                     </div>
                 </div>
