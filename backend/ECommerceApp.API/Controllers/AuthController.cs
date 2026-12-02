@@ -18,6 +18,9 @@ namespace ECommerceApp.API.Controllers
         private readonly ITrustEventStore _trustEvents;
 
         private const string SessionCookieName = "cv_sid";
+        // Presentation preference only. It never identifies a user; the signed
+        // Sessions row stays the only identity source.
+        private const string LanguageCookieName = "cv_lang";
 
         public AuthController(
             IAuthService authService,
@@ -105,8 +108,13 @@ namespace ECommerceApp.API.Controllers
             var requestId = GetRequestId();
             var sid = Request.Cookies[SessionCookieName];
 
+            // Keep the presentation preference after sign-out; identity still
+            // ends with the row deletion below.
+            var session = await _sessionService.GetAsync(sid ?? string.Empty, cancellationToken);
+
             await _sessionService.RevokeAsync(sid ?? string.Empty, cancellationToken);
             Response.Cookies.Delete(SessionCookieName, BuildCookieOptions());
+            if (session is not null) WriteLanguageCookie(session.Lang);
 
             RecordTrust(
                 requestId,
@@ -190,6 +198,7 @@ namespace ECommerceApp.API.Controllers
         /// <summary>
         /// Language is a property of the session row, not of a local storage key.
         /// Changing it requires the current revision and produces a new one.
+        /// Anonymous visitors keep a presentation-only `cv_lang` cookie instead.
         /// </summary>
         [HttpPost("session/lang")]
         [AllowAnonymous]
@@ -198,11 +207,30 @@ namespace ECommerceApp.API.Controllers
             CancellationToken cancellationToken)
         {
             var requestId = GetRequestId();
-            var sid = Request.Cookies[SessionCookieName];
-            if (string.IsNullOrWhiteSpace(sid))
+            var sid = Request.Cookies[SessionCookieName] ?? string.Empty;
+            var current = string.IsNullOrWhiteSpace(sid)
+                ? null
+                : await _sessionService.GetAsync(sid, cancellationToken);
+
+            if (current is null)
             {
-                RecordTrust(requestId, "no_cookie", string.Empty, false);
-                return Unauthorized(AnonymousPayload("لا توجد جلسة"));
+                // No row owns the language (anonymous or expired carrier), so
+                // the preference rides in its own presentation-only cookie. It
+                // is never an identity or role source.
+                var anonymousLang = NormalizeLang(payload?.Lang);
+                WriteLanguageCookie(anonymousLang);
+                RecordTrust(
+                    requestId,
+                    string.IsNullOrWhiteSpace(sid) ? "no_cookie" : "expired_session",
+                    string.Empty,
+                    false);
+                return Ok(new
+                {
+                    message = string.Empty,
+                    lang = anonymousLang,
+                    revision = string.Empty,
+                    anonymous = true
+                });
             }
 
             var updated = await _sessionService.TryUpdateLanguageAsync(
@@ -225,6 +253,7 @@ namespace ECommerceApp.API.Controllers
             }
 
             RecordTrust(requestId, "language_updated", session.Revision, true);
+            WriteLanguageCookie(session.Lang);
             Response.Headers.ETag = $"\"{session.Revision}\"";
             return Ok(session);
         }
@@ -324,6 +353,10 @@ namespace ECommerceApp.API.Controllers
             var requestedLang = Request.Query["lang"].ToString();
             if (string.IsNullOrWhiteSpace(requestedLang))
             {
+                requestedLang = Request.Cookies[LanguageCookieName];
+            }
+            if (string.IsNullOrWhiteSpace(requestedLang))
+            {
                 requestedLang = Request.Headers.AcceptLanguage.ToString().Split(',').FirstOrDefault()?.Trim() ?? "ar";
             }
 
@@ -334,6 +367,7 @@ namespace ECommerceApp.API.Controllers
                 HttpContext.RequestAborted);
 
             Response.Cookies.Append(SessionCookieName, ticket.Sid, BuildCookieOptions(ticket.ExpiresAt));
+            WriteLanguageCookie(ticket.Lang);
         }
 
         private string GetRequestId()
@@ -365,11 +399,24 @@ namespace ECommerceApp.API.Controllers
         private string RequestedLang()
         {
             var queryLang = Request.Query["lang"].ToString();
+            var cookieLang = Request.Cookies[LanguageCookieName];
             var headerLang = Request.Headers.AcceptLanguage.ToString().Split(',').FirstOrDefault()?.Trim() ?? "ar";
-            var primary = (string.IsNullOrWhiteSpace(queryLang) ? headerLang : queryLang)
-                .Split(',')[0].Split(';')[0].Trim();
+            var requested = !string.IsNullOrWhiteSpace(queryLang)
+                ? queryLang
+                : !string.IsNullOrWhiteSpace(cookieLang)
+                    ? cookieLang
+                    : headerLang;
+            return NormalizeLang(requested);
+        }
+
+        private static string NormalizeLang(string? lang)
+        {
+            var primary = (lang ?? string.Empty).Split(',')[0].Split(';')[0].Trim();
             return primary.StartsWith("en", StringComparison.OrdinalIgnoreCase) ? "en" : "ar";
         }
+
+        private void WriteLanguageCookie(string lang) =>
+            Response.Cookies.Append(LanguageCookieName, lang, BuildCookieOptions(DateTime.UtcNow.AddYears(1)));
 
         private CookieOptions BuildCookieOptions(DateTime? expires = null)
         {

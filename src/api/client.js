@@ -211,28 +211,34 @@ export function clearSession({ emit = true } = {}) {
 
 /** Language is a signed session property, never a local UI decision. */
 export async function setSessionLanguage(lang) {
+  const postLanguage = (revision) => {
+    const requestId = newRequestId()
+    const headers = {
+      'Content-Type': 'application/json',
+      'X-Request-Id': requestId,
+    }
+    if (revision) headers['If-Match'] = `"${revision}"`
+    return axios
+      .post(`${BASE_URL}${SESSION_ROUTE}/lang`, { lang }, { headers, withCredentials: true })
+      .then((response) => ({ response, requestId }))
+  }
+
   const current = getSessionSnapshot()
   const revision = current?.revision || readSession()?.revision || ''
-  const requestId = newRequestId()
-  const headers = {
-    'Content-Type': 'application/json',
-    'X-Request-Id': requestId,
-  }
-  if (revision) headers['If-Match'] = `"${revision}"`
 
-  let response
+  let result
   try {
-    response = await axios.post(
-      `${BASE_URL}${SESSION_ROUTE}/lang`,
-      { lang },
-      { headers, withCredentials: true }
-    )
+    result = await postLanguage(revision)
   } catch (error) {
     if (error.response?.status !== 409) throw error
-    // Stale revision: re-read the row, then let the caller retry with it.
-    removeSession()
-    return fetchSession({ force: true })
+    // Stale revision: re-read the authoritative row, then retry once with the
+    // revision the server just signed instead of dropping the click.
+    const refreshed = await fetchSession({ force: true })
+    if (!refreshed?.revision) throw error
+    result = await postLanguage(refreshed.revision)
   }
+
+  const { response, requestId } = result
 
   const snapshot = response.data?.data ?? response.data
   const etag = String(response.headers?.etag ?? '').replace(/^W\//, '').replace(/"/g, '')

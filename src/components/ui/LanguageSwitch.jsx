@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { SUPPORTED } from '../../i18n'
 import { setSessionLanguage } from '../../api/client'
+import { toast } from '../../stores/toastStore'
 
 export default function LanguageSwitch({ tone = 'light', className = '' }) {
   const { i18n, t } = useTranslation()
@@ -14,6 +15,7 @@ export default function LanguageSwitch({ tone = 'light', className = '' }) {
       await setSessionLanguage(lang)
     } catch {
       // The document keeps the last signed direction; no local fallback write.
+      toast.error(t('auth.requestFailed'))
     }
   }
 
