@@ -17,6 +17,7 @@ export const paths = {
   blog: '/blog',
   post: (slug) => `/blog/${slug}`,
   faq: '/faq',
+  offer: '/offer',
   contact: '/contact',
   privacy: '/privacy',
   terms: '/terms',

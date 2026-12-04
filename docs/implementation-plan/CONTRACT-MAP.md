@@ -45,6 +45,9 @@
 | PUT | `/api/CategorySpecificationTemplates/{id:guid}` | yes | CategorySpecificationTemplatesController |
 | DELETE | `/api/CategorySpecificationTemplates/{id:guid}` | yes | CategorySpecificationTemplatesController |
 | POST | `/api/CategorySpecificationTemplates/category/{categoryId:guid}/reorder` | yes | CategorySpecificationTemplatesController |
+| GET | `/api/Contact/public` | no | ContactPublicController |
+| GET | `/api/ContactSettings/owner/contact` | yes | ContactSettingsController |
+| PUT | `/api/ContactSettings/owner/contact` | yes | ContactSettingsController |
 | POST | `/api/DirectTransfer/submit` | yes | DirectTransferController |
 | GET | `/api/DirectTransfer/order/{orderId}` | yes | DirectTransferController |
 | GET | `/api/DirectTransfer/pending` | yes | DirectTransferController |
@@ -381,6 +384,46 @@
 - `CreatedAt`: `DateTime`
 - `UpdatedAt`: `DateTime?`
 
+### ContactSettingsDto
+
+- `Id`: `Guid`
+- `WhatsappDigits`: `string`
+- `WhatsappDisplay`: `string`
+- `PhoneE164`: `string`
+- `PhoneDisplay`: `string`
+- `Email`: `string`
+- `InstagramUrl`: `string`
+- `FacebookUrl`: `string`
+- `TiktokUrl`: `string`
+- `XUrl`: `string`
+- `UpdatedAt`: `DateTime?`
+- `UpdatedBy`: `string?`
+
+### UpdateContactSettingsDto
+
+- `WhatsappDigits`: `string`
+- `WhatsappDisplay`: `string`
+- `PhoneE164`: `string`
+- `PhoneDisplay`: `string`
+- `Email`: `string`
+- `InstagramUrl`: `string`
+- `FacebookUrl`: `string`
+- `TiktokUrl`: `string`
+- `XUrl`: `string`
+
+### ContactPublicDto
+
+- `HasRow`: `bool`
+- `WhatsappDigits`: `string`
+- `WhatsappDisplay`: `string`
+- `PhoneE164`: `string`
+- `PhoneDisplay`: `string`
+- `Email`: `string`
+- `InstagramUrl`: `string`
+- `FacebookUrl`: `string`
+- `TiktokUrl`: `string`
+- `XUrl`: `string`
+
 ### DirectTransferProofDto
 
 - `Id`: `Guid`
@@ -481,6 +524,18 @@
 - `OrderItems`: `List<OrderItemDto>`
 - `DiscountCode`: `string?`
 - `PaymentMethod`: `PaymentMethod`
+- `Attribution`: `OrderAttributionDto?`
+
+### OrderAttributionDto
+
+- `UtmSource`: `string?`
+- `UtmMedium`: `string?`
+- `UtmCampaign`: `string?`
+- `UtmContent`: `string?`
+- `UtmTerm`: `string?`
+- `Fbclid`: `string?`
+- `Fbp`: `string?`
+- `Fbc`: `string?`
 
 ### OrderItemDto : BaseDto
 

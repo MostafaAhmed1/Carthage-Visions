@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T15:55:46.726Z",
+  "generatedAt": "2026-12-04T17:14:41.356Z",
   "source": "backend/ECommerceApp.API/Controllers + backend/ECommerceApp.Application/DTOs",
   "routes": [
     {
@@ -273,6 +273,27 @@
       "route": "/api/categoryspecificationtemplates/category/{categoryid}/reorder",
       "rawRoute": "/api/CategorySpecificationTemplates/category/{categoryId:guid}/reorder",
       "controller": "CategorySpecificationTemplatesController",
+      "authorize": true
+    },
+    {
+      "method": "GET",
+      "route": "/api/contact/public",
+      "rawRoute": "/api/Contact/public",
+      "controller": "ContactPublicController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/contactsettings/owner/contact",
+      "rawRoute": "/api/ContactSettings/owner/contact",
+      "controller": "ContactSettingsController",
+      "authorize": true
+    },
+    {
+      "method": "PUT",
+      "route": "/api/contactsettings/owner/contact",
+      "rawRoute": "/api/ContactSettings/owner/contact",
+      "controller": "ContactSettingsController",
       "authorize": true
     },
     {
@@ -1636,6 +1657,151 @@
       "file": "backend/ECommerceApp.Application/DTOs/Common/BaseDto.cs"
     },
     {
+      "name": "ContactSettingsDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "Id"
+        },
+        {
+          "type": "string",
+          "name": "WhatsappDigits"
+        },
+        {
+          "type": "string",
+          "name": "WhatsappDisplay"
+        },
+        {
+          "type": "string",
+          "name": "PhoneE164"
+        },
+        {
+          "type": "string",
+          "name": "PhoneDisplay"
+        },
+        {
+          "type": "string",
+          "name": "Email"
+        },
+        {
+          "type": "string",
+          "name": "InstagramUrl"
+        },
+        {
+          "type": "string",
+          "name": "FacebookUrl"
+        },
+        {
+          "type": "string",
+          "name": "TiktokUrl"
+        },
+        {
+          "type": "string",
+          "name": "XUrl"
+        },
+        {
+          "type": "DateTime?",
+          "name": "UpdatedAt"
+        },
+        {
+          "type": "string?",
+          "name": "UpdatedBy"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Contact/ContactSettingsDtos.cs"
+    },
+    {
+      "name": "UpdateContactSettingsDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string",
+          "name": "WhatsappDigits"
+        },
+        {
+          "type": "string",
+          "name": "WhatsappDisplay"
+        },
+        {
+          "type": "string",
+          "name": "PhoneE164"
+        },
+        {
+          "type": "string",
+          "name": "PhoneDisplay"
+        },
+        {
+          "type": "string",
+          "name": "Email"
+        },
+        {
+          "type": "string",
+          "name": "InstagramUrl"
+        },
+        {
+          "type": "string",
+          "name": "FacebookUrl"
+        },
+        {
+          "type": "string",
+          "name": "TiktokUrl"
+        },
+        {
+          "type": "string",
+          "name": "XUrl"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Contact/ContactSettingsDtos.cs"
+    },
+    {
+      "name": "ContactPublicDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "bool",
+          "name": "HasRow"
+        },
+        {
+          "type": "string",
+          "name": "WhatsappDigits"
+        },
+        {
+          "type": "string",
+          "name": "WhatsappDisplay"
+        },
+        {
+          "type": "string",
+          "name": "PhoneE164"
+        },
+        {
+          "type": "string",
+          "name": "PhoneDisplay"
+        },
+        {
+          "type": "string",
+          "name": "Email"
+        },
+        {
+          "type": "string",
+          "name": "InstagramUrl"
+        },
+        {
+          "type": "string",
+          "name": "FacebookUrl"
+        },
+        {
+          "type": "string",
+          "name": "TiktokUrl"
+        },
+        {
+          "type": "string",
+          "name": "XUrl"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Contact/ContactSettingsDtos.cs"
+    },
+    {
       "name": "DirectTransferProofDto",
       "inherits": null,
       "properties": [
@@ -1975,6 +2141,49 @@
         {
           "type": "PaymentMethod",
           "name": "PaymentMethod"
+        },
+        {
+          "type": "OrderAttributionDto?",
+          "name": "Attribution"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/OrderDto.cs"
+    },
+    {
+      "name": "OrderAttributionDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "string?",
+          "name": "UtmSource"
+        },
+        {
+          "type": "string?",
+          "name": "UtmMedium"
+        },
+        {
+          "type": "string?",
+          "name": "UtmCampaign"
+        },
+        {
+          "type": "string?",
+          "name": "UtmContent"
+        },
+        {
+          "type": "string?",
+          "name": "UtmTerm"
+        },
+        {
+          "type": "string?",
+          "name": "Fbclid"
+        },
+        {
+          "type": "string?",
+          "name": "Fbp"
+        },
+        {
+          "type": "string?",
+          "name": "Fbc"
         }
       ],
       "file": "backend/ECommerceApp.Application/DTOs/OrderDto.cs"

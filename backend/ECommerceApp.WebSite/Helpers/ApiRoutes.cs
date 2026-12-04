@@ -107,6 +107,11 @@
             public static string OwnerAnalytics => $"{BaseUrl}api/AnalyticsSettings/owner/analytics";
         }
 
+        public static class Contact
+        {
+            public static string OwnerContact => $"{BaseUrl}api/ContactSettings/owner/contact";
+        }
+
         public static class DirectTransfer
         {
             public static string Submit => $"{BaseUrl}api/DirectTransfer/submit";

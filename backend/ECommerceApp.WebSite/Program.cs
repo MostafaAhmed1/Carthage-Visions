@@ -22,6 +22,7 @@ using ECommerceApp.WebSite.Services.Reports;
 using ECommerceApp.WebSite.Services.CategorySpecificationTemplates;
 using ECommerceApp.WebSite.Services.StoreSettings;
 using ECommerceApp.WebSite.Services.Analytics;
+using ECommerceApp.WebSite.Services.Contact;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -84,6 +85,7 @@ builder.Services.AddApiClient<IImageCleanupClientService, ImageCleanupClientServ
 builder.Services.AddApiClient<ICategorySpecificationTemplateClientService, CategorySpecificationTemplateClientService>();
 builder.Services.AddApiClient<IStoreSettingsClientService, StoreSettingsClientService>();
 builder.Services.AddApiClient<IAnalyticsSettingsClientService, AnalyticsSettingsClientService>();
+builder.Services.AddApiClient<IContactSettingsClientService, ContactSettingsClientService>();
 builder.Services.AddScoped<ReportsService>();
 
 var host = builder.Build();

@@ -1,4 +1,6 @@
 import WhatsAppButton from '../cta/WhatsAppButton'
+import { hasWhatsApp } from '../../lib/whatsapp'
+import { useContact } from '../../lib/contact'
 
 /**
  * One empty state, used by filters, categories and unknown routes inside the
@@ -15,6 +17,9 @@ export default function EmptyState({
   icon = null,
   children,
 }) {
+  // Dashboard-empty WhatsApp hides the CTA (reactive); children stay.
+  useContact()
+  const showCta = Boolean(ctaLabel) && hasWhatsApp()
   return (
     <div className="rounded-card border border-dashed border-ink/15 bg-sand/25 px-6 py-14 text-center sm:px-10">
       <div className="mx-auto flex max-w-sm flex-col items-center">
@@ -32,7 +37,7 @@ export default function EmptyState({
           <p className="mt-3 text-[0.8125rem] leading-relaxed text-ink/55">{whatsappHint}</p>
         ) : null}
         {children}
-        {ctaLabel ? (
+        {showCta ? (
           <div className="mt-6">
             <WhatsAppButton source={source} context={context} page={page} label={ctaLabel} size="md" />
           </div>

@@ -14,5 +14,7 @@ public interface IMetaConversionsService
         string? eventId = null,
         string? userEmail = null,
         string? userPhone = null,
+        string? fbp = null,
+        string? fbc = null,
         CancellationToken cancellationToken = default);
 }

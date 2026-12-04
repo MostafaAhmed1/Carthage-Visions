@@ -111,6 +111,8 @@ builder.Services.AddScoped<CategorySpecificationTemplateService>();
 builder.Services.AddSingleton<IStorePaymentSettingsService, StorePaymentSettingsService>();
 // إعدادات التحليلات التي يملكها صاحب المتجر (GA4 + Meta Pixel/CAPI — singleton snapshot)
 builder.Services.AddSingleton<IAnalyticsSettingsService, AnalyticsSettingsService>();
+// قنوات التواصل التي يملكها صاحب المتجر (واتساب/اتصال/سوشيال — singleton snapshot)
+builder.Services.AddSingleton<IContactSettingsService, ContactSettingsService>();
 // Conversions API (Meta CAPI) — server-side purchase/lead events, fire-and-forget
 builder.Services.AddHttpClient<IMetaConversionsService, MetaConversionsService>();
 
@@ -225,6 +227,16 @@ try
 catch (Exception ex)
 {
     app.Logger.LogWarning(ex, "Persisted analytics settings could not be loaded at startup; analytics stays disabled until saved.");
+}
+
+// Warm the cached contact snapshot (public channels; shop.js fallback applies).
+try
+{
+    await app.Services.GetRequiredService<IContactSettingsService>().InitializeAsync();
+}
+catch (Exception ex)
+{
+    app.Logger.LogWarning(ex, "Persisted contact settings could not be loaded at startup; shop.js fallback values will be used.");
 }
 
 // Force HTTPS first

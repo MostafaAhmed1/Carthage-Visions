@@ -3,7 +3,6 @@ using ECommerceApp.Application.Dtos.Analytics;
 using ECommerceApp.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 
 namespace ECommerceApp.API.Controllers;
 
@@ -28,7 +27,6 @@ public class AnalyticsPublicController : ControllerBase
     }
 
     [HttpGet("public")]
-    [EnableRateLimiting("ContactFormPolicy")]
     public async Task<IActionResult> GetPublic(CancellationToken cancellationToken)
     {
         try

@@ -137,6 +137,9 @@ docker exec -i "$DB_CONTAINER" sh -c '/opt/mssql-tools18/bin/sqlcmd -S localhost
 # Owner analytics settings (GA4 + Meta Pixel/CAPI) are additive and safe to reapply.
 docker exec -i "$DB_CONTAINER" sh -c '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C -i /dev/stdin' < "$REMOTE_DIR/deploy/analytics-settings-up.sql"
 
+# Owner contact channels are additive and safe to reapply.
+docker exec -i "$DB_CONTAINER" sh -c '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C -i /dev/stdin' < "$REMOTE_DIR/deploy/contact-settings-up.sql"
+
 docker compose --env-file .env.production -f deploy/docker-compose.hostinger.yml up -d --build
 docker compose --env-file .env.production -f deploy/docker-compose.hostinger.yml ps
 EDGE_HTTP_PORT=8088

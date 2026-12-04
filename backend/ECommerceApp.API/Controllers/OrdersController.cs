@@ -84,7 +84,9 @@ namespace ECommerceApp.API.Controllers
                     "OMR",
                     eventId: order.Id.ToString(),
                     userEmail: order.User?.Email,
-                    userPhone: order.User?.PhoneNumber);
+                    userPhone: order.User?.PhoneNumber,
+                    fbp: createOrderDto.Attribution?.Fbp,
+                    fbc: createOrderDto.Attribution?.Fbc);
                 return CreatedAtAction(nameof(GetOrder), new { orderId = order.Id }, Result<OrderDto>.SuccessResult(order));
             }
             catch (Exception ex)

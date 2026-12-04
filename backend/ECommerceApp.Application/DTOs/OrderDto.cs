@@ -32,6 +32,21 @@ namespace ECommerceApp.Application.Dtos
         public List<OrderItemDto> OrderItems { get; set; }
         public string? DiscountCode { get; set; }
         public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.CashOnDelivery;
+        /// <summary>First-touch marketing attribution; transient, never persisted.</summary>
+        public OrderAttributionDto? Attribution { get; set; }
+    }
+
+    /// <summary>UTMs + click ids + Meta browser ids for Conversions API matching.</summary>
+    public class OrderAttributionDto
+    {
+        public string? UtmSource { get; set; }
+        public string? UtmMedium { get; set; }
+        public string? UtmCampaign { get; set; }
+        public string? UtmContent { get; set; }
+        public string? UtmTerm { get; set; }
+        public string? Fbclid { get; set; }
+        public string? Fbp { get; set; }
+        public string? Fbc { get; set; }
     }
 
     public class OrderItemDto : BaseDto

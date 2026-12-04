@@ -8,27 +8,33 @@
  * module: the CAPI token lives only on the server.
  */
 
+import { getAttribution } from './attribution'
+
 const state = { ready: false }
 
 const getGtag = () => (typeof window !== 'undefined' ? window.gtag : undefined)
 const getFbq = () => (typeof window !== 'undefined' ? window.fbq : undefined)
 
 /** Inject gtag.js when an id exists. Called once from App. */
-export function initAnalytics({ ga4Id, metaPixelId } = {}) {
+export function initAnalytics({ ga4Id, metaPixelId, googleAdsId } = {}) {
   if (typeof window === 'undefined' || state.ready) return
   state.ready = true
 
-  if (ga4Id) {
+  const primaryId = ga4Id || googleAdsId
+  if (primaryId) {
     const s = document.createElement('script')
     s.async = true
-    s.src = `https://www.googletagmanager.com/gtag/js?id=${ga4Id}`
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${primaryId}`
     document.head.appendChild(s)
     window.dataLayer = window.dataLayer || []
     window.gtag = function gtag() {
       window.dataLayer.push(arguments)
     }
     window.gtag('js', new Date())
-    window.gtag('config', ga4Id, { anonymize_ip: true })
+    if (ga4Id) window.gtag('config', ga4Id, { anonymize_ip: true })
+    // Google Ads conversion ID shares the same tag; GA4 import covers
+    // conversions in the linked Ads account — no extra snippet needed.
+    if (googleAdsId && googleAdsId !== ga4Id) window.gtag('config', googleAdsId)
   }
 
   if (metaPixelId) {
@@ -71,7 +77,9 @@ export function resetAnalyticsForTests() {
  */
 export function track(name, params = {}) {
   const { eventID, ...rest } = params
-  const payload = { ...rest, timestamp: Date.now() }
+  // First-touch attribution (UTMs, click ids, fbp/fbc) rides on every event
+  // so Meta and Google can match the journey. Callers always win conflicts.
+  const payload = { ...getAttribution(), ...rest, timestamp: Date.now() }
 
   if (getGtag()) {
     getGtag()('event', name, eventID ? { ...payload, event_id: eventID } : payload)

@@ -6,7 +6,6 @@ import Breadcrumbs from '../components/layout/Breadcrumbs'
 import Container from '../components/ui/Container'
 import Button from '../components/ui/Button'
 import EmptyState from '../components/ui/EmptyState'
-import WhatsAppButton from '../components/cta/WhatsAppButton'
 import ProductCard from '../components/catalog/ProductCard'
 import AskStrip from '../components/catalog/AskStrip'
 import { useCategoriesQuery } from '../hooks/useCategoriesQuery'
@@ -157,14 +156,7 @@ export default function ProductCategory() {
         eyebrow={t('catalog.products.eyebrow')}
         title={categoryName}
         lede={categoryDescription}
-        aside={
-          <WhatsAppButton
-            source="category_header"
-            context={`${categoryName} — ${t('wa.contexts.consultation')}`}
-            page={t('wa.pages.products')}
-            label={t('common.whatsappUs')}
-          />
-        }
+        cta={false}
       >
         {siblings.length > 0 && (
           <nav

@@ -11,7 +11,10 @@ import { PageSkeleton, DetailSkeleton } from './components/ui/Skeleton'
 import { QuoteProvider } from './lib/quoteContext'
 import { initAnalytics, pageview } from './lib/analytics'
 import { readConsent, CONSENT_EVENT } from './lib/consent'
+import { getAttribution, captureAttribution } from './lib/attribution'
 import analyticsApi from './api/analytics'
+import contactApi from './api/contact'
+import { setRuntimeContact } from './lib/contact'
 import { PAGE_META_EVENT } from './lib/pageMeta'
 import shop from './config/shop'
 import i18n from './i18n'
@@ -26,6 +29,7 @@ const Solutions = lazy(() => import('./pages/Solutions'))
 const SolutionDetail = lazy(() => import('./pages/SolutionDetail'))
 const Services = lazy(() => import('./pages/Services'))
 const SiteSurvey = lazy(() => import('./pages/SiteSurvey'))
+const Offer = lazy(() => import('./pages/Offer'))
 const Support = lazy(() => import('./pages/Support'))
 const Projects = lazy(() => import('./pages/Projects'))
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'))
@@ -146,6 +150,28 @@ export default function App() {
   const { i18n } = useTranslation()
   const [consent, setConsent] = useState(() => readConsent())
 
+  // First-touch attribution for Meta/Google (UTMs, click ids). No cookies set.
+  useEffect(() => {
+    captureAttribution()
+  }, [])
+
+  // Owner contact channels are public (no cookies, no PII): load once per
+  // visit so dashboard edits apply without code changes. Empty fields hide.
+  useEffect(() => {
+    let cancelled = false
+    contactApi
+      .getPublic()
+      .then((pub) => {
+        if (!cancelled) setRuntimeContact(pub && typeof pub === 'object' ? pub : null)
+      })
+      .catch(() => {
+        if (!cancelled) setRuntimeContact(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   // Analytics only ever loads after an explicit "accept" in the banner.
   // Runtime identifiers come from /api/Analytics/public (owner-editable per
   // client/activity); shop.js stays as the offline fallback. Secrets never
@@ -165,8 +191,10 @@ export default function App() {
           pub.ga4MeasurementId ?? pub.Ga4MeasurementId ?? shop.analytics.ga4Id ?? ''
         const metaPixelId =
           pub.metaPixelId ?? pub.MetaPixelId ?? shop.analytics.metaPixelId ?? ''
-        if (!ga4Id && !metaPixelId) return
-        initAnalytics({ ga4Id, metaPixelId })
+        const googleAdsId =
+          pub.googleAdsConversionId ?? pub.GoogleAdsConversionId ?? ''
+        if (!ga4Id && !metaPixelId && !googleAdsId) return
+        initAnalytics({ ga4Id, metaPixelId, googleAdsId })
       })
     return () => {
       cancelled = true
@@ -205,6 +233,7 @@ export default function App() {
                 <Route path="/solutions/:slug" element={page(<SolutionDetail />, <DetailSkeleton />)} />
                 <Route path="/services" element={page(<Services />)} />
                 <Route path="/site-survey" element={page(<SiteSurvey />)} />
+                <Route path="/offer" element={page(<Offer />)} />
                 <Route path="/support" element={page(<Support />)} />
                 <Route path="/projects" element={page(<Projects />)} />
                 <Route path="/projects/:slug" element={page(<ProjectDetail />, <DetailSkeleton />)} />

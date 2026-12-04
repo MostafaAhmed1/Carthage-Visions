@@ -1,7 +1,12 @@
 import shop from '../config/shop'
+import { getContact } from './contact'
 import { NUMBERING_SYSTEM } from './format'
 
 const digitsOf = (value) => String(value || '').replace(/[^\d]/g, '')
+
+/** Owner-editable channels; shop.js applies until the first dashboard save. */
+export const hasWhatsApp = () => digitsOf(getContact().whatsappDigits).length >= 7
+export const hasPhone = () => String(getContact().phoneE164 || '').replace(/\s+/g, '').length >= 8
 
 /** Money in a WhatsApp message is display-only; all real totals stay server-side. */
 const money = (value, lang) => {
@@ -78,7 +83,7 @@ export function cartInquiryText({ items = [], total } = {}, lang = 'ar') {
  * @returns {string} URL
  */
 export function buildWhatsAppLink({ context, lang = 'ar', page, rawText, product, cart } = {}) {
-  const number = digitsOf(shop.contact.whatsapp.digits)
+  const number = digitsOf(getContact().whatsappDigits)
   const brand = shop.brand.name[lang] ?? shop.brand.name.ar
 
   // rawText wins for hand-built messages; otherwise structured payloads win;
@@ -106,18 +111,22 @@ export function buildWhatsAppLink({ context, lang = 'ar', page, rawText, product
 
 /** tel: href for a given or default phone entry. */
 export function buildTelLink(phone) {
-  const raw = phone ?? shop.contact.phones[0]?.e164 ?? ''
-  return `tel:${raw.replace(/\s+/g, '')}`
+  const fallback = getContact().phoneE164 || shop.contact.phones[0]?.e164 || ''
+  const raw = phone ?? fallback
+  return `tel:${String(raw).replace(/\s+/g, '')}`
 }
 
 /** Human-friendly number for the currently visible phone. */
 export function displayPhone(phone) {
-  return (phone ?? shop.contact.phones[0])?.display ?? ''
+  if (phone) return phone
+  const runtime = getContact().phoneDisplay
+  return runtime || shop.contact.phones[0]?.display || ''
 }
 
 /** Digits-only number for copying to the clipboard. */
 export function plainPhone(phone) {
-  return String((phone ?? shop.contact.phones[0])?.e164 ?? '').replace(/\s+/g, '')
+  const raw = phone ?? getContact().phoneE164 ?? shop.contact.phones[0]?.e164 ?? ''
+  return String(raw).replace(/\s+/g, '')
 }
 
 /**

@@ -10,12 +10,15 @@ import {
   ClockIcon,
   FacebookIcon,
   InstagramIcon,
+  TiktokIcon,
+  XIcon,
   MailIcon,
   MapPinIcon,
   PhoneIcon,
   WhatsAppIcon,
 } from '../ui/Icons'
-import { buildTelLink, buildWhatsAppLink, plainPhone } from '../../lib/whatsapp'
+import { buildTelLink, buildWhatsAppLink, plainPhone, hasWhatsApp, hasPhone } from '../../lib/whatsapp'
+import { useContact, socialLinks } from '../../lib/contact'
 import { primaryNav } from '../../config/nav'
 import { paths } from '../../lib/paths'
 import { track } from '../../lib/analytics'
@@ -25,10 +28,15 @@ export default function Footer() {
   const lang = i18n.language === 'en' ? 'en' : 'ar'
   const name = shop.brand.name[lang]
   const address = shop.address
-  const socials = [
-    { key: 'instagram', href: shop.social.instagram, Icon: InstagramIcon, label: 'Instagram' },
-    { key: 'facebook', href: shop.social.facebook, Icon: FacebookIcon, label: 'Facebook' },
-  ].filter((s) => s.href)
+  // Owner dashboard owns these: empty pages/numbers hide their rows.
+  const contact = useContact()
+  const icons = { instagram: InstagramIcon, facebook: FacebookIcon, tiktok: TiktokIcon, x: XIcon }
+  const socials = socialLinks(contact)
+    .map((s) => ({ ...s, Icon: icons[s.key] }))
+    .filter((s) => s.Icon && s.href)
+  const showWa = hasWhatsApp()
+  const showCall = hasPhone()
+  const email = contact.email || shop.contact.email
 
   return (
     <footer className="relative overflow-hidden bg-ink text-ivory">
@@ -107,43 +115,49 @@ export default function Footer() {
               {t('footer.contact')}
             </h3>
             <ul className="space-y-4 text-[0.875rem]">
-              <li>
-                <a
-                  href={buildTelLink()}
-                  onClick={() => track('call_click', { source: 'footer' })}
-                  className="group flex items-start gap-2.5 text-ivory/70 transition-colors hover:text-ivory"
-                >
-                  <PhoneIcon className="mt-0.5 h-4 w-4 shrink-0 text-brass/80" />
-                  <span dir="ltr">{plainPhone()}</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={buildWhatsAppLink({
-                    context: t('wa.contexts.general'),
-                    lang,
-                    page: t('common.whatsapp'),
-                  })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => track('whatsapp_click', { source: 'footer', lang })}
-                  className="flex items-start gap-2.5 text-ivory/70 transition-colors hover:text-ivory"
-                >
-                  <WhatsAppIcon className="mt-0.5 h-4 w-4 shrink-0 text-brass/80" />
-                  {t('common.whatsapp')}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`mailto:${shop.contact.email}`}
-                  className="flex items-start gap-2.5 text-ivory/70 transition-colors hover:text-ivory"
-                >
-                  <MailIcon className="mt-0.5 h-4 w-4 shrink-0 text-brass/80" />
-                  <span dir="ltr" className="break-all">
-                    {shop.contact.email}
-                  </span>
-                </a>
-              </li>
+              {showCall ? (
+                <li>
+                  <a
+                    href={buildTelLink()}
+                    onClick={() => track('call_click', { source: 'footer' })}
+                    className="group flex items-start gap-2.5 text-ivory/70 transition-colors hover:text-ivory"
+                  >
+                    <PhoneIcon className="mt-0.5 h-4 w-4 shrink-0 text-brass/80" />
+                    <span dir="ltr">{plainPhone()}</span>
+                  </a>
+                </li>
+              ) : null}
+              {showWa ? (
+                <li>
+                  <a
+                    href={buildWhatsAppLink({
+                      context: t('wa.contexts.general'),
+                      lang,
+                      page: t('common.whatsapp'),
+                    })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => track('whatsapp_click', { source: 'footer', lang })}
+                    className="flex items-start gap-2.5 text-ivory/70 transition-colors hover:text-ivory"
+                  >
+                    <WhatsAppIcon className="mt-0.5 h-4 w-4 shrink-0 text-brass/80" />
+                    {t('common.whatsapp')}
+                  </a>
+                </li>
+              ) : null}
+              {email ? (
+                <li>
+                  <a
+                    href={`mailto:${email}`}
+                    className="flex items-start gap-2.5 text-ivory/70 transition-colors hover:text-ivory"
+                  >
+                    <MailIcon className="mt-0.5 h-4 w-4 shrink-0 text-brass/80" />
+                    <span dir="ltr" className="break-all">
+                      {email}
+                    </span>
+                  </a>
+                </li>
+              ) : null}
             </ul>
           </div>
 

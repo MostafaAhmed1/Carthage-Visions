@@ -66,6 +66,7 @@ const pages = {
   category: (await load('/src/pages/ProductCategory.jsx')).default,
   detail: (await load('/src/pages/ProductDetail.jsx')).default,
   packages: (await load('/src/pages/Packages.jsx')).default,
+  offer: (await load('/src/pages/Offer.jsx')).default,
   brands: (await load('/src/pages/Brands.jsx')).default,
   cart: (await load('/src/pages/Cart.jsx')).default,
   checkout: (await load('/src/pages/Checkout.jsx')).default,
@@ -184,6 +185,13 @@ const cases = [
     Page: pages.faq,
     path: '/faq',
     expect: ['aria-expanded', 'role="search"', 'wa.me'],
+  },
+  {
+    name: 'offer',
+    Page: pages.offer,
+    path: '/offer',
+    expect: ['id="offer-picks"', 'id="offer-order"'],
+    expectFor: { ar: 'اطلب الآن', en: 'Order now' },
   },
   {
     name: 'contact',

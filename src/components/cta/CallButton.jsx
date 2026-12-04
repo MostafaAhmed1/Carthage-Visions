@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from '../ui/Button'
 import { CheckIcon, PhoneIcon } from '../ui/Icons'
-import { buildTelLink, plainPhone, displayPhone } from '../../lib/whatsapp'
+import { buildTelLink, plainPhone, displayPhone, hasPhone } from '../../lib/whatsapp'
+import { useContact } from '../../lib/contact'
 import { useMediaQuery } from '../../hooks/useMedia'
 import { track } from '../../lib/analytics'
 
@@ -24,8 +25,12 @@ export default function CallButton({
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const [copied, setCopied] = useState(false)
   const timer = useRef()
+  // Empty phone in the dashboard hides every call button (reactive).
+  useContact()
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
+
+  if (!hasPhone()) return null
 
   const handleClick = async () => {
     track('call_click', {

@@ -14,6 +14,11 @@ import media from '../../config/media'
 import shop from '../../config/shop'
 import { paths } from '../../lib/paths'
 import { useHeroModel } from '../../hooks/useHeroModel'
+import { useMainCategoriesWithProducts } from '../../hooks/useMainCategoriesWithProducts'
+import { localizedName, productHref } from '../../utils/localized'
+import { formatPrice } from '../../utils/currency'
+import { effectivePrice } from '../../utils/pricing'
+import ApiImage from '../ui/ApiImage'
 import { useMediaQuery, usePauseOffscreen, usePrefersReducedMotion } from '../../hooks/useMedia'
 import { scrollToId } from '../../lib/scroll'
 
@@ -58,6 +63,31 @@ export default function Hero() {
         shop.reassurances.installationAndWarranty && t('common.installationWarranty'),
       ].filter(Boolean),
     [t],
+  )
+
+  // Offer-first: live starting price + three real picks from the catalogue.
+  // Shares the home catalogue cache; renders nothing until data arrives.
+  const { data: mainCategories = [] } = useMainCategoriesWithProducts(4)
+  const heroPicks = useMemo(
+    () =>
+      mainCategories
+        .flatMap((category) =>
+          (category.products || []).map((product) => ({
+            ...product,
+            categorySlug: product.categorySlug || category.slug,
+          }))
+        )
+        .slice(0, 3),
+    [mainCategories],
+  )
+  const fromPrice = useMemo(
+    () =>
+      heroPicks.reduce((min, product) => {
+        const price = effectivePrice(product)
+        if (!price) return min
+        return min === null || price < min ? price : min
+      }, null),
+    [heroPicks],
   )
 
   return (
@@ -145,14 +175,69 @@ export default function Hero() {
               custom={4}
             >
               <HeroSearch />
+              {fromPrice ? (
+                <p className="mt-3 text-[0.8125rem] text-ivory/70">
+                  {t('hero.offerFrom')}{' '}
+                  <span dir="ltr" className="font-semibold text-brass-soft">
+                    {formatPrice(fromPrice, lang)}
+                  </span>
+                  <span className="text-ivory/50"> · {t('hero.offerNote')}</span>
+                </p>
+              ) : null}
             </motion.div>
+
+            {heroPicks.length ? (
+              <motion.div
+                className="mt-6 grid max-w-xl grid-cols-3 gap-2.5"
+                variants={fade}
+                initial="hidden"
+                animate="show"
+                custom={5}
+              >
+                {heroPicks.map((product) => {
+                  const image =
+                    product.imageUrls?.[0] || product.images?.[0]?.filePath || product.productImage || ''
+                  const price = effectivePrice(product)
+                  return (
+                    <Link
+                      key={product.id || product.slug}
+                      to={productHref(product, product.categorySlug)}
+                      className="group overflow-hidden rounded-2xl border border-ivory/10 bg-ivory/[0.05] backdrop-blur-sm transition-colors duration-300 hover:border-brass/50"
+                    >
+                      <div className="relative aspect-[4/3] overflow-hidden">
+                        {image ? (
+                          <ApiImage
+                            src={image}
+                            alt={localizedName(product, lang)}
+                            sizes="(min-width: 1024px) 12vw, 28vw"
+                            className="h-full w-full transition-transform duration-[900ms] ease-calm group-hover:scale-[1.05]"
+                          />
+                        ) : (
+                          <div className="grid h-full w-full place-items-center px-2 text-center text-[0.625rem] text-ivory/40">
+                            {t('catalog.imageUnavailable')}
+                          </div>
+                        )}
+                      </div>
+                      <div className="p-2.5 sm:p-3">
+                        <p className="truncate text-[0.6875rem] font-medium leading-snug text-ivory sm:text-[0.75rem]">
+                          {localizedName(product, lang)}
+                        </p>
+                        <p className="mt-1 text-[0.6875rem] font-semibold text-brass-soft sm:text-[0.75rem]">
+                          <span dir="ltr">{price ? formatPrice(price, lang) : ''}</span>
+                        </p>
+                      </div>
+                    </Link>
+                  )
+                })}
+              </motion.div>
+            ) : null}
 
             <motion.ul
               className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.75rem] text-ivory/65"
               variants={fade}
               initial="hidden"
               animate="show"
-              custom={5}
+              custom={6}
             >
               {reassurance.map((item, index) => (
                 <li key={item} className="flex items-center gap-2">

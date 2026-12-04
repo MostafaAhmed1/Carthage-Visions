@@ -16,6 +16,7 @@ import { useAuthStore } from '../stores/authStore'
 import { useCartController } from '../hooks/useCartController'
 import { formatPrice } from '../utils/currency'
 import { track } from '../lib/analytics'
+import { getAttribution } from '../lib/attribution'
 import { paths } from '../lib/paths'
 import shop from '../config/shop'
 
@@ -82,6 +83,7 @@ export default function Checkout() {
           paymentMethod,
           orderItems,
           discountCode: discountCode.trim() || undefined,
+          attribution: getAttribution(),
         },
         orderKeyRef.current
       )
@@ -96,6 +98,8 @@ export default function Checkout() {
         value: Number(order.totalAmount ?? cart.subtotal ?? 0),
         currency: 'OMR',
         eventID: String(order.id),
+        content_ids: orderItems.map((item) => String(item.productId)),
+        num_items: orderItems.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0),
       })
       await cart.clearCart()
 

@@ -8,7 +8,6 @@ import Container from '../components/ui/Container'
 import Button from '../components/ui/Button'
 import FilterChips from '../components/ui/FilterChips'
 import EmptyState from '../components/ui/EmptyState'
-import WhatsAppButton from '../components/cta/WhatsAppButton'
 import CategoryCard from '../components/catalog/CategoryCard'
 import ProductCard from '../components/catalog/ProductCard'
 import ProductFilters from '../components/catalog/ProductFilters'
@@ -161,14 +160,7 @@ export default function Products() {
         eyebrow={t('catalog.products.eyebrow')}
         title={t('catalog.products.title')}
         lede={t('catalog.products.lede')}
-        aside={
-          <WhatsAppButton
-            source="products_header"
-            context={t('wa.contexts.consultation')}
-            page={t('wa.pages.products')}
-            label={t('common.requestQuote')}
-          />
-        }
+        cta={false}
       />
 
       <Container className="pb-section">

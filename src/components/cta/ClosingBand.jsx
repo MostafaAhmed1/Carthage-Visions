@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import Container from '../ui/Container'
 import WhatsAppButton from './WhatsAppButton'
 import CallButton from './CallButton'
-import { displayPhone } from '../../lib/whatsapp'
+import { buildTelLink, displayPhone, hasPhone } from '../../lib/whatsapp'
 import shop from '../../config/shop'
 import { usePauseOffscreen } from '../../hooks/useMedia'
 
@@ -101,9 +101,9 @@ export default function ClosingBand({
 
           {note ? <p className="mt-6 text-[0.75rem] text-ivory/65">{note}</p> : null}
 
-          {showPhone ? (
+          {showPhone && hasPhone() ? (
             <a
-              href={`tel:${shop.contact.phones[0].e164}`}
+              href={buildTelLink()}
               dir="ltr"
               className="mt-3 font-display text-[1.05rem] tracking-[0.08em] text-ivory/70 underline-offset-8 transition-colors hover:text-ivory"
             >

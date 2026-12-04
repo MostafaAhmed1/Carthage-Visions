@@ -1,7 +1,8 @@
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { WhatsAppIcon } from '../ui/Icons'
-import { buildWhatsAppLink } from '../../lib/whatsapp'
+import { buildWhatsAppLink, hasWhatsApp } from '../../lib/whatsapp'
+import { useContact } from '../../lib/contact'
 import { track } from '../../lib/analytics'
 
 const EXACT_PAGES = {
@@ -50,6 +51,9 @@ export default function FloatingWhatsApp() {
   const route = routeContext(pathname)
   const context = t(`wa.contexts.${route.context}`)
   const page = t(`wa.pages.${route.page}`)
+  // Dashboard empty WhatsApp hides the floater everywhere.
+  useContact()
+  if (!hasWhatsApp()) return null
   const href = buildWhatsAppLink({ context, lang, page })
 
   return (

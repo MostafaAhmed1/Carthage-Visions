@@ -1,0 +1,326 @@
+@using ECommerceApp.Application.Dtos.Contact
+@using ECommerceApp.WebSite.Services.Contact
+@inject IContactSettingsClientService ContactClient
+@inject IAdminLanguageService Lang
+
+<div class="overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+    <div class="flex flex-col gap-4 border-b border-gray-200 bg-gradient-to-br from-white to-sand/40 px-5 py-5 dark:border-gray-700 dark:from-gray-800 dark:to-gray-900/40 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+        <div class="flex items-start gap-3">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-brass-deep/30 bg-brass-deep/10 text-brass-deep">
+                <i class="fa-solid fa-address-book text-lg" aria-hidden="true"></i>
+            </span>
+            <div>
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white sm:text-2xl">@Lang.T("nav.contactSettings")</h2>
+                <p class="mt-1 max-w-2xl text-sm leading-6 text-gray-500 dark:text-gray-400">@Lang.T("contact.subtitle")</p>
+            </div>
+        </div>
+        <button type="button" @onclick="LoadAsync" disabled="@isLoading"
+                class="inline-flex min-h-[44px] items-center justify-center gap-2 self-start rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 transition hover:border-brass-deep hover:text-brass-deep disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
+            <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+            @Lang.T("تحديث")
+        </button>
+    </div>
+
+    <div class="px-5 pb-5 pt-5 sm:px-7">
+        @if (!string.IsNullOrWhiteSpace(message))
+        {
+            <div class="@(isSuccess ? "mb-5 flex items-start gap-3 rounded-xl border border-brass-deep/30 bg-brass-deep/10 px-4 py-3 text-sm text-brass-deep" : "mb-5 flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-700 dark:bg-red-950/40 dark:text-red-300")" role="status">
+                <i class="@(isSuccess ? "fa-solid fa-circle-check mt-0.5" : "fa-solid fa-triangle-exclamation mt-0.5")" aria-hidden="true"></i>
+                <span>@message</span>
+            </div>
+        }
+
+        @if (isLoading)
+        {
+            <div class="flex min-h-[320px] flex-col items-center justify-center gap-4 text-gray-600 dark:text-gray-300">
+                <div class="h-9 w-9 animate-spin rounded-full border-b-2 border-t-2 border-brass-deep border-t-transparent"></div>
+                <p class="text-sm">@Lang.T("settings.loading")</p>
+            </div>
+        }
+        else
+        {
+            <EditForm Model="form" OnValidSubmit="SaveAsync">
+                <nav class="mb-6 grid grid-cols-2 gap-1.5 rounded-xl border border-gray-200 bg-gray-50 p-1.5 dark:border-gray-700 dark:bg-gray-900/40 sm:grid-cols-3"
+                     aria-label="@Lang.T("settings.sections.nav")">
+                    <button type="button" @onclick="() => SelectSection(ContactSection.Channels)"
+                            class="@TabClass(ContactSection.Channels)" aria-pressed="@(activeSection == ContactSection.Channels ? "true" : "false")">
+                        <i class="fa-solid fa-comments" aria-hidden="true"></i>
+                        <span>@Lang.T("contact.section.channels")</span>
+                    </button>
+                    <button type="button" @onclick="() => SelectSection(ContactSection.Social)"
+                            class="@TabClass(ContactSection.Social)" aria-pressed="@(activeSection == ContactSection.Social ? "true" : "false")">
+                        <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+                        <span>@Lang.T("contact.section.social")</span>
+                    </button>
+                    <button type="button" @onclick="() => SelectSection(ContactSection.Preview)"
+                            class="@TabClass(ContactSection.Preview)" aria-pressed="@(activeSection == ContactSection.Preview ? "true" : "false")">
+                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                        <span>@Lang.T("contact.section.preview")</span>
+                    </button>
+                </nav>
+
+                @if (activeSection == ContactSection.Channels)
+                {
+                    <section class="@panelClass">
+                        <header class="mb-5 flex items-start gap-3">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-ivory">
+                                <i class="fa-solid fa-comments text-sm" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">@Lang.T("contact.section.channels")</h3>
+                                <p class="mt-0.5 text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("contact.section.channelsHelp")</p>
+                            </div>
+                        </header>
+                        <div class="grid gap-5 sm:grid-cols-2">
+                            <div>
+                                <label for="contact-wa-digits" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("contact.field.waDigits")</label>
+                                <input id="contact-wa-digits" @bind="form.WhatsappDigits" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="96872500802" class="@fieldClass font-mono" />
+                                <p class="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("contact.hint.waDigits")</p>
+                            </div>
+                            <div>
+                                <label for="contact-wa-display" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("contact.field.waDisplay")</label>
+                                <input id="contact-wa-display" @bind="form.WhatsappDisplay" dir="ltr" autocomplete="off" placeholder="+968 7250 0802" class="@fieldClass font-mono" />
+                            </div>
+                            <div>
+                                <label for="contact-phone" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("contact.field.phone")</label>
+                                <input id="contact-phone" @bind="form.PhoneE164" dir="ltr" autocomplete="off" placeholder="+96871793503" class="@fieldClass font-mono" />
+                                <p class="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("contact.hint.phone")</p>
+                            </div>
+                            <div>
+                                <label for="contact-phone-display" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("contact.field.phoneDisplay")</label>
+                                <input id="contact-phone-display" @bind="form.PhoneDisplay" dir="ltr" autocomplete="off" placeholder="+968 7179 3503" class="@fieldClass font-mono" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="contact-email" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("contact.field.email")</label>
+                                <input id="contact-email" type="email" @bind="form.Email" dir="ltr" autocomplete="email" class="@fieldClass font-mono" />
+                            </div>
+                        </div>
+                    </section>
+                }
+
+                @if (activeSection == ContactSection.Social)
+                {
+                    <section class="@panelClass">
+                        <header class="mb-5 flex items-start gap-3">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-ivory">
+                                <i class="fa-solid fa-share-nodes text-sm" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">@Lang.T("contact.section.social")</h3>
+                                <p class="mt-0.5 text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("contact.section.socialHelp")</p>
+                            </div>
+                        </header>
+                        <div class="grid gap-5 sm:grid-cols-2">
+                            <div>
+                                <label for="contact-instagram" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("contact.field.instagram")</label>
+                                <input id="contact-instagram" @bind="form.InstagramUrl" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://" class="@fieldClass font-mono" />
+                            </div>
+                            <div>
+                                <label for="contact-facebook" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("contact.field.facebook")</label>
+                                <input id="contact-facebook" @bind="form.FacebookUrl" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://" class="@fieldClass font-mono" />
+                            </div>
+                            <div>
+                                <label for="contact-tiktok" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("contact.field.tiktok")</label>
+                                <input id="contact-tiktok" @bind="form.TiktokUrl" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://" class="@fieldClass font-mono" />
+                            </div>
+                            <div>
+                                <label for="contact-x" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("contact.field.x")</label>
+                                <input id="contact-x" @bind="form.XUrl" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://" class="@fieldClass font-mono" />
+                            </div>
+                        </div>
+                    </section>
+                }
+
+                @if (activeSection == ContactSection.Preview)
+                {
+                    <section class="@panelClass">
+                        <header class="mb-5 flex items-start gap-3">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-ivory">
+                                <i class="fa-solid fa-eye text-sm" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">@Lang.T("contact.section.preview")</h3>
+                                <p class="mt-0.5 text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("contact.section.previewHelp")</p>
+                            </div>
+                        </header>
+                        <ul class="space-y-3 text-sm">
+                            <li class="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-600 dark:bg-gray-700">
+                                <span class="flex items-center gap-2 font-medium text-gray-800 dark:text-gray-100"><i class="fa-brands fa-whatsapp text-brass-deep" aria-hidden="true"></i>WhatsApp</span>
+                                @if (string.IsNullOrWhiteSpace(form.WhatsappDigits))
+                                {
+                                    <span class="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-500 dark:bg-gray-600 dark:text-gray-300">@Lang.T("contact.hidden")</span>
+                                }
+                                else
+                                {
+                                    <span dir="ltr" class="font-mono text-xs text-gray-600 dark:text-gray-300">@form.WhatsappDigits</span>
+                                }
+                            </li>
+                            <li class="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-600 dark:bg-gray-700">
+                                <span class="flex items-center gap-2 font-medium text-gray-800 dark:text-gray-100"><i class="fa-solid fa-phone text-brass-deep" aria-hidden="true"></i>@Lang.T("contact.field.phone")</span>
+                                @if (string.IsNullOrWhiteSpace(form.PhoneE164))
+                                {
+                                    <span class="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-500 dark:bg-gray-600 dark:text-gray-300">@Lang.T("contact.hidden")</span>
+                                }
+                                else
+                                {
+                                    <span dir="ltr" class="font-mono text-xs text-gray-600 dark:text-gray-300">@form.PhoneE164</span>
+                                }
+                            </li>
+                            @foreach (var social in new[] { ("Instagram", form.InstagramUrl), ("Facebook", form.FacebookUrl), ("TikTok", form.TiktokUrl), ("X", form.XUrl) })
+                            {
+                                <li class="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-600 dark:bg-gray-700">
+                                    <span class="font-medium text-gray-800 dark:text-gray-100">@social.Item1</span>
+                                    @if (string.IsNullOrWhiteSpace(social.Item2))
+                                    {
+                                        <span class="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-500 dark:bg-gray-600 dark:text-gray-300">@Lang.T("contact.hidden")</span>
+                                    }
+                                    else
+                                    {
+                                        <span dir="ltr" class="max-w-[60%] truncate font-mono text-xs text-gray-600 dark:text-gray-300">@social.Item2</span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+
+                <div class="sticky z-10 mt-6 flex flex-col gap-3 border-t border-gray-200 bg-white/95 px-4 py-4 backdrop-blur-sm dark:border-gray-700 dark:bg-gray-800/95 sm:flex-row sm:items-center sm:justify-between"
+                     style="bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));">
+                    <button type="submit" disabled="@isSaving"
+                            class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-ink px-6 text-sm font-semibold text-ivory transition hover:bg-brass-deep disabled:cursor-not-allowed disabled:opacity-60">
+                        @if (isSaving)
+                        {
+                            <span class="h-4 w-4 animate-spin rounded-full border-2 border-ivory border-t-transparent"></span>
+                            <span>@Lang.T("جاري الحفظ...")</span>
+                        }
+                        else
+                        {
+                            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                            <span>@Lang.T("contact.save")</span>
+                        }
+                    </button>
+                    @if (lastUpdated.HasValue)
+                    {
+                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                            <i class="fa-regular fa-clock me-1.5" aria-hidden="true"></i>
+                            @Lang.T("settings.savedAt").Replace("{time}", lastUpdated.Value.ToString("yyyy/MM/dd HH:mm"))
+                        </span>
+                    }
+                </div>
+            </EditForm>
+        }
+    </div>
+</div>
+
+@code {
+    private const string fieldClass = "min-h-[46px] w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-brass-deep focus:ring-2 focus:ring-brass-deep/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white";
+    private const string panelClass = "cv-settings-panel rounded-xl border border-gray-200 bg-gray-50/70 p-5 dark:border-gray-700 dark:bg-gray-900/30 sm:p-6";
+
+    private enum ContactSection
+    {
+        Channels,
+        Social,
+        Preview
+    }
+
+    private UpdateContactSettingsDto form = new();
+    private ContactSection activeSection = ContactSection.Channels;
+    private bool isLoading = true;
+    private bool isSaving;
+    private bool isSuccess;
+    private string message = string.Empty;
+    private DateTime? lastUpdated;
+
+    private string TabClass(ContactSection section)
+    {
+        var active = activeSection == section;
+        return "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium transition " +
+               (active
+                   ? "bg-ink text-ivory shadow-sm"
+                   : "text-gray-600 hover:bg-white hover:text-brass-deep dark:text-gray-300 dark:hover:bg-gray-700");
+    }
+
+    private void SelectSection(ContactSection section) => activeSection = section;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        isLoading = true;
+        try
+        {
+            var result = await ContactClient.GetOwnerContactAsync();
+            if (result == null || !result.Success || result.Data == null)
+            {
+                isSuccess = false;
+                var serverMessage = Lang.Display(result?.Message);
+                message = string.IsNullOrWhiteSpace(serverMessage)
+                    ? Lang.T("contact.loadFailed")
+                    : serverMessage;
+                return;
+            }
+
+            var settings = result.Data;
+            form = new UpdateContactSettingsDto
+            {
+                WhatsappDigits = settings.WhatsappDigits,
+                WhatsappDisplay = settings.WhatsappDisplay,
+                PhoneE164 = settings.PhoneE164,
+                PhoneDisplay = settings.PhoneDisplay,
+                Email = settings.Email,
+                InstagramUrl = settings.InstagramUrl,
+                FacebookUrl = settings.FacebookUrl,
+                TiktokUrl = settings.TiktokUrl,
+                XUrl = settings.XUrl,
+            };
+
+            lastUpdated = settings.UpdatedAt;
+            message = string.Empty;
+        }
+        catch (Exception)
+        {
+            isSuccess = false;
+            message = Lang.T("contact.loadFailed");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        isSaving = true;
+        message = string.Empty;
+        try
+        {
+            var result = await ContactClient.SaveOwnerContactAsync(form);
+            if (result?.Success != true)
+            {
+                isSuccess = false;
+                var serverMessage = Lang.Display(result?.Message);
+                message = string.IsNullOrWhiteSpace(serverMessage)
+                    ? Lang.T("contact.saveFailed")
+                    : serverMessage;
+                return;
+            }
+
+            isSuccess = true;
+            message = Lang.Display(result.Message);
+            await LoadAsync();
+            if (isSuccess) message = Lang.Display(result.Message);
+        }
+        catch (Exception)
+        {
+            isSuccess = false;
+            message = Lang.T("contact.saveFailed");
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+}

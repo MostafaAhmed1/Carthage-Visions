@@ -142,6 +142,23 @@ export function FacebookIcon({ className = 'h-5 w-5' }) {
   )
 }
 
+export function TiktokIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <path d="M14.5 4v10.2a3.7 3.7 0 1 1-3.2-3.7" />
+      <path d="M14.5 4c.3 2.4 1.8 4 4.3 4.2" />
+    </svg>
+  )
+}
+
+export function XIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <path d="m5 5 14 14M19 5 5 19" />
+    </svg>
+  )
+}
+
 export function CameraIcon({ className = 'h-5 w-5' }) {
   return (
     <svg viewBox="0 0 24 24" className={className} {...base}>

@@ -102,6 +102,7 @@ const staticRoutes = [
   paths.about,
   paths.blog,
   paths.faq,
+  paths.offer,
   paths.contact,
   paths.privacy,
   paths.terms,

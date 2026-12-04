@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import Button from '../ui/Button'
 import { WhatsAppIcon } from '../ui/Icons'
-import { buildWhatsAppLink } from '../../lib/whatsapp'
+import { buildWhatsAppLink, hasWhatsApp } from '../../lib/whatsapp'
+import { useContact } from '../../lib/contact'
 import { track } from '../../lib/analytics'
 
 /**
@@ -26,6 +27,10 @@ export default function WhatsAppButton({
 }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language === 'en' ? 'en' : 'ar'
+  // Empty WhatsApp number in the dashboard hides every WhatsApp button.
+  useContact()
+
+  if (!hasWhatsApp()) return null
 
   const resolvedContext = context ?? t('wa.contexts.general')
   const resolvedPage = page ?? t('wa.pages.home')

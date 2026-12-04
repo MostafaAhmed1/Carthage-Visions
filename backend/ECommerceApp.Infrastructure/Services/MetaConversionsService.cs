@@ -35,6 +35,8 @@ public sealed class MetaConversionsService : IMetaConversionsService
         string? eventId = null,
         string? userEmail = null,
         string? userPhone = null,
+        string? fbp = null,
+        string? fbc = null,
         CancellationToken cancellationToken = default)
     {
         AnalyticsLiveSnapshot snapshot;
@@ -64,6 +66,9 @@ public sealed class MetaConversionsService : IMetaConversionsService
         if (emailHash != null) userData["em"] = new[] { emailHash };
         var phoneHash = Hash(NormalizePhone(userPhone));
         if (phoneHash != null) userData["ph"] = new[] { phoneHash };
+        // Meta browser identifiers: plain strings (not arrays) per CAPI spec.
+        if (!string.IsNullOrWhiteSpace(fbp)) userData["fbp"] = fbp.Trim();
+        if (!string.IsNullOrWhiteSpace(fbc)) userData["fbc"] = fbc.Trim();
 
         // access_token travels in the POST body (never in the query string):
         // the repo regression guard forbids token-in-query everywhere, and
