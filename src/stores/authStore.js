@@ -72,11 +72,17 @@ export const useAuthStore = create((set, get) => {
       return false
     }
 
-    set({
-      user: user
-        ? { ...user, id: snapshot.userId ?? user.id, role: snapshot.role ?? user.role }
-        : user,
-    })
+    const nextUser = user
+      ? { ...user, id: snapshot.userId ?? user.id, role: snapshot.role ?? user.role }
+      : user
+
+    // A login can replace a session row that belonged to another role on the
+    // shared `.ithbat.cloud` carrier. fetchSession drops every cached claim when
+    // the revision changes, so put the credentials issued by this login back
+    // into the same cache; otherwise the next API call would have no bearer and
+    // a refresh fallback that cannot succeed.
+    putStoredSession({ ...(getStoredSession() || {}), token, refreshToken, user: nextUser })
+    set({ user: nextUser })
     set(snapshotPatch(snapshot))
     return true
   },
@@ -94,12 +100,12 @@ export const useAuthStore = create((set, get) => {
   updateUser: (partialUser) => {
     set((state) => {
       const updatedUser = state.user ? { ...state.user, ...partialUser } : partialUser
-      const updatedSession = {
+      putStoredSession({
+        ...(getStoredSession() || {}),
         token: state.token,
         refreshToken: state.refreshToken,
         user: updatedUser,
-      }
-      putStoredSession(updatedSession)
+      })
       return { user: updatedUser }
     })
   },
