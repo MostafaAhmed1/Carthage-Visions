@@ -1,7 +1,28 @@
 {
-  "generatedAt": "2026-11-30T18:27:15.847Z",
+  "generatedAt": "2026-12-04T15:55:46.726Z",
   "source": "backend/ECommerceApp.API/Controllers + backend/ECommerceApp.Application/DTOs",
   "routes": [
+    {
+      "method": "GET",
+      "route": "/api/analytics/public",
+      "rawRoute": "/api/Analytics/public",
+      "controller": "AnalyticsPublicController",
+      "authorize": false
+    },
+    {
+      "method": "GET",
+      "route": "/api/analyticssettings/owner/analytics",
+      "rawRoute": "/api/AnalyticsSettings/owner/analytics",
+      "controller": "AnalyticsSettingsController",
+      "authorize": true
+    },
+    {
+      "method": "PUT",
+      "route": "/api/analyticssettings/owner/analytics",
+      "rawRoute": "/api/AnalyticsSettings/owner/analytics",
+      "controller": "AnalyticsSettingsController",
+      "authorize": true
+    },
     {
       "method": "POST",
       "route": "/api/auth/register",
@@ -405,6 +426,13 @@
       "method": "PUT",
       "route": "/api/orders/{id}/status",
       "rawRoute": "/api/Orders/{id}/status",
+      "controller": "OrdersController",
+      "authorize": true
+    },
+    {
+      "method": "PUT",
+      "route": "/api/orders/{id}/payment-status",
+      "rawRoute": "/api/Orders/{id}/payment-status",
       "controller": "OrdersController",
       "authorize": true
     },
@@ -886,6 +914,127 @@
       "inherits": null,
       "properties": [],
       "file": "backend/ECommerceApp.Application/DTOs/AmwalPay/AmwalPayDtos.cs"
+    },
+    {
+      "name": "AnalyticsSettingsDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "Guid",
+          "name": "Id"
+        },
+        {
+          "type": "bool",
+          "name": "AnalyticsEnabled"
+        },
+        {
+          "type": "string",
+          "name": "Ga4MeasurementId"
+        },
+        {
+          "type": "string",
+          "name": "MetaPixelId"
+        },
+        {
+          "type": "bool",
+          "name": "MetaCapiEnabled"
+        },
+        {
+          "type": "string",
+          "name": "MetaCapiTokenMasked"
+        },
+        {
+          "type": "bool",
+          "name": "MetaCapiTokenConfigured"
+        },
+        {
+          "type": "string",
+          "name": "MetaTestEventCode"
+        },
+        {
+          "type": "string",
+          "name": "GoogleAdsConversionId"
+        },
+        {
+          "type": "string",
+          "name": "GoogleAdsDeveloperTokenMasked"
+        },
+        {
+          "type": "bool",
+          "name": "GoogleAdsDeveloperTokenConfigured"
+        },
+        {
+          "type": "DateTime?",
+          "name": "UpdatedAt"
+        },
+        {
+          "type": "string?",
+          "name": "UpdatedBy"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Analytics/AnalyticsSettingsDtos.cs"
+    },
+    {
+      "name": "UpdateAnalyticsSettingsDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "bool",
+          "name": "AnalyticsEnabled"
+        },
+        {
+          "type": "string",
+          "name": "Ga4MeasurementId"
+        },
+        {
+          "type": "string",
+          "name": "MetaPixelId"
+        },
+        {
+          "type": "bool",
+          "name": "MetaCapiEnabled"
+        },
+        {
+          "type": "string?",
+          "name": "MetaCapiToken"
+        },
+        {
+          "type": "string",
+          "name": "MetaTestEventCode"
+        },
+        {
+          "type": "string",
+          "name": "GoogleAdsConversionId"
+        },
+        {
+          "type": "string?",
+          "name": "GoogleAdsDeveloperToken"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Analytics/AnalyticsSettingsDtos.cs"
+    },
+    {
+      "name": "AnalyticsPublicDto",
+      "inherits": null,
+      "properties": [
+        {
+          "type": "bool",
+          "name": "AnalyticsEnabled"
+        },
+        {
+          "type": "string",
+          "name": "Ga4MeasurementId"
+        },
+        {
+          "type": "string",
+          "name": "MetaPixelId"
+        },
+        {
+          "type": "string",
+          "name": "GoogleAdsConversionId"
+        }
+      ],
+      "file": "backend/ECommerceApp.Application/DTOs/Analytics/AnalyticsSettingsDtos.cs"
     },
     {
       "name": "AuthResponseDto",

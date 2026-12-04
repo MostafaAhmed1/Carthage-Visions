@@ -1,0 +1,322 @@
+@using ECommerceApp.Application.Dtos.Analytics
+@using ECommerceApp.WebSite.Services.Analytics
+@inject IAnalyticsSettingsClientService AnalyticsClient
+@inject IAdminLanguageService Lang
+
+<div class="overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+    <div class="flex flex-col gap-4 border-b border-gray-200 bg-gradient-to-br from-white to-sand/40 px-5 py-5 dark:border-gray-700 dark:from-gray-800 dark:to-gray-900/40 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+        <div class="flex items-start gap-3">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-brass-deep/30 bg-brass-deep/10 text-brass-deep">
+                <i class="fa-solid fa-chart-simple text-lg" aria-hidden="true"></i>
+            </span>
+            <div>
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white sm:text-2xl">@Lang.T("nav.analyticsSettings")</h2>
+                <p class="mt-1 max-w-2xl text-sm leading-6 text-gray-500 dark:text-gray-400">@Lang.T("analytics.subtitle")</p>
+            </div>
+        </div>
+        <button type="button" @onclick="LoadAsync" disabled="@isLoading"
+                class="inline-flex min-h-[44px] items-center justify-center gap-2 self-start rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 transition hover:border-brass-deep hover:text-brass-deep disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
+            <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+            @Lang.T("تحديث")
+        </button>
+    </div>
+
+    <div class="px-5 pb-5 pt-5 sm:px-7">
+        @if (!string.IsNullOrWhiteSpace(message))
+        {
+            <div class="@(isSuccess ? "mb-5 flex items-start gap-3 rounded-xl border border-brass-deep/30 bg-brass-deep/10 px-4 py-3 text-sm text-brass-deep" : "mb-5 flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-700 dark:bg-red-950/40 dark:text-red-300")" role="status">
+                <i class="@(isSuccess ? "fa-solid fa-circle-check mt-0.5" : "fa-solid fa-triangle-exclamation mt-0.5")" aria-hidden="true"></i>
+                <span>@message</span>
+            </div>
+        }
+
+        @if (isLoading)
+        {
+            <div class="flex min-h-[320px] flex-col items-center justify-center gap-4 text-gray-600 dark:text-gray-300">
+                <div class="h-9 w-9 animate-spin rounded-full border-b-2 border-t-2 border-brass-deep border-t-transparent"></div>
+                <p class="text-sm">@Lang.T("settings.loading")</p>
+            </div>
+        }
+        else
+        {
+            <EditForm Model="form" OnValidSubmit="SaveAsync">
+                <nav class="mb-6 grid grid-cols-2 gap-1.5 rounded-xl border border-gray-200 bg-gray-50 p-1.5 dark:border-gray-700 dark:bg-gray-900/40 sm:grid-cols-3"
+                     aria-label="@Lang.T("settings.sections.nav")">
+                    <button type="button" @onclick="() => SelectSection(AnalyticsSection.General)"
+                            class="@TabClass(AnalyticsSection.General)" aria-pressed="@(activeSection == AnalyticsSection.General ? "true" : "false")">
+                        <i class="fa-solid fa-power-off" aria-hidden="true"></i>
+                        <span>@Lang.T("analytics.section.general")</span>
+                    </button>
+                    <button type="button" @onclick="() => SelectSection(AnalyticsSection.Meta)"
+                            class="@TabClass(AnalyticsSection.Meta)" aria-pressed="@(activeSection == AnalyticsSection.Meta ? "true" : "false")">
+                        <i class="fa-brands fa-meta" aria-hidden="true"></i>
+                        <span>@Lang.T("analytics.section.meta")</span>
+                    </button>
+                    <button type="button" @onclick="() => SelectSection(AnalyticsSection.Google)"
+                            class="@TabClass(AnalyticsSection.Google)" aria-pressed="@(activeSection == AnalyticsSection.Google ? "true" : "false")">
+                        <i class="fa-brands fa-google" aria-hidden="true"></i>
+                        <span>@Lang.T("analytics.section.google")</span>
+                    </button>
+                </nav>
+
+                @if (activeSection == AnalyticsSection.General)
+                {
+                    <section class="@panelClass">
+                        <header class="mb-5 flex items-start gap-3">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-ivory">
+                                <i class="fa-solid fa-power-off text-sm" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">@Lang.T("analytics.section.general")</h3>
+                                <p class="mt-0.5 text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("analytics.section.generalHelp")</p>
+                            </div>
+                        </header>
+                        <label class="flex min-h-[76px] cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 transition hover:border-brass-deep/60 dark:border-gray-600 dark:bg-gray-700">
+                            <i class="fa-solid fa-chart-line mt-1 text-brass-deep" aria-hidden="true"></i>
+                            <span class="min-w-0 flex-1">
+                                <span class="block text-sm font-medium text-gray-800 dark:text-gray-100">@Lang.T("analytics.field.enabled")</span>
+                                <span class="mt-1 block text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("analytics.hint.enabled")</span>
+                            </span>
+                            <input type="checkbox" @bind="form.AnalyticsEnabled" class="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-brass-deep" />
+                        </label>
+                    </section>
+                }
+
+                @if (activeSection == AnalyticsSection.Meta)
+                {
+                    <section class="@panelClass">
+                        <header class="mb-5 flex items-start gap-3">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-ivory">
+                                <i class="fa-brands fa-meta text-sm" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">@Lang.T("analytics.section.meta")</h3>
+                                <p class="mt-0.5 text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("analytics.section.metaHelp")</p>
+                            </div>
+                        </header>
+                        <div class="grid gap-5 sm:grid-cols-2">
+                            <div>
+                                <label for="analytics-ga4" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("analytics.field.ga4")</label>
+                                <input id="analytics-ga4" @bind="form.Ga4MeasurementId" dir="ltr" autocomplete="off" placeholder="G-XXXXXXXXXX" class="@fieldClass font-mono" />
+                            </div>
+                            <div>
+                                <label for="analytics-pixel" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("analytics.field.pixel")</label>
+                                <input id="analytics-pixel" @bind="form.MetaPixelId" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="123456789012345" class="@fieldClass font-mono" />
+                            </div>
+                            <label class="flex min-h-[76px] cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 transition hover:border-brass-deep/60 dark:border-gray-600 dark:bg-gray-700 sm:col-span-2">
+                                <i class="fa-solid fa-server mt-1 text-brass-deep" aria-hidden="true"></i>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-sm font-medium text-gray-800 dark:text-gray-100">@Lang.T("analytics.field.capiEnabled")</span>
+                                    <span class="mt-1 block text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("analytics.hint.capiEnabled")</span>
+                                </span>
+                                <input type="checkbox" @bind="form.MetaCapiEnabled" class="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-brass-deep" />
+                            </label>
+                            <div class="sm:col-span-2">
+                                <label for="analytics-capi-token" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("analytics.field.capiToken")</label>
+                                <input id="analytics-capi-token" type="password" @bind="form.MetaCapiToken" autocomplete="new-password" dir="ltr"
+                                       placeholder="@Lang.T("analytics.hint.keepSecret")" class="@fieldClass font-mono" />
+                                <p class="mt-2 flex items-start gap-2 text-xs leading-5 text-gray-500 dark:text-gray-400">
+                                    <i class="@(capiConfigured ? "fa-solid fa-circle-check text-brass-deep" : "fa-solid fa-circle-info") mt-0.5" aria-hidden="true"></i>
+                                    <span>
+                                        @if (capiConfigured)
+                                        {
+                                            @Lang.T("analytics.hint.secretConfigured")
+                                        }
+                                        else
+                                        {
+                                            @Lang.T("analytics.hint.secretMissing")
+                                        }
+                                    </span>
+                                </p>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="analytics-test-code" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("analytics.field.testCode")</label>
+                                <input id="analytics-test-code" @bind="form.MetaTestEventCode" dir="ltr" autocomplete="off" class="@fieldClass font-mono" />
+                                <p class="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("analytics.hint.testCode")</p>
+                            </div>
+                        </div>
+                    </section>
+                }
+
+                @if (activeSection == AnalyticsSection.Google)
+                {
+                    <section class="@panelClass">
+                        <header class="mb-5 flex items-start gap-3">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-ivory">
+                                <i class="fa-brands fa-google text-sm" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">@Lang.T("analytics.section.google")</h3>
+                                <p class="mt-0.5 text-xs leading-5 text-gray-500 dark:text-gray-400">@Lang.T("analytics.section.googleHelp")</p>
+                            </div>
+                        </header>
+                        <div class="grid gap-5 sm:grid-cols-2">
+                            <div>
+                                <label for="analytics-ads-id" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("analytics.field.adsId")</label>
+                                <input id="analytics-ads-id" @bind="form.GoogleAdsConversionId" dir="ltr" autocomplete="off" placeholder="AW-123456789" class="@fieldClass font-mono" />
+                            </div>
+                            <div>
+                                <label for="analytics-ads-token" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">@Lang.T("analytics.field.adsToken")</label>
+                                <input id="analytics-ads-token" type="password" @bind="form.GoogleAdsDeveloperToken" autocomplete="new-password" dir="ltr"
+                                       placeholder="@Lang.T("analytics.hint.keepSecret")" class="@fieldClass font-mono" />
+                                <p class="mt-2 flex items-start gap-2 text-xs leading-5 text-gray-500 dark:text-gray-400">
+                                    <i class="@(adsConfigured ? "fa-solid fa-circle-check text-brass-deep" : "fa-solid fa-circle-info") mt-0.5" aria-hidden="true"></i>
+                                    <span>
+                                        @if (adsConfigured)
+                                        {
+                                            @Lang.T("analytics.hint.secretConfigured")
+                                        }
+                                        else
+                                        {
+                                            @Lang.T("analytics.hint.secretMissing")
+                                        }
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+                }
+
+                <div class="sticky z-10 mt-6 flex flex-col gap-3 border-t border-gray-200 bg-white/95 px-4 py-4 backdrop-blur-sm dark:border-gray-700 dark:bg-gray-800/95 sm:flex-row sm:items-center sm:justify-between"
+                     style="bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));">
+                    <button type="submit" disabled="@isSaving"
+                            class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-ink px-6 text-sm font-semibold text-ivory transition hover:bg-brass-deep disabled:cursor-not-allowed disabled:opacity-60">
+                        @if (isSaving)
+                        {
+                            <span class="h-4 w-4 animate-spin rounded-full border-2 border-ivory border-t-transparent"></span>
+                            <span>@Lang.T("جاري الحفظ...")</span>
+                        }
+                        else
+                        {
+                            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                            <span>@Lang.T("analytics.save")</span>
+                        }
+                    </button>
+                    @if (lastUpdated.HasValue)
+                    {
+                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                            <i class="fa-regular fa-clock me-1.5" aria-hidden="true"></i>
+                            @Lang.T("settings.savedAt").Replace("{time}", lastUpdated.Value.ToString("yyyy/MM/dd HH:mm"))
+                        </span>
+                    }
+                </div>
+            </EditForm>
+        }
+    </div>
+</div>
+
+@code {
+    private const string fieldClass = "min-h-[46px] w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-brass-deep focus:ring-2 focus:ring-brass-deep/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white";
+    private const string panelClass = "cv-settings-panel rounded-xl border border-gray-200 bg-gray-50/70 p-5 dark:border-gray-700 dark:bg-gray-900/30 sm:p-6";
+
+    private enum AnalyticsSection
+    {
+        General,
+        Meta,
+        Google
+    }
+
+    private UpdateAnalyticsSettingsDto form = new();
+    private AnalyticsSection activeSection = AnalyticsSection.General;
+    private bool isLoading = true;
+    private bool isSaving;
+    private bool isSuccess;
+    private string message = string.Empty;
+    private bool capiConfigured;
+    private bool adsConfigured;
+    private DateTime? lastUpdated;
+
+    private string TabClass(AnalyticsSection section)
+    {
+        var active = activeSection == section;
+        return "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium transition " +
+               (active
+                   ? "bg-ink text-ivory shadow-sm"
+                   : "text-gray-600 hover:bg-white hover:text-brass-deep dark:text-gray-300 dark:hover:bg-gray-700");
+    }
+
+    private void SelectSection(AnalyticsSection section) => activeSection = section;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        isLoading = true;
+        try
+        {
+            var result = await AnalyticsClient.GetOwnerAnalyticsAsync();
+            if (result == null || !result.Success || result.Data == null)
+            {
+                isSuccess = false;
+                var serverMessage = Lang.Display(result?.Message);
+                message = string.IsNullOrWhiteSpace(serverMessage)
+                    ? Lang.T("analytics.loadFailed")
+                    : serverMessage;
+                return;
+            }
+
+            var settings = result.Data;
+            form = new UpdateAnalyticsSettingsDto
+            {
+                AnalyticsEnabled = settings.AnalyticsEnabled,
+                Ga4MeasurementId = settings.Ga4MeasurementId,
+                MetaPixelId = settings.MetaPixelId,
+                MetaCapiEnabled = settings.MetaCapiEnabled,
+                MetaCapiToken = string.Empty,
+                MetaTestEventCode = settings.MetaTestEventCode,
+                GoogleAdsConversionId = settings.GoogleAdsConversionId,
+                GoogleAdsDeveloperToken = string.Empty,
+            };
+
+            capiConfigured = settings.MetaCapiTokenConfigured;
+            adsConfigured = settings.GoogleAdsDeveloperTokenConfigured;
+            lastUpdated = settings.UpdatedAt;
+            message = string.Empty;
+        }
+        catch (Exception)
+        {
+            isSuccess = false;
+            message = Lang.T("analytics.loadFailed");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        isSaving = true;
+        message = string.Empty;
+        try
+        {
+            var result = await AnalyticsClient.SaveOwnerAnalyticsAsync(form);
+            if (result?.Success != true)
+            {
+                isSuccess = false;
+                var serverMessage = Lang.Display(result?.Message);
+                message = string.IsNullOrWhiteSpace(serverMessage)
+                    ? Lang.T("analytics.saveFailed")
+                    : serverMessage;
+                return;
+            }
+
+            isSuccess = true;
+            message = Lang.Display(result.Message);
+            await LoadAsync();
+            if (isSuccess) message = Lang.Display(result.Message);
+        }
+        catch (Exception)
+        {
+            isSuccess = false;
+            message = Lang.T("analytics.saveFailed");
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+}

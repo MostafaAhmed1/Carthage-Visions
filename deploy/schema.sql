@@ -95,6 +95,24 @@ CREATE TABLE [StorePaymentSettings] (
 GO
 
 
+CREATE TABLE [AnalyticsSettings] (
+    [Id] uniqueidentifier NOT NULL,
+    [AnalyticsEnabled] bit NOT NULL CONSTRAINT [DF_AnalyticsSettings_AnalyticsEnabled] DEFAULT (1),
+    [Ga4MeasurementId] nvarchar(32) NOT NULL CONSTRAINT [DF_AnalyticsSettings_Ga4MeasurementId] DEFAULT (N''),
+    [MetaPixelId] nvarchar(32) NOT NULL CONSTRAINT [DF_AnalyticsSettings_MetaPixelId] DEFAULT (N''),
+    [MetaCapiEnabled] bit NOT NULL CONSTRAINT [DF_AnalyticsSettings_MetaCapiEnabled] DEFAULT (0),
+    [MetaCapiTokenEncrypted] nvarchar(2048) NOT NULL CONSTRAINT [DF_AnalyticsSettings_MetaCapiTokenEncrypted] DEFAULT (N''),
+    [MetaTestEventCode] nvarchar(128) NOT NULL CONSTRAINT [DF_AnalyticsSettings_MetaTestEventCode] DEFAULT (N''),
+    [GoogleAdsConversionId] nvarchar(64) NOT NULL CONSTRAINT [DF_AnalyticsSettings_GoogleAdsConversionId] DEFAULT (N''),
+    [GoogleAdsDeveloperTokenEncrypted] nvarchar(2048) NOT NULL CONSTRAINT [DF_AnalyticsSettings_GoogleAdsDeveloperTokenEncrypted] DEFAULT (N''),
+    [UpdatedBy] nvarchar(256) NULL,
+    [CreatedAt] datetime2 NOT NULL,
+    [UpdatedAt] datetime2 NULL,
+    CONSTRAINT [PK_AnalyticsSettings] PRIMARY KEY ([Id])
+);
+GO
+
+
 CREATE TABLE [Users] (
     [Id] uniqueidentifier NOT NULL,
     [Email] nvarchar(256) NOT NULL,

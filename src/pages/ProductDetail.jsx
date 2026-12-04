@@ -22,6 +22,7 @@ import { paths, absolute } from '../lib/paths'
 import { productBreadcrumbSchema, productSchema } from '../lib/seoSchema'
 import { buildWhatsAppLink } from '../lib/whatsapp'
 import { formatPrice } from '../utils/currency'
+import { track } from '../lib/analytics'
 import { useProductDetailQuery } from '../hooks/useProductDetailQuery'
 import { useProductsQuery } from '../hooks/useProductsQuery'
 import { useCartController } from '../hooks/useCartController'
@@ -63,6 +64,18 @@ export default function ProductDetail() {
       navigate(canonicalPath, { replace: true })
     }
   }, [canonicalPath, location.pathname, navigate])
+
+  useEffect(() => {
+    if (!product?.id) return
+    const base = Number(product.basePrice ?? 0)
+    const promo = product.discountedPrice === null ? null : Number(product.discountedPrice)
+    track('view_item', {
+      source: 'product_detail',
+      id: product.id,
+      value: promo !== null && promo < base ? promo : base,
+      currency: 'OMR',
+    })
+  }, [product?.id])
 
   if (isLoading) {
     return (
@@ -148,12 +161,20 @@ export default function ProductDetail() {
 
   const handleAddToCart = async () => {
     await addItem(product, Math.min(quantity, stockQty))
+    track('add_to_cart', {
+      source: 'product_detail',
+      id: product.id,
+      value: finalPrice,
+      currency: 'OMR',
+      quantity: Math.min(quantity, stockQty),
+    })
     toast.success(t('catalog.addedToCart', { name }))
     openDrawer()
   }
 
   const handleBuyNow = async () => {
     await addItem(product, Math.min(quantity, stockQty))
+    track('begin_checkout', { source: 'product_detail_buy_now', value: finalPrice, currency: 'OMR' })
     navigate('/checkout')
   }
 

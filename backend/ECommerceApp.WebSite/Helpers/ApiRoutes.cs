@@ -102,6 +102,11 @@
             public static string OwnerAmwalPay => $"{BaseUrl}api/StoreSettings/owner/amwalpay";
         }
 
+        public static class Analytics
+        {
+            public static string OwnerAnalytics => $"{BaseUrl}api/AnalyticsSettings/owner/analytics";
+        }
+
         public static class DirectTransfer
         {
             public static string Submit => $"{BaseUrl}api/DirectTransfer/submit";

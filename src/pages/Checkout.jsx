@@ -15,6 +15,7 @@ import { newIdempotencyKey } from '../api/client'
 import { useAuthStore } from '../stores/authStore'
 import { useCartController } from '../hooks/useCartController'
 import { formatPrice } from '../utils/currency'
+import { track } from '../lib/analytics'
 import { paths } from '../lib/paths'
 import shop from '../config/shop'
 
@@ -88,6 +89,14 @@ export default function Checkout() {
       // Prevent the empty-cart guard below from redirecting away from the
       // receipt while the just-cleared cart is being rendered.
       setOrderComplete(true)
+      // Browser-side Purchase (Meta Pixel + GA4). The server sends the same
+      // order id as CAPI event_id so Meta deduplicates the two.
+      track('purchase', {
+        source: 'checkout',
+        value: Number(order.totalAmount ?? cart.subtotal ?? 0),
+        currency: 'OMR',
+        eventID: String(order.id),
+      })
       await cart.clearCart()
 
       if (paymentMethod === PAYMENT_METHODS.AMWALPAY) {

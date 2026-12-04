@@ -14,10 +14,14 @@ namespace ECommerceApp.API.Controllers
     public class OrdersController : ControllerBase
     {
         private readonly IOrderService _orderService;
+        private readonly IMetaConversionsService _metaConversions;
+        private readonly ILogger<OrdersController> _logger;
 
-        public OrdersController(IOrderService orderService)
+        public OrdersController(IOrderService orderService, IMetaConversionsService metaConversions, ILogger<OrdersController> logger)
         {
             _orderService = orderService;
+            _metaConversions = metaConversions;
+            _logger = logger;
         }
 
         // إضافة endpoint جديد لجلب جميع الطلبات للإدارة مع pagination
@@ -72,6 +76,15 @@ namespace ECommerceApp.API.Controllers
             try
             {
                 var order = await _orderService.CreateAsync(createOrderDto);
+                // Server-side Purchase for Meta CAPI (deduplicated with the Pixel via order id).
+                // Fire-and-forget: the service never throws and never blocks checkout.
+                _ = _metaConversions.TrackPurchaseAsync(
+                    order.OrderNumber,
+                    order.TotalAmount,
+                    "OMR",
+                    eventId: order.Id.ToString(),
+                    userEmail: order.User?.Email,
+                    userPhone: order.User?.PhoneNumber);
                 return CreatedAtAction(nameof(GetOrder), new { orderId = order.Id }, Result<OrderDto>.SuccessResult(order));
             }
             catch (Exception ex)

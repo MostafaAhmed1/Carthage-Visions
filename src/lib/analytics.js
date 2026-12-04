@@ -2,6 +2,10 @@
  * Analytics wrapper — GA4 + Meta Pixel ready.
  * No id configured? Events are logged to the console in development only,
  * so nothing breaks and no cookies are written.
+ *
+ * Runtime identifiers come from /api/Analytics/public (merged over the
+ * shop.js fallback in App after cookie consent). Secrets never reach this
+ * module: the CAPI token lives only on the server.
  */
 
 const state = { ready: false }
@@ -49,16 +53,28 @@ export function initAnalytics({ ga4Id, metaPixelId } = {}) {
   }
 }
 
+/** Reset the once-guard (tests only). */
+export function resetAnalyticsForTests() {
+  state.ready = false
+}
+
 /**
  * Track a conversion event.
- * @param {'call_click'|'whatsapp_click'|'quote_builder_open'|'quote_builder_submit'} name
- * @param {object} params  e.g. { page, source, context }
+ * Lead/contact events keep their historical names for GA4; the Meta map below
+ * translates them to standard events. E-commerce events (view_item,
+ * add_to_cart, begin_checkout, purchase) pass through to GA4 untouched and map
+ * to Meta standard events. `eventID` is forwarded as Meta eventID so the
+ * server-side CAPI Purchase (same order id) deduplicates with the Pixel one.
+ *
+ * @param {'call_click'|'whatsapp_click'|'quote_builder_open'|'quote_builder_submit'|'view_item'|'add_to_cart'|'begin_checkout'|'purchase'} name
+ * @param {object} params  e.g. { page, source, context, value, currency, eventID }
  */
 export function track(name, params = {}) {
-  const payload = { ...params, timestamp: Date.now() }
+  const { eventID, ...rest } = params
+  const payload = { ...rest, timestamp: Date.now() }
 
   if (getGtag()) {
-    getGtag()('event', name, payload)
+    getGtag()('event', name, eventID ? { ...payload, event_id: eventID } : payload)
   }
   if (getFbq()) {
     const map = {
@@ -66,8 +82,16 @@ export function track(name, params = {}) {
       whatsapp_click: 'Contact',
       quote_builder_open: 'Lead',
       quote_builder_submit: 'Lead',
+      view_item: 'ViewContent',
+      add_to_cart: 'AddToCart',
+      begin_checkout: 'InitiateCheckout',
+      purchase: 'Purchase',
     }
-    if (map[name]) getFbq()('track', map[name], { content_name: name, ...params })
+    if (map[name]) {
+      const metaParams = { content_name: name, ...rest }
+      if (eventID) getFbq()('track', map[name], metaParams, { eventID })
+      else getFbq()('track', map[name], metaParams)
+    }
   }
 
   if (import.meta.env.DEV) {

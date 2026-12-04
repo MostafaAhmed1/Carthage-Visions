@@ -174,6 +174,7 @@
         new NavigationItem { Key = "products", Title = Lang.T("nav.productsAdmin"), Icon = GetProductsIcon(), IsActive = activeItem == "products" },
         new NavigationItem { Key = "users", Title = Lang.T("nav.users"), Icon = GetCustomersIcon(), IsActive = activeItem == "users" },
         new NavigationItem { Key = "image-cleanup", Title = Lang.T("nav.imageCleanup"), Icon = GetImageCleanupIcon(), IsActive = activeItem == "image-cleanup" },
+        new NavigationItem { Key = "analyticsSettings", Title = Lang.T("nav.analyticsSettings"), Icon = GetAnalyticsIcon(), IsActive = activeItem == "analyticsSettings" },
         new NavigationItem { Key = "profile", Title = Lang.T("nav.profile"), Icon = GetProfileIcon(), IsActive = activeItem == "profile" },
         new NavigationItem { Key = "ownerSettings", Title = Lang.T("nav.ownerSettings"), Icon = GetOwnerSettingsIcon(), IsActive = activeItem == "ownerSettings" },
     };
@@ -188,6 +189,7 @@
     private string GetDirectPaymentsIcon() => "<i class=\"fa-solid fa-money-bill-wave\"></i>";
     private string GetReportsIcon() => "<i class=\"fa-solid fa-chart-line\"></i>";
     private string GetImageCleanupIcon() => "<i class=\"fa-solid fa-images\"></i>";
+    private string GetAnalyticsIcon() => "<i class=\"fa-solid fa-chart-simple\"></i>";
     private string GetOwnerSettingsIcon() => "<i class=\"fa-solid fa-sliders\"></i>";
 
     public class NavigationItem

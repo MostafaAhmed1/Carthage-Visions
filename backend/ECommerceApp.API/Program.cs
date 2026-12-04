@@ -109,6 +109,10 @@ builder.Services.AddScoped<IReportsService, ReportsService>();
 builder.Services.AddScoped<CategorySpecificationTemplateService>();
 // إعدادات الدفع التي يملكها صاحب المتجر (singleton to keep the live cached snapshot)
 builder.Services.AddSingleton<IStorePaymentSettingsService, StorePaymentSettingsService>();
+// إعدادات التحليلات التي يملكها صاحب المتجر (GA4 + Meta Pixel/CAPI — singleton snapshot)
+builder.Services.AddSingleton<IAnalyticsSettingsService, AnalyticsSettingsService>();
+// Conversions API (Meta CAPI) — server-side purchase/lead events, fire-and-forget
+builder.Services.AddHttpClient<IMetaConversionsService, MetaConversionsService>();
 
 builder.Services.AddControllers();
 
@@ -211,6 +215,16 @@ try
 catch (Exception ex)
 {
     app.Logger.LogWarning(ex, "Persisted AmwalPay settings could not be loaded at startup; configuration defaults will be used until they are saved.");
+}
+
+// Warm the cached analytics snapshot (identifiers only on the public path).
+try
+{
+    await app.Services.GetRequiredService<IAnalyticsSettingsService>().InitializeAsync();
+}
+catch (Exception ex)
+{
+    app.Logger.LogWarning(ex, "Persisted analytics settings could not be loaded at startup; analytics stays disabled until saved.");
 }
 
 // Force HTTPS first

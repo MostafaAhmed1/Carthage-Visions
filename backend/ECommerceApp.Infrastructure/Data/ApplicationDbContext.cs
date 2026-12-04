@@ -30,6 +30,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<RefreshToken> RefreshTokens { get; set; }
     public DbSet<Session> Sessions { get; set; }
     public DbSet<StorePaymentSettings> StorePaymentSettings { get; set; }
+    public DbSet<AnalyticsSettings> AnalyticsSettings { get; set; }
     public DbSet<User> Users { get; set; }
     public DbSet<Wishlist> Wishlists { get; set; }
     public DbSet<WishlistItem> WishlistItems { get; set; }

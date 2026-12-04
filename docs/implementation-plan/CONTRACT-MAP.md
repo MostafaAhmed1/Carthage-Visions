@@ -6,6 +6,9 @@
 
 | Method | Route | Auth | Controller |
 |---|---|---|---|
+| GET | `/api/Analytics/public` | no | AnalyticsPublicController |
+| GET | `/api/AnalyticsSettings/owner/analytics` | yes | AnalyticsSettingsController |
+| PUT | `/api/AnalyticsSettings/owner/analytics` | yes | AnalyticsSettingsController |
 | POST | `/api/Auth/register` | no | AuthController |
 | POST | `/api/Auth/login` | no | AuthController |
 | POST | `/api/Auth/refresh-token` | no | AuthController |
@@ -64,6 +67,7 @@
 | GET | `/api/Orders/user/{userId}` | yes | OrdersController |
 | POST | `/api/Orders` | yes | OrdersController |
 | PUT | `/api/Orders/{id}/status` | yes | OrdersController |
+| PUT | `/api/Orders/{id}/payment-status` | yes | OrdersController |
 | PUT | `/api/Orders/{id}/cancel` | yes | OrdersController |
 | POST | `/api/Payments/request` | no | PaymentsController |
 | POST | `/api/Payments/callback` | no | PaymentsController |
@@ -161,6 +165,40 @@
 
 ### AmwalCheckoutSession
 
+
+### AnalyticsSettingsDto
+
+- `Id`: `Guid`
+- `AnalyticsEnabled`: `bool`
+- `Ga4MeasurementId`: `string`
+- `MetaPixelId`: `string`
+- `MetaCapiEnabled`: `bool`
+- `MetaCapiTokenMasked`: `string`
+- `MetaCapiTokenConfigured`: `bool`
+- `MetaTestEventCode`: `string`
+- `GoogleAdsConversionId`: `string`
+- `GoogleAdsDeveloperTokenMasked`: `string`
+- `GoogleAdsDeveloperTokenConfigured`: `bool`
+- `UpdatedAt`: `DateTime?`
+- `UpdatedBy`: `string?`
+
+### UpdateAnalyticsSettingsDto
+
+- `AnalyticsEnabled`: `bool`
+- `Ga4MeasurementId`: `string`
+- `MetaPixelId`: `string`
+- `MetaCapiEnabled`: `bool`
+- `MetaCapiToken`: `string?`
+- `MetaTestEventCode`: `string`
+- `GoogleAdsConversionId`: `string`
+- `GoogleAdsDeveloperToken`: `string?`
+
+### AnalyticsPublicDto
+
+- `AnalyticsEnabled`: `bool`
+- `Ga4MeasurementId`: `string`
+- `MetaPixelId`: `string`
+- `GoogleAdsConversionId`: `string`
 
 ### AuthResponseDto
 

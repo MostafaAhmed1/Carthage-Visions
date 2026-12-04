@@ -11,6 +11,7 @@ import { PageSkeleton, DetailSkeleton } from './components/ui/Skeleton'
 import { QuoteProvider } from './lib/quoteContext'
 import { initAnalytics, pageview } from './lib/analytics'
 import { readConsent, CONSENT_EVENT } from './lib/consent'
+import analyticsApi from './api/analytics'
 import { PAGE_META_EVENT } from './lib/pageMeta'
 import shop from './config/shop'
 import i18n from './i18n'
@@ -146,8 +147,30 @@ export default function App() {
   const [consent, setConsent] = useState(() => readConsent())
 
   // Analytics only ever loads after an explicit "accept" in the banner.
+  // Runtime identifiers come from /api/Analytics/public (owner-editable per
+  // client/activity); shop.js stays as the offline fallback. Secrets never
+  // reach the browser — the CAPI token lives only on the server.
   useEffect(() => {
-    if (consent === 'accepted') initAnalytics(shop.analytics)
+    if (consent !== 'accepted') return
+    let cancelled = false
+    analyticsApi
+      .getPublic()
+      .then((pub) => (pub && typeof pub === 'object' ? pub : {}))
+      .catch(() => ({}))
+      .then((pub) => {
+        if (cancelled) return
+        const enabled = pub.analyticsEnabled ?? pub.AnalyticsEnabled ?? true
+        if (enabled === false) return
+        const ga4Id =
+          pub.ga4MeasurementId ?? pub.Ga4MeasurementId ?? shop.analytics.ga4Id ?? ''
+        const metaPixelId =
+          pub.metaPixelId ?? pub.MetaPixelId ?? shop.analytics.metaPixelId ?? ''
+        if (!ga4Id && !metaPixelId) return
+        initAnalytics({ ga4Id, metaPixelId })
+      })
+    return () => {
+      cancelled = true
+    }
   }, [consent])
 
   useEffect(() => {

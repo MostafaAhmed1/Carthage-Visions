@@ -46,14 +46,27 @@ track('whatsapp_click', { source: 'hero', context: 'a villa', lang: 'ar' })
 track('call_click', { source: 'sticky' })
 track('quote_builder_open', { source: 'header' })
 track('something_unmapped', { source: 'x' })
+track('view_item', { source: 'product_detail', id: 'p1', value: 12.5, currency: 'OMR' })
+track('add_to_cart', { source: 'product_card', id: 'p1', value: 12.5, currency: 'OMR' })
+track('purchase', { source: 'checkout', value: 260, currency: 'OMR', eventID: 'order-1' })
 
-check('gtag received every event', gtagCalls.length === 4)
+check('gtag received every event', gtagCalls.length === 7)
 check('event name is forwarded', gtagCalls[0][1] === 'whatsapp_click')
 check('params are forwarded', gtagCalls[0][2].source === 'hero' && gtagCalls[0][2].lang === 'ar')
 check('timestamp is added', typeof gtagCalls[0][2].timestamp === 'number')
 check('Meta maps whatsapp to Contact', fbqCalls[0][1] === 'Contact')
 check('Meta maps quote to Lead', fbqCalls[2][1] === 'Lead')
-check('unmapped event is not sent to Meta', fbqCalls.length === 3)
+check('unmapped event is not sent to Meta', fbqCalls.filter((c) => c[1] === 'something_unmapped').length === 0)
+check('Meta maps view_item to ViewContent', fbqCalls.some((c) => c[1] === 'ViewContent'))
+check('Meta maps add_to_cart to AddToCart', fbqCalls.some((c) => c[1] === 'AddToCart'))
+check(
+  'purchase forwards eventID for CAPI deduplication',
+  fbqCalls.some((c) => c[1] === 'Purchase' && c[3]?.eventID === 'order-1'),
+)
+check(
+  'gtag purchase carries event_id for CAPI deduplication',
+  gtagCalls.some((c) => c[1] === 'purchase' && c[2]?.event_id === 'order-1'),
+)
 
 // No ids configured: initAnalytics must be a quiet no-op.
 const before = gtagCalls.length
