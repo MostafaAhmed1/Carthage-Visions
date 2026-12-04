@@ -510,3 +510,53 @@ reload وback(persisted) وتبويب ثانٍ ورابط واتساب تُحس�
 - `npm run qa` → `QA_EXIT=0`، مع `keys: 969` بلا مفقود أو فارغ، و`Contracts aligned: 101 backend routes`، ونجاح حراس bidi/green/ownership/regressions/lint/build/smoke AR/EN.
 - `dotnet build backend/ECommerceApp.sln --no-restore -v:minimal` → `Build succeeded, 0 Error(s)` مع 10 تحذيرات NuGet إرشادية فقط؛ `ValidateOwnership` → `0 Warning(s), 0 Error(s)`.
 - أُغلقت الجولة بالالتزام `Localize settings messages and harden cookie sign-out` على `main` ودفعه إلى `origin/main`، وبقي الإنتاج مطابقاً للشجرة المتحقَّق منها.
+
+---
+
+## ملحق تحقق نهائي رابع — الدفع عند الاستلام، ثبات الجلسة، وعنوان `page_view` (2026-12-04)
+
+يوثّق هذا الملحق رحلة E2E كاملة بين متجر React ولوحة Blazor بعد إصلاح تبديل لغة المتجر (`3874977`). المالك البشري لكل ما يلي «مهندس البرمجيات»، وكل التغييرات مُودَعة على `main` ومنشورة على الإنتاج.
+
+### 1. دخول المالك ورسائل التحقق العربية
+
+- على `https://admin-cv.ithbat.cloud/login` وبعد تحويل الواجهة إلى العربية، إرسال النموذج فارغاً عرض `البريد الإلكتروني أو رقم الهاتف مطلوب` و`كلمة المرور مطلوبة`، بلا أي جملة إنجليزية أو مفتاح قاموس خام.
+- دخول المالك `owner@carthage-visions.ithbat.cloud` نجح ووصل إلى `/admin` بـ`role=1`، وبقيت الجلسة `cv_sid` صالحة عبر النطاقين.
+
+### 2. تأكيد الدفع عند الاستلام (COD)
+
+- في `إدارة المدفوعات` ظهر الطلب `#ORD-261202-F74E0AAC` (المعرّف `88d9a3ad-8f3a-4940-7e89-08df50356200`) بمبلغ `260٫000 OMR` وتاريخ `02/12/2026 05:30`، مع زر `تأكيد استلام الدفع`.
+- بعد النقر الحقيقي على الزر، صار صف `Payments` في قاعدة `CarthageVisions` كما يلي: `Status=2`، `ProcessedAt=2026-12-04 13:51:47.6572529`، `TransactionId=COD-ORD-261202-F74E0AAC`.
+- أُعيد تحميل الصفحة فظهرت الحالة `تم الدفع` واختفى زر التأكيد، ما يثبت أن الحالة تُقرأ من الخادم لا من حالة الواجهة المؤقتة.
+
+### 3. إصلاح `PaymentDetails` في قائمة طلبات اللوحة
+
+- كان `AdminOrderPaymentManagement` يعتمد على `PaymentDetails` غير المحمّلة في `GetAllOrdersAsync()`، فبقي زر COD ظاهراً حتى بعد التأكيد.
+- أُضيف `.Include(o => o.PaymentDetails)` في `OrderRepository.cs` وتم التحقق الحيّ بعد النشر: الطلب نفسه ظهر `تم الدفع` فور تحميل القائمة، مع `260٫000 OMR` و`02/12/2026 05:30`.
+- الالتزام `4072a01` (`Load payment details with admin order list`) نُشر عبر `deploy/deploy-vps.ps1` قبل اختبار الواجهة.
+
+### 4. فقدان رمز الدخول عند تغيّر مراجعة الجلسة
+
+- **السبب الجذري:** بعد دخول العميل، كان `fetchSession` يكتشف تغيّر `Revision` (لأن دخول اللوحة استبدل صف `Sessions` المشترك) فيستدعي `clearSession`، فيُمسح `token` الذي أصدره الدخول للتو. عندها تعيد طلبات API `401` ويُلغى صف الجلسة، فيعود المتجر إلى `/auth/login`.
+- **الإصلاح:** `setAuth` في `src/stores/authStore.js` يعيد دمج `token` و`refreshToken` في كاش `cv_auth_session` بعد اكتمال `fetchSession`، و`updateUser` يدمج الحقول بدلاً من استبدال الكائن كاملاً. الالتزام `d3e8b58` (`Preserve login credentials when the shared session revision changes`).
+- **التحقق الحيّ:** بعد دخول المالك في تبويب اللوحة ودخول العميل في تبويب المتجر، بقي العميل على `/account/orders/88d9a3ad-8f3a-4940-7e89-08df50356200` بدلاً من إعادة التوجيه إلى تسجيل الدخول.
+
+### 5. تفاصيل الطلب بعد الإصلاح
+
+- الصفحة عرضت `تم التوصيل` في قائمة الطلبات و`اكتمل الطلب` في مسار الطلب، وحالة الدفع `مكتمل` مع `رقم العملية COD-ORD-261202-F74E0AAC`.
+- المبالغ ظهرت `260 ر.ع.` بأرقام غربية، والتواريخ `02/12/2026، 5:30 ص` و`02/12/2026، 5:46 ص`، من دون خلط لغات أو أرقام هندية.
+- عنوان التوصيل ظهر كاملاً: `شارع القرم، مبنى 12، مسقط، مسقط، عُمان` و`+96890001122`.
+
+### 6. عنوان `page_view` الصحيح أثناء انتقال الصفحات
+
+- **المشكلة الأولى:** كان `RouteChangeTracker` يقرأ `document.title` بعد مؤقت صفري، بينما `AnimatePresence mode="wait"` يُركّب الصفحة الجديدة بعد خروج القديمة، فيُسجَّل عنوان الصفحة السابقة.
+- **المحاولة الثانية:** `MutationObserver` على تغيّر العنوان التقط أول إعلان، وهو عنوان غلاف الحساب `حسابي`، لا عنوان الصفحة.
+- **الحل النهائي:** كل `Seo` يعلن العنوان الذي سيرسمه فعلاً عبر حدث `cv_page_meta`، و`RouteChangeTracker` يستمع له؛ وغلاف `AccountLayout` يمرّر `announce={false}` كي لا ينافس عنوان الصفحة. يوجد احتياطي بعد `1500ms` يقرأ `document.title` إن لم يصل أي إعلان.
+- **الدليل الحيّ** بعد نشر `cf39d60`: حدث `page_view` وصل إلى `gtag` الوهمي بالحمولة الدقيقة `{ language: "ar", page_path: "/account/orders", page_title: "طلباتي | قرطاج فيجن" }`، وطابق `document.title` بعد الانتقال. الموافقة التحليلية كانت `cv.consent=accepted`.
+- لا تُحقن أي وسوم خارجية فعلاً لأن `shop.analytics.ga4Id` و`metaPixelId` فارغان؛ الاختبار استخدم `gtag` وهمياً للتحقق من الحمولة فقط.
+
+### 7. البوابات والنشر
+
+- `npm run qa` → نجح: `keys: 969` بلا مفقود أو فارغ، `Contracts aligned: 101 backend routes`، وكل حراس links/analytics/seo/backend-source/contracts/bidi/green/ownership/regressions/lint/build/smoke AR/EN ناجحة.
+- `dotnet build backend/ECommerceApp.sln --no-restore -v:minimal` → `Build succeeded, 0 Error(s)` مع تحذيرات NuGet/Nullability القائمة فقط؛ `dotnet build backend/ECommerceApp.sln /t:ValidateOwnership --no-restore -v:minimal` → `0 Warning(s), 0 Error(s)` و`Ownership guard passed`.
+- الالتزامات `d3e8b58` و`b596c60` و`cf39d60` دُفعت إلى `origin/main`، ونُشرت الأخيرة عبر `deploy/deploy-vps.ps1` مع `DEPLOY_COMPLETE`، والإنتاج مطابق للشجرة المتحقَّق منها.
+- **حدّ تصميمي متبقٍّ:** لا يمكن امتلاك هويتين مختلفتين (مالك وعميل) في المتصفح نفسه لأن `cv_sid` واحد على `.ithbat.cloud` وصف `Sessions` واحد. التبديل بينهما تغيير هوية مقصود، وقد أُصلح فقط ألا يُسقط الرمز الجديد. أي اختبار متزامن لهويتين يحتاج سياقي متصفح منفصلين.
