@@ -11,6 +11,7 @@ import { PageSkeleton, DetailSkeleton } from './components/ui/Skeleton'
 import { QuoteProvider } from './lib/quoteContext'
 import { initAnalytics, pageview } from './lib/analytics'
 import { readConsent, CONSENT_EVENT } from './lib/consent'
+import { PAGE_META_EVENT } from './lib/pageMeta'
 import shop from './config/shop'
 import i18n from './i18n'
 
@@ -86,12 +87,34 @@ function RouteChangeTracker() {
   const { i18n } = useTranslation()
 
   useEffect(() => {
-    // Helmet applies the new title in a child effect; defer one tick so the
-    // page_view carries this page's title, not the previous page's.
-    const id = window.setTimeout(() => {
-      pageview(location.pathname, document.title, i18n.language)
-    }, 0)
-    return () => window.clearTimeout(id)
+    // AnimatePresence mode="wait" mounts the new page after the old one exits,
+    // so document.title is still the previous page's for a while. Seo announces
+    // the title it is about to apply; fall back to the live title only if no
+    // page announced one.
+    const path = location.pathname
+    const lang = i18n.language
+    let done = false
+    let fallback
+
+    const fire = (title) => {
+      if (done) return
+      done = true
+      window.removeEventListener(PAGE_META_EVENT, onPageMeta)
+      window.clearTimeout(fallback)
+      pageview(path, title || document.title, lang)
+    }
+
+    const onPageMeta = (event) => {
+      if (event.detail?.title) fire(event.detail.title)
+    }
+
+    window.addEventListener(PAGE_META_EVENT, onPageMeta)
+    fallback = window.setTimeout(() => fire(document.title), 1500)
+
+    return () => {
+      window.removeEventListener(PAGE_META_EVENT, onPageMeta)
+      window.clearTimeout(fallback)
+    }
   }, [location.pathname, i18n.language])
 
   return null

@@ -1,7 +1,9 @@
+import { useEffect } from 'react'
 import * as helmetAsync from 'react-helmet-async'
 import { useTranslation } from 'react-i18next'
 import shop, { isPlaceholder } from '../../config/shop'
 import media from '../../config/media'
+import { announcePageMeta } from '../../lib/pageMeta'
 
 // react-helmet-async exposes named exports in the browser build but only a
 // default object under Node's CJS interop (used by the SSR smoke harness).
@@ -37,6 +39,12 @@ export default function Seo({
     return `${site}${value.startsWith('/') ? value : `/${value}`}`
   }
   const image = withSite(imageOverride) || withSite(media.og.src)
+
+  // Announce the exact title this page renders so page_view never reports the
+  // previous page's title during the exit/mount transition.
+  useEffect(() => {
+    announcePageMeta({ title: fullTitle, path: cleanPath, lang })
+  }, [fullTitle, cleanPath, lang])
 
   const DAY_NAMES = {
     sun: 'Sunday',
