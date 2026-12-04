@@ -1,4 +1,5 @@
 import shop from '../config/shop'
+import { NUMBERING_SYSTEM } from './format'
 
 const digitsOf = (value) => String(value || '').replace(/[^\d]/g, '')
 
@@ -6,6 +7,7 @@ const digitsOf = (value) => String(value || '').replace(/[^\d]/g, '')
 const money = (value, lang) => {
   if (value === null || value === undefined || value === '' || Number.isNaN(Number(value))) return ''
   const formatted = new Intl.NumberFormat(lang === 'ar' ? 'ar-OM' : 'en-OM', {
+    numberingSystem: NUMBERING_SYSTEM,
     maximumFractionDigits: 3,
   }).format(Number(value))
   return lang === 'ar' ? `${formatted} ر.ع.` : `${formatted} OMR`

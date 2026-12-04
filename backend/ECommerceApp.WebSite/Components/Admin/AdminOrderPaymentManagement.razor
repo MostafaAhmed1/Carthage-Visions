@@ -15,6 +15,13 @@
         </button>
     </div>
 
+    @if (!string.IsNullOrWhiteSpace(actionMessage))
+    {
+        <div class="@(actionFailed ? "mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300" : "mb-4 rounded-lg border border-brass-deep/30 bg-brass-deep/10 p-3 text-sm text-brass-deep")" role="status">
+            @Lang.Display(actionMessage)
+        </div>
+    }
+
     @if (isLoading)
     {
         <div class="flex justify-center items-center h-32">
@@ -57,6 +64,7 @@
                         <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("حالة الدفع")</th>
                         <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("طريقة الدفع")</th>
                         <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("التاريخ")</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">@Lang.T("الإجراءات")</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
@@ -92,6 +100,20 @@
                                 <br>
                                 <span class="text-xs">@order.CreatedAt.ToString("HH:mm")</span>
                             </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                @if (order.PaymentMethod == PaymentMethod.CashOnDelivery && order.PaymentStatus != PaymentStatus.Completed)
+                                {
+                                    <button @onclick="() => MarkCashCollected(order)"
+                                            class="rounded-md border border-brass-deep px-3 py-1.5 text-sm font-medium text-brass-deep transition hover:bg-brass-deep/10 disabled:cursor-not-allowed disabled:opacity-60"
+                                            disabled="@isUpdatingPayment">
+                                        @Lang.T("تأكيد استلام الدفع")
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="text-gray-400 dark:text-gray-500">—</span>
+                                }
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -111,6 +133,9 @@
     private List<OrderDto>? orders;
     private List<OrderDto>? filteredOrders;
     private bool isLoading = true;
+    private bool isUpdatingPayment;
+    private bool actionFailed;
+    private string? actionMessage;
     private string? selectedPaymentStatus;
     private string? selectedOrderStatus;
 
@@ -140,6 +165,40 @@
         finally
         {
             isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task MarkCashCollected(OrderDto order)
+    {
+        isUpdatingPayment = true;
+        actionFailed = false;
+        actionMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            var result = await OrderService.UpdatePaymentStatusAsync(order.Id, PaymentStatus.Completed);
+            if (result.Success)
+            {
+                actionMessage = "تم تحديث حالة الدفع بنجاح";
+                await LoadOrders();
+            }
+            else
+            {
+                actionFailed = true;
+                actionMessage = result.Message ?? "تعذر تحديث حالة الدفع";
+            }
+        }
+        catch (Exception ex)
+        {
+            actionFailed = true;
+            actionMessage = "تعذر تحديث حالة الدفع";
+            Console.WriteLine($"Error updating payment status: {ex.Message}");
+        }
+        finally
+        {
+            isUpdatingPayment = false;
             StateHasChanged();
         }
     }

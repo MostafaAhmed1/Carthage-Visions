@@ -30,6 +30,7 @@ async function load(entry) {
 
 const { buildWhatsAppLink, buildTelLink, plainPhone } = await load('src/lib/whatsapp.js')
 const { paths } = await load('src/lib/paths.js')
+const { NUMBERING_SYSTEM } = await load('src/lib/format.js')
 const en = (await load('src/i18n/locales/en.js')).default
 const ar = (await load('src/i18n/locales/ar.js')).default
 const appSource = readFileSync('src/App.jsx', 'utf8')
@@ -162,7 +163,7 @@ for (const lang of ['ar', 'en']) {
     `[${lang}] structured product payload carries model, price, category and canonical URL`,
     productLabels.every((label) => productText.includes(label)) &&
       productText.includes(canonical) &&
-      productText.includes(new Intl.NumberFormat(lang === 'ar' ? 'ar-OM' : 'en-OM', { maximumFractionDigits: 3 }).format(productPrice)),
+      productText.includes(new Intl.NumberFormat(lang === 'ar' ? 'ar-OM' : 'en-OM', { numberingSystem: NUMBERING_SYSTEM, maximumFractionDigits: 3 }).format(productPrice)),
   )
 
   const cartText = decoded(
@@ -182,7 +183,7 @@ for (const lang of ['ar', 'en']) {
     `[${lang}] structured cart payload carries exact quantities and total`,
     cartText.includes(lang === 'ar' ? '• Dome (عدد 4)' : '• Dome (x4)') &&
       cartText.includes(lang === 'ar' ? '• Recorder (عدد 1)' : '• Recorder (x1)') &&
-      cartText.includes(new Intl.NumberFormat(lang === 'ar' ? 'ar-OM' : 'en-OM', { maximumFractionDigits: 3 }).format(cartTotal)),
+      cartText.includes(new Intl.NumberFormat(lang === 'ar' ? 'ar-OM' : 'en-OM', { numberingSystem: NUMBERING_SYSTEM, maximumFractionDigits: 3 }).format(cartTotal)),
   )
 
   const rawOverride = decoded(

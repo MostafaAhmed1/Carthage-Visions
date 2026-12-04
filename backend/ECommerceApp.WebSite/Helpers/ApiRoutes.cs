@@ -85,6 +85,7 @@
             public static string CreateOrder => $"{BaseUrl}api/orders";
             public static string GetAllOrders => $"{BaseUrl}api/orders";
             public static string UpdateOrderStatus => $"{BaseUrl}api/orders/{{id}}/status";
+            public static string UpdatePaymentStatus => $"{BaseUrl}api/orders/{{id}}/payment-status";
             public static string CancelOrder => $"{BaseUrl}api/orders/{{id}}/cancel";
         }
 

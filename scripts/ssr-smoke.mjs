@@ -41,6 +41,7 @@ const load = (path) => vite.ssrLoadModule(path)
 
 const i18n = (await load('/src/i18n/index.js')).default
 const { buildWhatsAppLink } = await load('/src/lib/whatsapp.js')
+const { NUMBERING_SYSTEM } = await load('/src/lib/format.js')
 const { QuoteProvider } = await load('/src/lib/quoteContext.jsx')
 const Layout = (await load('/src/components/layout/Layout.jsx')).default
 
@@ -363,7 +364,7 @@ for (const lang of languages) {
   // The detail page needs live product data, so assert the WhatsApp prefill
   // deterministically instead of depending on an unavailable backend.
   const decoded = (link) => decodeURIComponent(link.split('?text=')[1] || '')
-  const fmt = (value) => new Intl.NumberFormat(lang === 'ar' ? 'ar-OM' : 'en-OM').format(value)
+  const fmt = (value) => new Intl.NumberFormat(lang === 'ar' ? 'ar-OM' : 'en-OM', { numberingSystem: NUMBERING_SYSTEM }).format(value)
   const productUrl = 'https://example.test/products/cctv/dome-indoor-4mp'
 
   const waLink = buildWhatsAppLink({ rawText: productUrl, lang, page: 'smoke' })

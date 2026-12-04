@@ -96,6 +96,23 @@ namespace ECommerceApp.API.Controllers
             }
         }
 
+        [HttpPut("{id}/payment-status")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<Result<OrderDto>>> UpdatePaymentStatus(Guid id, [FromQuery] PaymentStatus status)
+        {
+            try
+            {
+                var order = await _orderService.UpdatePaymentStatusAsync(id, status);
+                if (order == null)
+                    return NotFound(Result<OrderDto>.FailureResult("Order not found"));
+                return Ok(Result<OrderDto>.SuccessResult(order));
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(Result<OrderDto>.FailureResult($"Error updating payment status: {ex.Message}"));
+            }
+        }
+
         [HttpPut("{id}/cancel")]
         public async Task<ActionResult<Result<bool>>> CancelOrder(Guid id)
         {

@@ -16,6 +16,7 @@ import { newIdempotencyKey } from '../../api/client'
 import { formatPrice } from '../../utils/currency'
 import { isDirectTransfer, isAmwalPay, paymentMethodName, paymentStatusName } from '../../utils/orderEnums'
 import { paths } from '../../lib/paths'
+import { NUMBERING_SYSTEM } from '../../lib/format'
 import shop from '../../config/shop'
 
 export default function OrderDetail() {
@@ -87,6 +88,7 @@ export default function OrderDetail() {
     ? new Intl.DateTimeFormat(lang === 'ar' ? 'ar-OM' : 'en-OM', {
         dateStyle: 'medium',
         timeStyle: 'short',
+        numberingSystem: NUMBERING_SYSTEM,
       }).format(new Date(order.createdAt))
     : ''
 
@@ -205,11 +207,11 @@ export default function OrderDetail() {
                         <p className="font-medium text-ink">{t('orders.paymentInfo.proofImage')}: {proofStatus}</p>
                         {proofImage && <ApiImage src={proofImage} alt="" className="h-32 w-full rounded-lg" />}
                         <p dir="ltr" className="text-ink/55">
-                          {t('orders.paymentInfo.submittedAt')}: {new Date(proof.submittedAt).toLocaleString(lang === 'ar' ? 'ar-OM' : 'en-OM')}
+                          {t('orders.paymentInfo.submittedAt')}: {new Date(proof.submittedAt).toLocaleString(lang === 'ar' ? 'ar-OM' : 'en-OM', { numberingSystem: NUMBERING_SYSTEM })}
                         </p>
                         {proof.verifiedAt && (
                           <p dir="ltr" className="text-ink/55">
-                            {t('orders.paymentInfo.verifiedAt')}: {new Date(proof.verifiedAt).toLocaleString(lang === 'ar' ? 'ar-OM' : 'en-OM')}
+                            {t('orders.paymentInfo.verifiedAt')}: {new Date(proof.verifiedAt).toLocaleString(lang === 'ar' ? 'ar-OM' : 'en-OM', { numberingSystem: NUMBERING_SYSTEM })}
                           </p>
                         )}
                         {proof.adminNotes && (

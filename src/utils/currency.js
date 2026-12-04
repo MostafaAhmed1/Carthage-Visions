@@ -1,4 +1,4 @@
-import { localizeDigits } from '../lib/format.js'
+import { localizeDigits, NUMBERING_SYSTEM } from '../lib/format.js'
 
 const DEFAULT_CURRENCY = import.meta.env.VITE_CURRENCY || 'OMR'
 
@@ -13,6 +13,7 @@ export function formatPrice(amount, lang = 'ar', currency = DEFAULT_CURRENCY) {
 
   const numeric = Number(amount)
   const formattedNumber = new Intl.NumberFormat(lang === 'ar' ? 'ar-OM' : 'en-OM', {
+    numberingSystem: NUMBERING_SYSTEM,
     minimumFractionDigits: 0,
     maximumFractionDigits: 3,
   }).format(numeric)

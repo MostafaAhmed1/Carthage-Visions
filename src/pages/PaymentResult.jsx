@@ -8,6 +8,7 @@ import Button from '../components/ui/Button'
 import ActionReceipt from '../components/cta/ActionReceipt'
 import { verifyPayment } from '../api/payments'
 import { formatPrice } from '../utils/currency'
+import { NUMBERING_SYSTEM } from '../lib/format'
 import { paths } from '../lib/paths'
 import shop from '../config/shop'
 
@@ -90,6 +91,7 @@ export default function PaymentResult() {
     ? new Intl.DateTimeFormat(lang === 'ar' ? 'ar-OM' : 'en-OM', {
         dateStyle: 'medium',
         timeStyle: 'short',
+        numberingSystem: NUMBERING_SYSTEM,
       }).format(new Date(payment.processedAt))
     : ''
 

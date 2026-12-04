@@ -11,6 +11,7 @@ namespace ECommerceApp.Application.Interfaces
         Task<IEnumerable<OrderDto>> GetUserOrdersAsync(Guid userId);
         Task<OrderDto> CreateAsync(CreateOrderDto createOrderDto);
         Task<OrderDto> UpdateStatusAsync(Guid id, OrderStatus status);
+        Task<OrderDto> UpdatePaymentStatusAsync(Guid id, PaymentStatus status);
         Task<bool> CancelOrderAsync(Guid id);
     }
 }

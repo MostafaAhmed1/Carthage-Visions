@@ -258,6 +258,42 @@ namespace ECommerceApp.Application.Services
             return MapToDto(order);
         }
 
+        public async Task<OrderDto> UpdatePaymentStatusAsync(Guid id, PaymentStatus status)
+        {
+            var order = await _unitOfWork.Orders.GetOrderWithItemsAsync(id);
+            if (order == null) return null;
+
+            var amount = order.Items?.Sum(item => item.Quantity * item.UnitPrice) ?? 0;
+            var payment = order.PaymentDetails;
+
+            if (payment == null)
+            {
+                payment = new Payment
+                {
+                    OrderId = order.Id,
+                    TransactionId = $"COD-{order.OrderNumber}",
+                    Amount = amount,
+                    Status = status,
+                    Method = order.PaymentMethod ?? PaymentMethod.CashOnDelivery,
+                    Currency = "OMR",
+                    ProcessedAt = status == PaymentStatus.Completed ? DateTime.UtcNow : null
+                };
+                await _unitOfWork.Payments.AddAsync(payment);
+                order.PaymentDetails = payment;
+            }
+            else
+            {
+                payment.Status = status;
+                if (status == PaymentStatus.Completed)
+                {
+                    payment.ProcessedAt ??= DateTime.UtcNow;
+                }
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+            return MapToDto(order);
+        }
+
         public async Task<bool> CancelOrderAsync(Guid id)
         {
             var order = await _unitOfWork.Orders.GetOrderWithItemsAsync(id);

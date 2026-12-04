@@ -132,6 +132,31 @@ public class OrderClientService : BaseClientService, IOrderClientService
         }
     }
 
+    public async Task<Result<OrderDto>> UpdatePaymentStatusAsync(Guid orderId, PaymentStatus status)
+    {
+        try
+        {
+            var response = await _httpClient.PutAsync(
+                ApiRoutes.Orders.UpdatePaymentStatus.Replace("{id}", orderId.ToString()) + $"?status={status}",
+                null);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorText = await response.Content.ReadAsStringAsync();
+                return Result<OrderDto>.FailureResult($"Failed to update payment status: {errorText}");
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            var result = JsonSerializer.Deserialize<Result<OrderDto>>(content, _jsonOptions);
+
+            return result ?? Result<OrderDto>.FailureResult("Failed to deserialize response.");
+        }
+        catch (Exception ex)
+        {
+            return Result<OrderDto>.FailureResult($"Error updating payment status: {ex.Message}");
+        }
+    }
+
     public async Task<Result<bool>> CancelOrderAsync(Guid orderId)
     {
         try

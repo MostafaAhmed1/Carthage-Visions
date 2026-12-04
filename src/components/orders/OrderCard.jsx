@@ -12,6 +12,7 @@ import {
   paymentStatusName,
 } from '../../utils/orderEnums'
 import { paths } from '../../lib/paths'
+import { NUMBERING_SYSTEM } from '../../lib/format'
 
 const BADGE_CLASSES = {
   Pending: 'border-brass/40 bg-brass/10 text-brass-deep',
@@ -33,7 +34,10 @@ export default function OrderCard({ order, onCancel }) {
   const badgeClass = BADGE_CLASSES[status] || 'border-ink/15 bg-ink/5 text-ink/65'
   const items = order.orderItems || []
   const placedAt = order.createdAt
-    ? new Intl.DateTimeFormat(lang === 'ar' ? 'ar-OM' : 'en-OM', { dateStyle: 'medium' }).format(
+    ? new Intl.DateTimeFormat(lang === 'ar' ? 'ar-OM' : 'en-OM', {
+        dateStyle: 'medium',
+        numberingSystem: NUMBERING_SYSTEM,
+      }).format(
         new Date(order.createdAt)
       )
     : ''

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { orderStatusName } from '../../utils/orderEnums'
+import { NUMBERING_SYSTEM } from '../../lib/format'
 
 const STEP_KEYS = ['placed', 'confirmed', 'shipped', 'completed']
 
@@ -23,6 +24,7 @@ export default function OrderTimeline({ order }) {
       ? new Intl.DateTimeFormat(lang === 'ar' ? 'ar-OM' : 'en-OM', {
           dateStyle: 'medium',
           timeStyle: 'short',
+          numberingSystem: NUMBERING_SYSTEM,
         }).format(new Date(value))
       : ''
 

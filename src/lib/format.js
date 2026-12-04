@@ -8,6 +8,9 @@ import shop from '../config/shop'
  */
 export const NUMERALS = shop.formatting?.numerals ?? 'western'
 
+/** BCP-47 numbering system shared by every Intl formatter. */
+export const NUMBERING_SYSTEM = NUMERALS === 'arabic-indic' ? 'arab' : 'latn'
+
 const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩']
 
 /** 42 → '٤٢' when Arabic-Indic is configured, otherwise '42'. */
