@@ -104,6 +104,9 @@ docker exec -i "$DB_CONTAINER" sh -c '/opt/mssql-tools18/bin/sqlcmd -S localhost
 # Owner notification settings are additive and safe to reapply.
 docker exec -i "$DB_CONTAINER" sh -c '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C -i /dev/stdin' < "$REMOTE_DIR/deploy/store-settings-email-up.sql"
 
+# Owner analytics settings (GA4 + Meta Pixel/CAPI) are additive and safe to reapply.
+docker exec -i "$DB_CONTAINER" sh -c '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C -i /dev/stdin' < "$REMOTE_DIR/deploy/analytics-settings-up.sql"
+
 docker compose --env-file .env.production -f deploy/docker-compose.hostinger.yml up -d --build
 docker compose --env-file .env.production -f deploy/docker-compose.hostinger.yml ps
 EDGE_HTTP_PORT=8088
@@ -133,7 +136,10 @@ $scriptFile = Join-Path $tmp 'deploy.sh'
 [System.IO.File]::WriteAllText($scriptFile, $remote, (New-Object System.Text.UTF8Encoding($false)))
 scp -i $SshKey -o StrictHostKeyChecking=accept-new $scriptFile "${VmHost}:/tmp/cv-deploy.sh"
 if ($LASTEXITCODE -ne 0) { throw "Remote script upload failed with exit code $LASTEXITCODE" }
-ssh -i $SshKey -o StrictHostKeyChecking=accept-new $VmHost "bash /tmp/cv-deploy.sh"
+# Capture ssh stderr into the output stream: docker progress lines arrive on
+# stderr and must not terminate this script under $ErrorActionPreference=Stop.
+$sshOut = ssh -i $SshKey -o StrictHostKeyChecking=accept-new $VmHost "bash /tmp/cv-deploy.sh" 2>&1
+$sshOut | ForEach-Object { Write-Output "$_" }
 if ($LASTEXITCODE -ne 0) { throw "Remote deployment failed with exit code $LASTEXITCODE" }
 
 Remove-Item -LiteralPath $src, $envFile, $scriptFile -Force -ErrorAction SilentlyContinue
