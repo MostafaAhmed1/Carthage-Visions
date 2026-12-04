@@ -4,10 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using ECommerceApp.Application.Interfaces;
 using Microsoft.Extensions.Configuration;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 
 namespace ECommerceApp.Infrastructure.Services
 {
@@ -37,22 +34,28 @@ namespace ECommerceApp.Infrastructure.Services
             // Decode before writing: reject blank/transparent files and use the
             // detected format for the stored extension so the MIME type matches
             // the bytes the browser actually receives.
-            using var input = new MemoryStream(fileContent);
-            IImageFormat? format = await Image.DetectFormatAsync(input);
-            if (format == null)
+            using var codec = SKCodec.Create(new MemoryStream(fileContent, writable: false));
+            if (codec == null)
             {
                 throw new ApplicationException("Unsupported image format.");
             }
 
-            input.Position = 0;
-            using var image = await Image.LoadAsync<Rgba32>(input);
+            var format = codec.EncodedFormat;
+            using var image = SKBitmap.Decode(fileContent);
+            if (image == null || image.Width == 0 || image.Height == 0)
+            {
+                throw new ApplicationException("Unsupported image format.");
+            }
+
             if (image.Width < 64 || image.Height < 64)
             {
                 throw new ApplicationException("Image is too small to display as a product photo.");
             }
 
-            using var sample = image.Clone(x => x.Resize(64, 64));
-            if (!HasVisiblePixels(sample))
+            using var sample = image.Resize(
+                new SKImageInfo(64, 64),
+                new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
+            if (sample == null || !HasVisiblePixels(sample))
             {
                 throw new ApplicationException("Image has no visible pixels.");
             }
@@ -87,29 +90,28 @@ namespace ECommerceApp.Infrastructure.Services
             }
         }
 
-        private static bool HasVisiblePixels(Image<Rgba32> image)
+        private static bool HasVisiblePixels(SKBitmap image)
         {
             for (var y = 0; y < image.Height; y++)
             {
                 for (var x = 0; x < image.Width; x++)
                 {
-                    if (image[x, y].A > 16) return true;
+                    if (image.GetPixel(x, y).Alpha > 16) return true;
                 }
             }
 
             return false;
         }
 
-        private static string NormalizeExtension(IImageFormat format)
+        private static string NormalizeExtension(SKEncodedImageFormat format)
         {
-            var extension = format.FileExtensions?.FirstOrDefault()?.ToLowerInvariant();
-            return extension switch
+            return format switch
             {
-                "jpg" or "jpeg" => "jpg",
-                "png" => "png",
-                "gif" => "gif",
-                "webp" => "webp",
-                "bmp" => "bmp",
+                SKEncodedImageFormat.Jpeg => "jpg",
+                SKEncodedImageFormat.Png => "png",
+                SKEncodedImageFormat.Gif => "gif",
+                SKEncodedImageFormat.Webp => "webp",
+                SKEncodedImageFormat.Bmp => "bmp",
                 _ => throw new ApplicationException("Unsupported image format.")
             };
         }

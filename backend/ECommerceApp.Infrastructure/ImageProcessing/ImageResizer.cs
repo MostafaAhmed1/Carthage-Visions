@@ -1,10 +1,6 @@
 ﻿using ECommerceApp.Infrastructure.ImageProcessing.Interfaces;
 using Microsoft.Extensions.Configuration;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Formats.Webp;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 
 namespace ECommerceApp.Infrastructure.ImageProcessing
 {
@@ -24,55 +20,94 @@ namespace ECommerceApp.Infrastructure.ImageProcessing
             _outputFormat = section.GetValue<string>("OutputFormat") ?? "WebP";
         }
 
-        public async Task<byte[]> ResizeImageAsync(Stream inputImage, int width, int height)
+        public Task<byte[]> ResizeImageAsync(Stream inputImage, int width, int height)
         {
-            using var image = await Image.LoadAsync(inputImage);
-            image.Mutate(x => x.Resize(width, height));
+            if (inputImage == null) throw new ArgumentNullException(nameof(inputImage));
+            if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
+            if (height <= 0) throw new ArgumentOutOfRangeException(nameof(height));
 
-            using var output = new MemoryStream();
-            await SaveWithFormatAsync(image, output);
-            return output.ToArray();
+            return Task.Run(() => ResizeAndEncode(inputImage, width, height));
         }
 
-        public async Task<byte[]> ResizeImageAsync(Stream inputImage)
+        public Task<byte[]> ResizeImageAsync(Stream inputImage)
         {
-            IImageFormat format = await Image.DetectFormatAsync(inputImage);
-            inputImage.Position = 0;
-
-            using var image = await Image.LoadAsync(inputImage);
-
-            var ratioX = (double)_maxWidth / image.Width;
-            var ratioY = (double)_maxHeight / image.Height;
-            var ratio = Math.Min(ratioX, ratioY);
-
-            var newWidth = (int)(image.Width * ratio);
-            var newHeight = (int)(image.Height * ratio);
-
-            image.Mutate(x => x.Resize(newWidth, newHeight));
-
-            using var outputStream = new MemoryStream();
-            await SaveWithFormatAsync(image, outputStream);
-            return outputStream.ToArray();
+            if (inputImage == null) throw new ArgumentNullException(nameof(inputImage));
+            return Task.Run(() => ResizeAndEncode(inputImage, null, null));
         }
 
-        private async Task SaveWithFormatAsync(Image image, Stream stream)
+        private byte[] ResizeAndEncode(Stream inputImage, int? width, int? height)
         {
-            if (_outputFormat.Equals("WebP", StringComparison.OrdinalIgnoreCase))
+            if (inputImage.CanSeek)
             {
-                var webpEncoder = new WebpEncoder
-                {
-                    Quality = _quality
-                };
-                await image.SaveAsWebpAsync(stream, webpEncoder);
+                inputImage.Position = 0;
+            }
+
+            using var source = SKBitmap.Decode(inputImage)
+                ?? throw new ApplicationException("Unsupported image format.");
+            if (source.Width == 0 || source.Height == 0)
+            {
+                throw new ApplicationException("Unsupported image format.");
+            }
+
+            int targetWidth;
+            int targetHeight;
+            if (width.HasValue && height.HasValue)
+            {
+                targetWidth = width.Value;
+                targetHeight = height.Value;
             }
             else
             {
-                var jpegEncoder = new JpegEncoder
-                {
-                    Quality = _quality
-                };
-                await image.SaveAsJpegAsync(stream, jpegEncoder);
+                var ratioX = (double)_maxWidth / source.Width;
+                var ratioY = (double)_maxHeight / source.Height;
+                var ratio = Math.Min(ratioX, ratioY);
+
+                targetWidth = Math.Max(1, (int)(source.Width * ratio));
+                targetHeight = Math.Max(1, (int)(source.Height * ratio));
             }
+
+            if (targetWidth == source.Width && targetHeight == source.Height)
+            {
+                return Encode(source);
+            }
+
+            using var resized = source.Resize(
+                new SKImageInfo(targetWidth, targetHeight),
+                new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None))
+                ?? throw new ApplicationException("Image resize failed.");
+
+            return Encode(resized);
+        }
+
+        private byte[] Encode(SKBitmap bitmap)
+        {
+            var isWebp = _outputFormat.Equals("WebP", StringComparison.OrdinalIgnoreCase);
+            if (!isWebp && bitmap.AlphaType != SKAlphaType.Opaque)
+            {
+                // JPEG has no alpha channel; flatten transparent photos onto
+                // white instead of the black background raw conversion produces.
+                using var flattened = new SKBitmap(bitmap.Width, bitmap.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
+                using (var canvas = new SKCanvas(flattened))
+                {
+                    canvas.Clear(SKColors.White);
+                    canvas.DrawBitmap(bitmap, 0, 0);
+                    canvas.Flush();
+                }
+
+                return EncodeBitmap(flattened, SKEncodedImageFormat.Jpeg);
+            }
+
+            return EncodeBitmap(bitmap, isWebp ? SKEncodedImageFormat.Webp : SKEncodedImageFormat.Jpeg);
+        }
+
+        private byte[] EncodeBitmap(SKBitmap bitmap, SKEncodedImageFormat format)
+        {
+            using var image = SKImage.FromBitmap(bitmap);
+            using var data = image.Encode(format, _quality)
+                ?? throw new ApplicationException("Image encoding failed.");
+            using var output = new MemoryStream();
+            data.SaveTo(output);
+            return output.ToArray();
         }
     }
 }
