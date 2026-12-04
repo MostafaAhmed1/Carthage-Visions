@@ -136,11 +136,15 @@ $scriptFile = Join-Path $tmp 'deploy.sh'
 [System.IO.File]::WriteAllText($scriptFile, $remote, (New-Object System.Text.UTF8Encoding($false)))
 scp -i $SshKey -o StrictHostKeyChecking=accept-new $scriptFile "${VmHost}:/tmp/cv-deploy.sh"
 if ($LASTEXITCODE -ne 0) { throw "Remote script upload failed with exit code $LASTEXITCODE" }
-# Capture ssh stderr into the output stream: docker progress lines arrive on
-# stderr and must not terminate this script under $ErrorActionPreference=Stop.
-$sshOut = ssh -i $SshKey -o StrictHostKeyChecking=accept-new $VmHost "bash /tmp/cv-deploy.sh" 2>&1
-$sshOut | ForEach-Object { Write-Output "$_" }
-if ($LASTEXITCODE -ne 0) { throw "Remote deployment failed with exit code $LASTEXITCODE" }
+# ssh/docker write progress to stderr; with $ErrorActionPreference=Stop even a
+# merged ErrorRecord would terminate this script. Redirect stderr to a file so
+# only the real exit code decides success, then replay the log.
+$stderrFile = Join-Path $tmp 'deploy-remote-stderr.log'
+if (Test-Path $stderrFile) { Remove-Item -LiteralPath $stderrFile -Force }
+ssh -i $SshKey -o StrictHostKeyChecking=accept-new $VmHost "bash /tmp/cv-deploy.sh" 2> $stderrFile
+$sshExit = $LASTEXITCODE
+if (Test-Path $stderrFile) { Get-Content -LiteralPath $stderrFile | ForEach-Object { Write-Output "$_" } }
+if ($sshExit -ne 0) { throw "Remote deployment failed with exit code $sshExit" }
 
 Remove-Item -LiteralPath $src, $envFile, $scriptFile -Force -ErrorAction SilentlyContinue
 Write-Output 'DEPLOY_COMPLETE'
