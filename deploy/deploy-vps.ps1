@@ -10,6 +10,36 @@ $src = Join-Path $tmp 'carthage-visions-src.tgz'
 $envFile = Join-Path $tmp '.env.production'
 $remoteDir = '/var/www/carthage-visions'
 
+function Invoke-Remote {
+  param([string[]]$SshArgs)
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    $out = & ssh @SshArgs 2>&1 | ForEach-Object { "$_" }
+    $code = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $prev
+  }
+  # Write-Host keeps the log on the console without polluting this
+  # function's output stream, so `return $code` stays a plain number.
+  $out | ForEach-Object { Write-Host "$_" }
+  return $code
+}
+
+function Invoke-Scp {
+  param([string[]]$ScpArgs)
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    $out = & scp @ScpArgs 2>&1 | ForEach-Object { "$_" }
+    $code = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $prev
+  }
+  $out | ForEach-Object { Write-Host "$_" }
+  return $code
+}
+
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 
 # Build a source archive from the working tree, excluding all local secrets and build output.
@@ -50,13 +80,13 @@ foreach ($k in ($values.Keys | Sort-Object)) {
 }
 [System.IO.File]::WriteAllText($envFile, ($lines -join "`n") + "`n", (New-Object System.Text.UTF8Encoding($false)))
 
-ssh -i $SshKey -o StrictHostKeyChecking=accept-new $VmHost "mkdir -p ${remoteDir}/deploy"
-if ($LASTEXITCODE -ne 0) { throw "Remote directory creation failed with exit code $LASTEXITCODE" }
+$sshCode = Invoke-Remote @('-i', $SshKey, '-o', 'StrictHostKeyChecking=accept-new', $VmHost, "mkdir -p ${remoteDir}/deploy")
+if ($sshCode -ne 0) { throw "Remote directory creation failed with exit code $sshCode" }
 
-scp -i $SshKey -o StrictHostKeyChecking=accept-new $src "${VmHost}:/tmp/carthage-visions-src.tgz"
-if ($LASTEXITCODE -ne 0) { throw "Source upload failed with exit code $LASTEXITCODE" }
-scp -i $SshKey -o StrictHostKeyChecking=accept-new $envFile "${VmHost}:${remoteDir}/.env.production"
-if ($LASTEXITCODE -ne 0) { throw "Environment upload failed with exit code $LASTEXITCODE" }
+$scpCode = Invoke-Scp @('-i', $SshKey, '-o', 'StrictHostKeyChecking=accept-new', $src, "${VmHost}:/tmp/carthage-visions-src.tgz")
+if ($scpCode -ne 0) { throw "Source upload failed with exit code $scpCode" }
+$scpCode = Invoke-Scp @('-i', $SshKey, '-o', 'StrictHostKeyChecking=accept-new', $envFile, "${VmHost}:${remoteDir}/.env.production")
+if ($scpCode -ne 0) { throw "Environment upload failed with exit code $scpCode" }
 
 $remote = @'
 set -e
@@ -134,17 +164,10 @@ echo
 $remote = $remote -replace "`r`n", "`n"
 $scriptFile = Join-Path $tmp 'deploy.sh'
 [System.IO.File]::WriteAllText($scriptFile, $remote, (New-Object System.Text.UTF8Encoding($false)))
-scp -i $SshKey -o StrictHostKeyChecking=accept-new $scriptFile "${VmHost}:/tmp/cv-deploy.sh"
-if ($LASTEXITCODE -ne 0) { throw "Remote script upload failed with exit code $LASTEXITCODE" }
-# ssh/docker write progress to stderr; with $ErrorActionPreference=Stop even a
-# merged ErrorRecord would terminate this script. Redirect stderr to a file so
-# only the real exit code decides success, then replay the log.
-$stderrFile = Join-Path $tmp 'deploy-remote-stderr.log'
-if (Test-Path $stderrFile) { Remove-Item -LiteralPath $stderrFile -Force }
-ssh -i $SshKey -o StrictHostKeyChecking=accept-new $VmHost "bash /tmp/cv-deploy.sh" 2> $stderrFile
-$sshExit = $LASTEXITCODE
-if (Test-Path $stderrFile) { Get-Content -LiteralPath $stderrFile | ForEach-Object { Write-Output "$_" } }
-if ($sshExit -ne 0) { throw "Remote deployment failed with exit code $sshExit" }
+$scpCode = Invoke-Scp @('-i', $SshKey, '-o', 'StrictHostKeyChecking=accept-new', $scriptFile, "${VmHost}:/tmp/cv-deploy.sh")
+if ($scpCode -ne 0) { throw "Remote script upload failed with exit code $scpCode" }
+$sshCode = Invoke-Remote @('-i', $SshKey, '-o', 'StrictHostKeyChecking=accept-new', $VmHost, 'bash /tmp/cv-deploy.sh')
+if ($sshCode -ne 0) { throw "Remote deployment failed with exit code $sshCode" }
 
 Remove-Item -LiteralPath $src, $envFile, $scriptFile -Force -ErrorAction SilentlyContinue
 Write-Output 'DEPLOY_COMPLETE'
