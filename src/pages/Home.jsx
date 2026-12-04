@@ -2,8 +2,10 @@ import { useTranslation } from 'react-i18next'
 import Seo from '../components/layout/Seo'
 import Hero from '../components/home/Hero'
 import TrustStrip from '../components/home/TrustStrip'
-import Solutions from '../components/home/Solutions'
+import CategoryShowcase from '../components/home/CategoryShowcase'
 import Products from '../components/home/Products'
+import ServiceTeaser from '../components/home/ServiceTeaser'
+import Solutions from '../components/home/Solutions'
 import HowItWorks from '../components/home/HowItWorks'
 import Projects from '../components/home/Projects'
 import Testimonials from '../components/home/Testimonials'
@@ -44,8 +46,10 @@ export default function Home() {
 
       <Hero />
       <TrustStrip />
-      <Solutions />
+      <CategoryShowcase />
       <Products />
+      <ServiceTeaser />
+      <Solutions />
       <HowItWorks />
       <Projects />
       <Testimonials />

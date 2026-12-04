@@ -81,7 +81,8 @@ export default {
     eyebrow: 'Security systems · Sultanate of Oman',
     title: 'Quiet security',
     titleAccent: 'for what you love',
-    lede: 'Considered camera systems for homes, shops and farms across Oman. We plan them, install them and look after them — from the first visit onward.',
+    lede: 'Chosen cameras and security systems for homes, shops and farms across Oman. Shop the equipment directly, or start with a free survey — we install it, set up the app and stay reachable.',
+    shopCta: 'Shop the equipment',
     ctaPrimary: 'WhatsApp us',
     ctaSecondary: 'Call now',
     caption: 'Barka · serving all governorates',
@@ -149,6 +150,28 @@ export default {
     },
     cta: 'Ask about this',
     pricesNote: 'Prices confirmed after a free survey.',
+  },
+
+  storefront: {
+    search: {
+      label: 'Search the store',
+      placeholder: 'Search cameras, recorders or models…',
+      submit: 'Search',
+    },
+    categories: {
+      eyebrow: 'Shop by category',
+      title: 'Start with the place, then the equipment.',
+      lede: 'Live categories from the catalogue. Pick the family you need and compare what is actually in stock.',
+      browse: 'Browse category',
+      viewAll: 'All equipment',
+    },
+    services: {
+      eyebrow: 'Services',
+      title: 'Equipment, installed and looked after.',
+      lede: 'Buy the camera or the whole job. We survey the space, install it neatly, set up the app and stay reachable afterwards.',
+      viewAll: 'All services',
+      learn: 'See the service',
+    },
   },
 
   steps: {

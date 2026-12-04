@@ -1,15 +1,18 @@
 import { lazy, Suspense, useMemo, useRef, useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import Container from '../ui/Container'
+import Button from '../ui/Button'
 import SmartImage from '../ui/SmartImage'
 import WhatsAppButton from '../cta/WhatsAppButton'
-import CallButton from '../cta/CallButton'
 import OpenNowBadge from '../cta/OpenNowBadge'
 import ErrorBoundary from '../layout/ErrorBoundary'
-import { ArrowDownIcon } from '../ui/Icons'
+import HeroSearch from './HeroSearch'
+import { ArrowDownIcon, ArrowIcon } from '../ui/Icons'
 import media from '../../config/media'
 import shop from '../../config/shop'
+import { paths } from '../../lib/paths'
 import { useHeroModel } from '../../hooks/useHeroModel'
 import { useMediaQuery, usePauseOffscreen, usePrefersReducedMotion } from '../../hooks/useMedia'
 import { scrollToId } from '../../lib/scroll'
@@ -67,7 +70,7 @@ export default function Hero() {
         <div className="grain absolute inset-0" />
       </div>
 
-      <Container className="relative flex min-h-[100svh] flex-col justify-center pb-16 pt-[calc(var(--header-h)+3rem)] lg:pb-24 lg:pt-[calc(var(--header-h)+4rem)]">
+      <Container className="relative flex flex-col justify-center pb-16 pt-[calc(var(--header-h)+2.5rem)] lg:min-h-[94svh] lg:pb-24 lg:pt-[calc(var(--header-h)+4rem)]">
         <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-8">
           {/* Copy */}
           <div className="lg:col-span-7 lg:pe-6">
@@ -116,21 +119,40 @@ export default function Hero() {
               animate="show"
               custom={3}
             >
+              <Button
+                as={Link}
+                to={paths.products}
+                variant="brass"
+                size="lg"
+                iconEnd={<ArrowIcon className="h-4 w-4 rtl:-scale-x-100" />}
+              >
+                {t('hero.shopCta')}
+              </Button>
               <WhatsAppButton
                 source="hero"
                 context={t('wa.contexts.consultation')}
                 label={t('hero.ctaPrimary')}
+                variant="outlineLight"
                 size="lg"
               />
-              <CallButton source="hero" label={t('hero.ctaSecondary')} variant="outlineLight" size="lg" />
             </motion.div>
 
-            <motion.ul
-              className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.75rem] text-ivory/65"
+            <motion.div
+              className="mt-7 max-w-xl"
               variants={fade}
               initial="hidden"
               animate="show"
               custom={4}
+            >
+              <HeroSearch />
+            </motion.div>
+
+            <motion.ul
+              className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.75rem] text-ivory/65"
+              variants={fade}
+              initial="hidden"
+              animate="show"
+              custom={5}
             >
               {reassurance.map((item, index) => (
                 <li key={item} className="flex items-center gap-2">

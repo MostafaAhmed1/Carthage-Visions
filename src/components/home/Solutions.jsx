@@ -21,6 +21,7 @@ export default function Solutions() {
   return (
     <Section
       id="solutions"
+      tone="sand"
       eyebrow={t('solutions.eyebrow')}
       title={t('solutions.title')}
       lede={t('solutions.lede')}
