@@ -24,6 +24,7 @@ namespace ECommerceApp.Infrastructure.Repositories
                         .ThenInclude(p => p.Images)
                     
                 .Include(o => o.ShippingAddress)
+                .Include(o => o.PaymentDetails)
                 .Include(o => o.User)
                 .OrderByDescending(o => o.CreatedAt)
                 .ToListAsync();
