@@ -22,6 +22,7 @@ export default function Seo({
   noindex = false,
   image: imageOverride = null,
   type = 'website',
+  announce = true,
 }) {
   const { i18n } = useTranslation()
   const lang = i18n.language === 'en' ? 'en' : 'ar'
@@ -41,10 +42,12 @@ export default function Seo({
   const image = withSite(imageOverride) || withSite(media.og.src)
 
   // Announce the exact title this page renders so page_view never reports the
-  // previous page's title during the exit/mount transition.
+  // previous page's title during the exit/mount transition. Layout-level Seo
+  // (a generic shell title) opts out so it cannot win the race with the page.
   useEffect(() => {
+    if (!announce) return
     announcePageMeta({ title: fullTitle, path: cleanPath, lang })
-  }, [fullTitle, cleanPath, lang])
+  }, [announce, fullTitle, cleanPath, lang])
 
   const DAY_NAMES = {
     sun: 'Sunday',

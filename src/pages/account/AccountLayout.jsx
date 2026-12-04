@@ -26,7 +26,7 @@ export default function AccountLayout() {
 
   return (
     <>
-      <Seo title={t('account.title')} />
+      <Seo title={t('account.title')} announce={false} />
       <div className="py-12 sm:py-16">
         <Container size="lg">
           <div className="border-b border-ink/10 pb-6">
