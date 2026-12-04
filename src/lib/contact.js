@@ -32,6 +32,7 @@ function subscribe(fn) {
 /** Owner dashboard saved values (both .NET casings). */
 export function setRuntimeContact(pub) {
   runtime = pub && typeof pub === 'object' ? pub : null
+  cached = null
   notify()
 }
 
@@ -47,7 +48,18 @@ const hasRow = () => {
   return flag === true
 }
 
+/**
+ * Cached snapshot: useSyncExternalStore requires a STABLE reference —
+ * returning a fresh object every call causes an infinite re-render loop
+ * that freezes the page. Invalidated only by setRuntimeContact.
+ */
+let cached = null
 function snapshot() {
+  if (!cached) cached = computeSnapshot()
+  return cached
+}
+
+function computeSnapshot() {
   const fb = shop.contact
   const fbSocial = shop.social || {}
   if (!hasRow()) {
